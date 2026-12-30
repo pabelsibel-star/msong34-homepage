@@ -340,22 +340,6 @@ a { color: inherit; }
   color: var(--teal-deep);
 }
 
-/* 지도 자리 */
-.map-slot {
-  display: grid;
-  place-items: center;
-  min-height: 320px;
-  padding: 24px;
-  text-align: center;
-  color: var(--ink-soft);
-  background: var(--paper);
-  border: 2px dashed var(--line);
-  border-radius: 10px;
-}
-.map-slot iframe,
-.map-slot > div { width: 100%; min-height: 320px; border: 0; }
-.map-slot + .facts { margin-top: 32px; }
-
 /* 문의 */
 .block.contact {
   background: var(--teal-deep);
