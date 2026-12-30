@@ -1,0 +1,18 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 편집기 — .vscode의 공용 설정 4개만 올린다
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.code-workspace.bak
+.idea/
+
+# 의존성·임시
+node_modules/
+*.log
+*.tmp

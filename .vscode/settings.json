@@ -1,0 +1,60 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": false,
+  "editor.rulers": [100],
+  "editor.formatOnSave": true,
+  "editor.linkedEditing": true,
+  "editor.bracketPairColorization.enabled": true,
+
+  "[html]": {
+    "editor.defaultFormatter": "vscode.html-language-features",
+    "editor.wordWrap": "on"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "vscode.css-language-features"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+
+  "html.format.wrapLineLength": 0,
+  "html.format.indentInnerHtml": false,
+  "html.format.extraLiners": "",
+  "html.validate.scripts": true,
+  "html.validate.styles": true,
+  "css.lint.duplicateProperties": "warning",
+  "css.lint.emptyRules": "warning",
+  "css.lint.unknownProperties": "warning",
+  "javascript.validate.enable": true,
+  "js/ts.implicitProjectConfig.checkJs": true,
+
+  "emmet.includeLanguages": {
+    "html": "html"
+  },
+  "emmet.variables": {
+    "lang": "ko"
+  },
+
+  "files.associations": {
+    "*.svg": "xml"
+  },
+  "search.exclude": {
+    "**/.git": true
+  },
+
+  "liveServer.settings.port": 5501,
+  "liveServer.settings.host": "127.0.0.1",
+  "liveServer.settings.root": "/"
+}

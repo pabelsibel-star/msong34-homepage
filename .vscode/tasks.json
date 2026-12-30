@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "미리보기 서버",
+      "detail": "http://127.0.0.1:5500 에서 홈페이지를 연다 (이 PC에서만 접속)",
+      "type": "shell",
+      "command": "node",
+      "args": ["tools/serve.js", ".", "5500"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "preview-server",
+        "pattern": {
+          "regexp": "^ERROR (.*)$",
+          "message": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^starting",
+          "endsPattern": "^(serving|ERROR)"
+        }
+      }
+    }
+  ]
+}
