@@ -971,43 +971,60 @@ a { color: inherit; }
 }
 .timeline-key { width: 9px; height: 9px; background: var(--accent); }
 .timeline-key.is-plan { margin-left: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--accent); }
+/* 길 그림은 넓은 화면에서만 쓴다 */
+.timeline-road { display: none; }
 /* 점은 글과 같은 차례로 톡 찍히듯 나타난다 (--reveal-delay 는 HTML 의 li 에 적혀 있다) */
 @media (prefers-reduced-motion: no-preference) {
-  .js .timeline li.reveal-on::before {
+  .js .timeline-wrap.reveal-on li::before {
     transform: scale(0);
     transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) var(--reveal-delay, 0s);
   }
-  .js .timeline li.reveal-on.is-in::before { transform: none; }
-  .js .timeline li.reveal-on.reveal-reset::before { transition: none; }
+  .js .timeline-wrap.reveal-on.is-in li::before { transform: none; }
+  .js .timeline-wrap.reveal-on.reveal-reset li::before { transition: none; }
 }
 /*
- * 넓은 화면: 연혁을 길 찾기의 길처럼 그린다. 점선 길이 왼쪽에서 오른쪽으로 위아래로 굽이치고,
- * 굽이의 꼭대기와 바닥마다 일이 하나씩 찍힌다. 옛 일이 왼쪽이고, 2035년의 목표가 오른쪽 끝이다.
- * 굽이가 열하나라서 구획의 폭을 다 쓴다 (제목은 길 위에 둔다).
- * 칸 하나가 굽이 하나다. 길 그림의 높이는 56px 이고 칸의 가운데에 놓인다.
- * 꼭대기에 찍힌 일의 글은 길 위에, 바닥에 찍힌 일의 글은 길 아래에 둔다. 그래서 글이 옆 칸으로 조금 넘어가도 서로 겹치지 않는다.
+ * 넓은 화면: 연혁을 길 찾기의 길처럼 그린다. 길은 왼쪽 아래에서 오른쪽 위로 가며 제멋대로 굽이친다
+ * (굽이의 높이와 세기가 구간마다 다르다. 길 모양은 HTML 의 svg 에 있다).
+ * 길 위의 점마다 일이 하나씩 찍힌다. 옛 일이 왼쪽이고, 2035년의 목표가 오른쪽 끝이다.
+ * 글은 길 아래 두 줄에 번갈아 놓고, 점에서 글까지 가는 세로 실선으로 잇는다.
+ * 칸은 열하나가 같은 폭이고, 점은 칸의 가운데에 있다. 길 그림의 높이는 130px 이다.
  */
 @media (min-width: 768px) {
-  #history .block-row { grid-template-columns: 1fr; gap: 8px; }
+  #history .block-row { grid-template-columns: 1fr; gap: 16px; }
   #history .block-body { max-width: none; }
+  .timeline-wrap { position: relative; }
+  .timeline-road {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 130px;
+    overflow: visible;
+  }
+  .timeline-road path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  /* 길바닥: 굵고 옅은 선. 그 위에 펜으로 그은 듯한 가는 실선 */
+  .timeline-road__bed { stroke: var(--accent); stroke-width: 14; opacity: 0.14; }
+  .timeline-road__line { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
   .timeline {
+    position: relative;
     display: flex;
     border-left: 0;
   }
   .timeline li {
+    --label-top: 146px;
     flex: 1 1 0;
     min-width: 0;
-    height: 200px;
+    height: 232px;
     padding: 0;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28C25 28 25 4 50 4S75 28 100 28' fill='none' stroke='%23146ef5' stroke-width='2' stroke-dasharray='1 7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 56px no-repeat;
   }
   .timeline li:last-child { padding-bottom: 0; }
-  /* 짝수째 칸은 아래로 굽는다 */
-  .timeline li:nth-child(even) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28C25 28 25 52 50 52S75 28 100 28' fill='none' stroke='%23146ef5' stroke-width='2' stroke-dasharray='1 7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+  /* 글은 두 줄에 번갈아 놓는다: 짝수째 칸의 글은 아랫줄 */
+  .timeline li:nth-child(even) { --label-top: 190px; }
   /* 길 위에 찍힌 점 */
   .timeline li::before {
     left: 50%;
-    top: calc(50% - 24px);
+    top: calc(var(--y, 65) * 1px);
     width: 12px;
     height: 12px;
     margin: -6px 0 0 -6px;
@@ -1015,26 +1032,45 @@ a { color: inherit; }
     box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--accent);
   }
   .timeline li.is-plan::before { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px var(--paper); }
-  .timeline li:nth-child(even)::before { top: calc(50% + 24px); }
+  /* 점에서 글까지 내려가는 실선 */
+  .timeline li::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(var(--y, 65) * 1px + 11px);
+    width: 1px;
+    height: calc(var(--label-top) - var(--y, 65) * 1px - 17px);
+    background: var(--line);
+  }
   .timeline-item {
     display: block;
     position: absolute;
-    left: -35%;
-    right: -35%;
-    bottom: calc(50% + 42px);
+    left: -30%;
+    right: -30%;
+    top: var(--label-top);
     text-align: center;
   }
-  .timeline li:nth-child(even) .timeline-item { top: calc(50% + 42px); bottom: auto; }
   /* 양 끝 칸의 글은 구획 밖으로 나가지 않게 안쪽으로 붙인다 */
   .timeline li:first-child .timeline-item { left: 0; right: -60%; text-align: left; }
   .timeline li:last-child .timeline-item { left: -60%; right: 0; text-align: right; }
   .timeline time { display: block; font-size: 0.875rem; }
   .timeline p { font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); word-break: keep-all; }
-  .timeline-legend { margin-top: 0; }
+  .timeline-legend { margin-top: 4px; }
 }
-@media (max-width: 767px) {
-  /* 세로 목록에서는 칸마다 화면에 들어올 때 따로 나타나므로 기다림을 짧게 한다 */
-  .timeline li { --reveal-delay: 0.1s !important; }
+/* 길은 왼쪽부터 손으로 그리듯 천천히 나타난다. 선이 점에 닿을 때 그 점이 찍힌다 (--reveal-delay 가 그 때다) */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .js .timeline-wrap.reveal-on .timeline-road {
+    clip-path: inset(-10px 100% -10px 0);
+    transition: clip-path 2.2s linear 0.05s;
+  }
+  .js .timeline-wrap.reveal-on.is-in .timeline-road { clip-path: inset(-10px 0 -10px 0); }
+  .js .timeline-wrap.reveal-on.reveal-reset .timeline-road { transition: none; }
+  .js .timeline-wrap.reveal-on li::after {
+    opacity: 0;
+    transition: opacity 0.5s var(--ease) calc(var(--reveal-delay, 0s) + 0.15s);
+  }
+  .js .timeline-wrap.reveal-on.is-in li::after { opacity: 1; }
+  .js .timeline-wrap.reveal-on.reveal-reset li::after { transition: none; }
 }
 
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
