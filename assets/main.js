@@ -3,11 +3,15 @@
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');
   var label = toggle.querySelector('.nav-toggle-label');
+  // 단추 글자는 페이지 언어(<html lang>)를 따른다
+  var text = document.documentElement.lang === 'ko'
+    ? { open: '메뉴 열기', close: '메뉴 닫기' }
+    : { open: 'Open menu', close: 'Close menu' };
 
   function setOpen(open) {
     toggle.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('is-open', open);
-    label.textContent = open ? '메뉴 닫기' : '메뉴 열기';
+    label.textContent = open ? text.close : text.open;
   }
 
   toggle.addEventListener('click', function () {
