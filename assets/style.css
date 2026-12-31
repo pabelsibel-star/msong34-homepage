@@ -735,43 +735,52 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 
 /* ── 바닥글 ─────────────────────────────── */
 .site-footer {
-  padding-block: 40px 48px;
-  font-size: 0.9375rem;
+  padding-block: 24px 26px;
+  font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--ink-soft);
   background: var(--paper);
   border-top: 1px solid var(--line);
 }
 .footer-name {
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--ink);
 }
 .footer-name span { font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
-/* 회사 개요: 항목 이름과 값을 세로로 줄 맞춘 표 모양. 넓은 화면은 두 묶음(이름·값 | 이름·값), 긴 값(.wide)은 한 줄 전체 */
+/* 회사 개요: 항목(이름 값)을 가로로 이어 쓰고, 자리가 모자라면 다음 줄로 넘긴다.
+   항목 사이에는 세로 구분선을 둔다. 줄 맨 앞 항목의 구분선은 왼쪽 13px 을 잘라 내 숨긴다 */
 .footer-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
-  gap: 8px 16px;
-  max-width: 760px;
-  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  margin: 8px 0 0 -13px;
+  clip-path: inset(-4px -4px -4px 13px);
 }
 .footer-facts > div {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: span 2;
+  position: relative;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding-inline: 13px 12px;
 }
-.footer-facts > div.wide { grid-column: 1 / -1; }
-.footer-facts > div.wide dd { grid-column: 2 / -1; }
+.footer-facts > div::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 0.9em;
+  translate: 0 -50%;
+  background: var(--line);
+}
 /* 항목 이름은 조금 진하게 */
 .footer-facts dt { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .footer-facts dd { min-width: 0; overflow-wrap: anywhere; }
-.footer-facts > div:not(.wide) dd { padding-right: 32px; }
 .footer-facts a { text-underline-offset: 3px; }
 .footer-copy {
-  margin-top: 24px;
-  padding-top: 16px;
+  margin-top: 10px;
   font-size: 0.8125rem;
-  border-top: 1px solid var(--line);
 }
 
 /* ── 좁은 화면 ─────────────────────────────── */
@@ -799,13 +808,6 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   .biz-cards { grid-template-columns: 1fr; gap: 16px; margin-top: 28px; }
   .biz-card-top { gap: 16px; }
   .biz-cards .reveal { --reveal-delay: 0.1s !important; }
-
-  /* 바닥글 회사 개요: 한 묶음(이름·값)으로 */
-  .footer-facts { grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
-  .footer-facts > div, .footer-facts > div.wide { grid-column: 1 / -1; }
-  .footer-facts > div.wide dd { grid-column: auto; }
-  .footer-facts > div:not(.wide) dd { padding-right: 0; }
-  .footer-facts dt { white-space: normal; max-width: 8.5em; }
 
   .nav-toggle { display: inline-flex; }
   .site-nav {
