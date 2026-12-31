@@ -500,6 +500,8 @@ a { color: inherit; }
   .js .reveal-on .reveal-down { transform: translate3d(0, var(--reveal-y, -100%), 0); }
   .js .reveal-on .reveal-up { transform: translate3d(0, 60px, 0); }
   .js .reveal-on.is-in .reveal { opacity: 1; transform: none; }
+  /* 효과를 다시 보여 주려고 숨기는 순간에는 움직임 없이 바로 숨긴다 (main.js 의 replay) */
+  .js .reveal-on.reveal-reset .reveal { transition: none; }
 }
 
 .sr-only {

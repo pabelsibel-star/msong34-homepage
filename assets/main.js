@@ -53,7 +53,7 @@
   });
 })();
 
-// 화면에 들어오면 밀려 들어오는 효과. 한 번만 한다
+// 화면에 들어오면 밀려 들어오는 효과. 한 번 하고, 메뉴에서 그 구획을 누르면 다시 한다
 // 움직이는 것(.reveal)은 화면 밖으로 밀려나 있어서, 움직이지 않는 바깥 상자(.reveal-on)가 들어오는지를 본다
 (function () {
   var items = document.querySelectorAll('.reveal-on');
@@ -68,6 +68,28 @@
     });
   }, { threshold: 0.15 });
   Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+
+  // 같은 페이지의 구획으로 가는 링크(#about, #history)를 누를 때마다 그 구획의 효과를 처음부터 다시 보여 준다
+  function replay(section) {
+    var again = section.querySelectorAll('.reveal-on');
+    if (!again.length) return;
+    Array.prototype.forEach.call(again, function (el) {
+      io.unobserve(el);
+      el.classList.add('reveal-reset'); // 숨길 때는 움직임 없이 바로 숨긴다
+      el.classList.remove('is-in');
+    });
+    void section.offsetWidth; // 숨긴 상태를 먼저 반영시킨다
+    Array.prototype.forEach.call(again, function (el) {
+      el.classList.remove('reveal-reset');
+      io.observe(el); // 화면에 들어와 있으면 곧바로, 아니면 스크롤이 닿을 때 다시 움직인다
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href*="#"]') : null;
+    if (!a || a.host !== location.host || a.pathname !== location.pathname || a.hash.length < 2) return;
+    var section = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (section && section.tagName === 'SECTION') replay(section);
+  });
 })();
 
 // 바닥글 연도
