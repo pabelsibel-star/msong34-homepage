@@ -1147,7 +1147,7 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 /* ── 바닥글 ─────────────────────────────── */
 /* 위에서부터: 링크 묶음 네 개(.footer-links), 회사 개요(.footer-about), 맨 아래 줄(.footer-bar) */
 .site-footer {
-  padding-block: 48px 26px;
+  padding-block: 28px 18px;
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-soft);
@@ -1160,22 +1160,21 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   display: grid;
   grid-template-columns: repeat(4, max-content);
   justify-content: start;
-  gap: 24px 64px;
-  padding-bottom: 28px;
+  gap: 16px 56px;
 }
 .footer-head {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
 }
 .footer-col ul {
   display: grid;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 2px;
+  margin-top: 6px;
 }
 .footer-col a {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -1184,7 +1183,7 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 /* 아직 열지 않은 서비스 옆의 작은 표시 */
 .footer-tag {
   margin-left: 6px;
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1201,8 +1200,8 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   align-items: center;
   gap: 16px;
   position: relative;
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 18px;
+  padding-top: 16px;
 }
 /* 맨 아래 줄 위의 선: 화면 왼쪽 끝에서 오른쪽 끝까지 */
 .footer-bar::before {
@@ -1307,7 +1306,7 @@ a.footer-social-item:hover { color: var(--ink); }
   .site-nav a.lang-switch { margin-left: 4px; }
 
   /* 바닥글: 이메일 주소가 한 줄에 들어가게 넷째 묶음을 넓히고, 저작권 줄이 꺾이지 않게 한다 */
-  .footer-links { gap: 24px 48px; }
+  .footer-links { gap: 16px 48px; }
   .footer-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
   .footer-social { justify-self: center; }
   .footer-copy { white-space: nowrap; }
@@ -1380,8 +1379,10 @@ a.footer-social-item:hover { color: var(--ink); }
   .theme-toggle { width: 100%; min-height: 52px; margin: 12px 0 0; }
 
   /* 바닥글: 링크 묶음은 두 줄(2 × 2), 맨 아래 줄은 세로로 쌓는다 */
-  .site-footer { padding-top: 36px; }
-  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding-bottom: 32px; }
+  .site-footer { padding-top: 24px; }
+  /* 손가락으로 누르기 쉽게 링크 사이는 넓은 화면보다 조금 넓다 */
+  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+  .footer-col ul { gap: 6px; }
   .footer-bar { grid-template-columns: 1fr; justify-items: start; gap: 14px; }
   .footer-copy { justify-self: start; text-align: left; }
 }
