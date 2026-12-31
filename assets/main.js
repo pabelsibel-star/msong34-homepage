@@ -40,7 +40,7 @@
   });
 })();
 
-// 첫 화면 연결 그림: 마우스 위치에 맞춰 살짝 기울인다
+// 첫 화면 연결 그림: 마우스 위치에 맞춰 기울인다
 (function () {
   var hero = document.querySelector('.hero');
   var map = document.querySelector('.netmap');
@@ -53,8 +53,8 @@
     var r = map.getBoundingClientRect();
     var x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
     var y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
-    map.style.setProperty('--tilt-y', (x * 22).toFixed(2) + 'deg');
-    map.style.setProperty('--tilt-x', (-y * 18).toFixed(2) + 'deg');
+    map.style.setProperty('--tilt-y', (x * 44).toFixed(2) + 'deg');
+    map.style.setProperty('--tilt-x', (-y * 36).toFixed(2) + 'deg');
   });
   hero.addEventListener('pointerleave', function () {
     map.style.removeProperty('--tilt-x');
