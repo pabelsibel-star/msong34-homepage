@@ -103,3 +103,37 @@
 
 // 바닥글 연도
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// 밝게·어둡게 바꾸기 (머리글의 단추).
+// 고른 값은 기억해 둔다(localStorage 의 theme). 다음에 들어오면 각 페이지 <head> 의 짧은 스크립트가
+// 화면을 그리기 전에 <html data-theme> 에 넣는다. 고른 적이 없으면 기기 설정을 따른다.
+(function () {
+  var button = document.querySelector('.theme-toggle');
+  if (!button) return;
+  var root = document.documentElement;
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  // 지금 화면이 밝은지 어두운지
+  function current() {
+    var chosen = root.getAttribute('data-theme');
+    if (chosen === 'dark' || chosen === 'light') return chosen;
+    return media && media.matches ? 'dark' : 'light';
+  }
+  // 단추의 그림과 이름을 지금 화면에 맞춘다: 밝으면 "어둡게 보기", 어두우면 "밝게 보기"
+  function paint() {
+    var now = current();
+    var label = button.querySelector('.theme-toggle-label');
+    button.setAttribute('data-mode', now);
+    if (label) label.textContent = button.getAttribute(now === 'dark' ? 'data-to-light' : 'data-to-dark');
+  }
+
+  button.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { window.localStorage.setItem('theme', next); } catch (err) {}
+    paint();
+  });
+  // 기기 설정이 바뀌면 단추도 따라간다 (고른 값이 없을 때만 화면이 바뀐다)
+  if (media && media.addEventListener) media.addEventListener('change', paint);
+  paint();
+})();

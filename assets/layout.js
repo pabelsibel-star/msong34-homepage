@@ -35,7 +35,9 @@
       inquiry: '문의 게시판',
       otherName: 'English',
       otherLang: 'en',
-      otherHome: '../'
+      otherHome: '../',
+      toDark: '어둡게 보기',
+      toLight: '밝게 보기'
     },
     en: {
       brandLabel: 'MSong34 Inc. home',
@@ -48,7 +50,9 @@
       inquiry: 'Inquiries',
       otherName: '한국어',
       otherLang: 'ko',
-      otherHome: 'ko/'
+      otherHome: 'ko/',
+      toDark: 'Dark mode',
+      toLight: 'Light mode'
     }
   };
 
@@ -100,6 +104,7 @@
   };
 
   // ── 소셜 계정 아이콘 (바닥글 맨 아래 줄) ───────────────────────────────
+  // 맨 앞에는 회사 표시(첫 화면으로 가는 링크)가 오고, 그 뒤에 아래 목록이 차례로 온다.
   // 아직 계정이 없어서 주소(url)가 비어 있다. 지금은 아이콘만 보이고 눌리지 않는다.
   // 계정이 생기면 url 에 주소를 넣는다. 그러면 그 아이콘이 새 탭으로 여는 링크가 된다.
   var social = [
@@ -119,14 +124,14 @@
       icon: '<path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21z"/>'
     },
     {
-      name: 'LinkedIn',
-      url: '',
-      icon: '<path fill="currentColor" fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.4 7v7h2.2v-7zm1.1-3.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM10.5 10v7h2.2v-3.6c0-1.1.7-1.7 1.6-1.7s1.3.6 1.3 1.6V17h2.2v-4.1c0-2.1-1-3.1-2.8-3.1-1.1 0-1.9.5-2.3 1.2V10z"/>'
-    },
-    {
       name: 'Instagram',
       url: '',
       icon: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/>'
+    },
+    {
+      name: 'TikTok',
+      url: '',
+      icon: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.3 2.5 2 4.2 4.5 4.5"/>'
     }
   ];
 
@@ -175,7 +180,13 @@
       return '<li><a class="footer-social-item" href="' + s.url + '" target="_blank" rel="noopener" aria-label="' +
         s.name + t.newTab + '">' + svg + '</a></li>';
     }).join('');
-    var anySocial = social.some(function (s) { return s.url; });
+    // 맨 앞: 회사 표시. 누르면 첫 화면으로 간다 (머리글의 회사 이름과 같은 곳)
+    var homeItem = '<li><a class="footer-social-item is-home" href="' + (isHome ? '#top' : home) + '" aria-label="' + h.brandLabel + '">' +
+      '<svg viewBox="0 0 30 40" aria-hidden="true" focusable="false"><g fill="currentColor">' +
+      [0, 10.67, 21.33, 32].map(function (y) {
+        return [0, 11, 22].map(function (x) { return '<rect x="' + x + '" y="' + y + '" width="8" height="8"/>'; }).join('');
+      }).join('') +
+      '</g></svg></a></li>';
 
     return `
   <footer class="site-footer">
@@ -193,7 +204,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg>
           <span class="sr-only" lang="${lang}">${t.langLabel}</span>${h.otherName}
         </a>
-        <ul class="footer-social"${anySocial ? '' : ' aria-hidden="true"'}>${socialItems}</ul>
+        <ul class="footer-social">${homeItem}${socialItems}</ul>
         <p class="footer-copy">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</p>
       </div>
     </div>
@@ -237,6 +248,13 @@
           ${item('community')}
           ${item('inquiry')}
           <li><a class="lang-switch" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>
+          <li>
+            <button class="theme-toggle" type="button" data-to-dark="${t.toDark}" data-to-light="${t.toLight}">
+              <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></g></svg>
+              <span class="theme-toggle-label">${t.toDark}</span>
+            </button>
+          </li>
         </ul>
       </nav>
     </div>
