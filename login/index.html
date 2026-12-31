@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | MSong34 Inc.</title>
+  <meta name="description" content="Log in or sign up as a member of the MSong34 Inc. website">
+  <!-- 로그인 화면은 검색 결과에 나오지 않게 한다 -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://msong34.com/login/">
+  <link rel="alternate" hreflang="en" href="https://msong34.com/login/">
+  <link rel="alternate" hreflang="ko" href="https://msong34.com/ko/login/">
+  <link rel="alternate" hreflang="x-default" href="https://msong34.com/login/">
+  <link rel="icon" href="../assets/mark.svg?v=20261231af" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 메일의 링크로 돌아온 값(# 뒤)도 함께 넘어간다 -->
+  <script src="../assets/lang.js?v=20261231af" data-ko="../ko/login/"></script>
+  <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261231af">
+</head>
+<body>
+  <!--
+    로그인 페이지(영어). 한국어판은 ../ko/login/index.html — 내용을 고치면 두 파일을 함께 고친다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다.
+    화면(로그인, 회원가입, 비밀번호 재설정, 내 계정)은 assets/login.js 가 그린다. 서버와 주고받는 일은 assets/auth.js.
+  -->
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231af" data-part="header" data-page="login"></script>
+
+  <main id="main">
+    <section class="block auth-page" aria-labelledby="auth-title">
+      <div class="wrap">
+        <h1 id="auth-title">Log in</h1>
+        <p class="board-lead" id="auth-lead" hidden></p>
+        <div id="auth"></div>
+        <noscript><p class="form-status is-error">You need JavaScript turned on to log in.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231af" data-part="footer" data-page="login"></script>
+
+  <script src="../assets/auth.js?v=20261231af"></script>
+  <script src="../assets/main.js?v=20261231af"></script>
+  <script src="../assets/login.js?v=20261231af"></script>
+</body>
+</html>

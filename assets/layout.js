@@ -4,7 +4,7 @@
 // 페이지에서 쓰는 법: 머리글·바닥글이 들어갈 자리에 아래 줄을 그대로 넣는다.
 //   <script src="…/assets/layout.js" data-part="header" data-page="home"></script>
 //   <script src="…/assets/layout.js" data-part="footer" data-page="home"></script>
-//   data-page 는 지금 페이지 이름: home | business | community | inquiry
+//   data-page 는 지금 페이지 이름: home | business | community | inquiry | login
 //   (메뉴에서 현재 위치를 표시하고 링크 경로를 정하는 데 쓴다. 머리글과 바닥글에 같은 값을 넣는다)
 // 언어는 <html lang> 을 따른다 (ko 또는 en).
 //
@@ -37,7 +37,9 @@
       otherLang: 'en',
       otherHome: '../',
       toDark: '어둡게 보기',
-      toLight: '밝게 보기'
+      toLight: '밝게 보기',
+      login: '로그인',
+      logout: '로그아웃'
     },
     en: {
       brandLabel: 'MSong34 Inc. home',
@@ -52,7 +54,9 @@
       otherLang: 'ko',
       otherHome: 'ko/',
       toDark: 'Dark mode',
-      toLight: 'Light mode'
+      toLight: 'Light mode',
+      login: 'Log in',
+      logout: 'Log out'
     }
   };
 
@@ -226,6 +230,12 @@
       return '<li><a href="' + home + name + '/"' + current + '>' + t[name] + '</a></li>';
     }
 
+    // 로그인 · 로그아웃 메뉴. 로그인했는지는 assets/auth.js 가 적어 둔 값(ms-auth)으로 안다.
+    // 여기서 미리 읽어야 화면이 뜰 때 글자가 바뀌며 깜빡이지 않는다. 누를 때의 동작은 auth.js 에 있다.
+    var signedIn = false;
+    try { signedIn = !!JSON.parse(window.localStorage.getItem('ms-auth')).access_token; } catch (e) {}
+    var loginCurrent = page === 'login' ? ' aria-current="page"' : '';
+
     return `
   <header class="site-header">
     <div class="wrap header-row">
@@ -251,6 +261,7 @@
           ${item('business')}
           ${item('community')}
           ${item('inquiry')}
+          <li><a class="nav-login" href="${home}login/" data-login data-in="${t.login}" data-out="${t.logout}"${loginCurrent}>${signedIn ? t.logout : t.login}</a></li>
           <li><a class="lang-switch" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>
           <li>
             <button class="theme-toggle" type="button" data-to-dark="${t.toDark}" data-to-light="${t.toLight}">
