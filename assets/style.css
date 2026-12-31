@@ -391,7 +391,8 @@ a { color: inherit; }
 /* 연결 그림 — 엠송삼사(가운데)와 네 솔루션(네 귀퉁이).
    가운데에서 물결이 퍼지고, 선을 따라 빛이 솔루션로 흐른다. */
 .hero-visual {
-  width: clamp(300px, 36vw, 460px);
+  /* 판은 회사 표시(점 가로 5, 세로 3)와 같은 비율이다. 마우스를 올리면 점 열다섯 개가 판과 똑같은 크기로 찍힌다 */
+  width: clamp(300px, 40vw, 540px);
   perspective: 1000px;
 }
 .netmap {
@@ -463,7 +464,7 @@ a { color: inherit; }
 
   .netmap__hub { animation: netmap-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s both; }
   .netmap__link {
-    stroke-dasharray: 178;
+    stroke-dasharray: 217;
     animation: netmap-draw 0.6s ease-out 0.4s both;
   }
   .netmap__node { animation: netmap-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both; }
@@ -497,7 +498,7 @@ a { color: inherit; }
   to   { opacity: 1; transform: none; }
 }
 @keyframes netmap-draw {
-  from { stroke-dashoffset: 178; }
+  from { stroke-dashoffset: 217; }
   to   { stroke-dashoffset: 0; }
 }
 @keyframes netmap-fade {
@@ -516,7 +517,8 @@ a { color: inherit; }
 .netmap__stamps rect { transform-box: fill-box; transform-origin: 50% 50%; }
 .netmap__show { opacity: 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .netmap:hover { background: none; box-shadow: none; }
+  /* 둥근 모서리도 없앤다: 귀퉁이의 점이 깎이지 않고 네모로 보인다 */
+  .netmap:hover { background: none; box-shadow: none; border-radius: 0; }
   .netmap:hover > :not(.netmap__mark) { visibility: hidden; }
   .netmap:hover .netmap__mark { visibility: visible; }
   .netmap:hover .netmap__stamps rect { animation: netmap-stamp 0.14s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 38ms) both; }
@@ -532,13 +534,13 @@ a { color: inherit; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-/* 그림 띠: 한 장(폭 520)을 1.5초 보여 주고 0.3초 만에 다음 장으로 넘긴다. 넷을 다 보이면 처음으로 돌아간다 */
+/* 그림 띠: 한 장(폭 624)을 1.5초 보여 주고 0.3초 만에 다음 장으로 넘긴다. 넷을 다 보이면 처음으로 돌아간다 */
 @keyframes netmap-film {
   0%, 21%   { transform: translateX(0); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  25%, 46%  { transform: translateX(-520px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  50%, 71%  { transform: translateX(-1040px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  75%, 96%  { transform: translateX(-1560px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  100%      { transform: translateX(-2080px); }
+  25%, 46%  { transform: translateX(-624px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  50%, 71%  { transform: translateX(-1248px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  75%, 96%  { transform: translateX(-1872px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100%      { transform: translateX(-2496px); }
 }
 /* --dx, --dy 는 각 빛의 도착점(솔루션 상자 가운데)까지의 거리 */
 @keyframes netmap-pulse {
@@ -1537,7 +1539,7 @@ a.footer-social-item:hover { color: var(--ink); }
 
   .hero-row { grid-template-columns: 1fr; }
   /* 그림판은 가운데에 둔다 (왼쪽에 붙으면 오른쪽이 빈다) */
-  .hero-visual { width: 100%; max-width: 460px; justify-self: center; }
+  .hero-visual { width: 100%; max-width: 540px; justify-self: center; }
   /* 좁은 화면에서는 작은 설명 글자를 빼고 이름만 보인다 */
   .netmap__sub { display: none; }
   .netmap__label { transform: translateY(8px); }

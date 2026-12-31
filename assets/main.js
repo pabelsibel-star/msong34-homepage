@@ -77,9 +77,9 @@
   var box = mark.viewBox && mark.viewBox.baseVal; // 회사 표시의 크기 (48 × 28)
   if (!dots || !box || !box.width) return;
 
-  // 판(520 × 420)의 폭에 꼭 맞게 키우고 위아래 가운데에 놓는다.
+  // 판(624 × 364)은 회사 표시(48 × 28)와 비율이 같다. 그래서 13배로 키우면 점 열다섯 개가 판과 똑같은 크기가 된다.
   // 묶음을 통째로 키우지(scale) 않고 점마다 자리와 크기를 셈해서 그린다: 통째로 키우면 그림이 작게 그려진 뒤 늘어나서 흐려진다
-  var W = 520, H = 420, k = W / box.width;
+  var W = 624, H = 364, k = W / box.width;
   var filmH = box.height * k, top = (H - filmH) / 2;
   function n(v) { return (Math.round(v * 100) / 100).toString(); }
 
@@ -95,7 +95,7 @@
     windows += '<rect' + at + '/>';
   });
 
-  // 그림 띠: 한 칸이 회사 표시만 한 크기(520 × 약 303)이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
+  // 그림 띠: 한 칸이 판만 한 크기(624 × 364)이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
   // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수나 폭을 바꾸면 style.css 의 netmap-film 도 바꾼다.
   // 그림 주소는 style.css 의 주소에서 만든다 (한국어 페이지는 ../assets/ 로 시작한다)
   var href = css.getAttribute('href');
