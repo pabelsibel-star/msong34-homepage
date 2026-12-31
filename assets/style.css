@@ -413,29 +413,13 @@ a { color: inherit; }
   background: var(--mist);
 }
 .greeting-who figcaption { margin-top: 12px; }
+/* 인사말 글: 문장마다 문단을 나누고, 두 줄이 되면 길이를 비슷하게 맞춘다 */
+.greeting-text p { text-wrap: balance; }
+.greeting-text p + p { margin-top: 8px; }
+/* 쉼표로 나뉘는 구절: 줄이 바뀔 때 구절 중간이 아니라 구절 사이에서 바뀐다 */
+.phrase { display: inline-block; }
 .greeting-name { display: block; font-weight: 700; line-height: 1.4; }
 .greeting-role { display: block; font-size: 0.9375rem; color: var(--ink-soft); }
-
-/* 항목 : 값 표 */
-.facts {
-  margin-top: 16px;
-  border-top: 2px solid var(--ink);
-}
-.facts > div {
-  display: grid;
-  grid-template-columns: 9em minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px 4px;
-  border-bottom: 1px solid var(--line);
-}
-.facts dt { font-weight: 700; }
-.facts dd { min-width: 0; }
-.facts a { text-underline-offset: 4px; }
-.block-body > .facts:first-child { margin-top: 0; }
-/* 영어 항목 이름은 길어서 칸을 넓힌다 */
-@media (min-width: 768px) {
-  html[lang="en"] .facts > div { grid-template-columns: 13em minmax(0, 1fr); }
-}
 
 /* 사업분야 */
 .biz { border-top: 2px solid var(--ink); }
@@ -588,6 +572,9 @@ a { color: inherit; }
   gap: 4px 24px;
   margin-top: 12px;
 }
+/* 회사 개요: 항목 이름은 조금 진하게 */
+.footer-facts span { margin-right: 4px; font-weight: 600; color: var(--ink); }
+.footer-facts a { text-underline-offset: 3px; }
 .footer-copy { margin-top: 20px; font-size: 0.8125rem; }
 
 /* ── 좁은 화면 ─────────────────────────────── */
@@ -653,6 +640,5 @@ a { color: inherit; }
   }
   .greeting-who figcaption { margin-top: 0; }
 
-  .facts > div { grid-template-columns: 1fr; gap: 2px; }
   .timeline li { grid-template-columns: 1fr; gap: 2px; padding-left: 20px; }
 }
