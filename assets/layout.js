@@ -182,9 +182,9 @@
     }).join('');
     // 맨 앞: 회사 표시. 누르면 첫 화면으로 간다 (머리글의 회사 이름과 같은 곳)
     var homeItem = '<li><a class="footer-social-item is-home" href="' + (isHome ? '#top' : home) + '" aria-label="' + h.brandLabel + '">' +
-      '<svg viewBox="0 0 30 40" aria-hidden="true" focusable="false"><g fill="currentColor">' +
-      [0, 10.67, 21.33, 32].map(function (y) {
-        return [0, 11, 22].map(function (x) { return '<rect x="' + x + '" y="' + y + '" width="8" height="8"/>'; }).join('');
+      '<svg viewBox="0 0 40 30" aria-hidden="true" focusable="false"><g fill="currentColor">' +
+      [0, 11, 22].map(function (y) {
+        return [0, 10.67, 21.33, 32].map(function (x) { return '<rect x="' + x + '" y="' + y + '" width="8" height="8"/>'; }).join('');
       }).join('') +
       '</g></svg></a></li>';
 
@@ -230,12 +230,11 @@
   <header class="site-header">
     <div class="wrap header-row">
       <a class="brand" href="${isHome ? '#top' : home}" aria-label="${t.brandLabel}">
-        <svg class="brand-mark" viewBox="0 0 30 40" aria-hidden="true" focusable="false">
+        <svg class="brand-mark" viewBox="0 0 40 30" aria-hidden="true" focusable="false">
           <g fill="currentColor">
-            <rect x="0" y="0" width="8" height="8"/><rect x="11" y="0" width="8" height="8"/><rect x="22" y="0" width="8" height="8"/>
-            <rect x="0" y="10.67" width="8" height="8"/><rect x="11" y="10.67" width="8" height="8"/><rect x="22" y="10.67" width="8" height="8"/>
-            <rect x="0" y="21.33" width="8" height="8"/><rect x="11" y="21.33" width="8" height="8"/><rect x="22" y="21.33" width="8" height="8"/>
-            <rect x="0" y="32" width="8" height="8"/><rect x="11" y="32" width="8" height="8"/><rect x="22" y="32" width="8" height="8"/>
+            <rect x="0" y="0" width="8" height="8"/><rect x="10.67" y="0" width="8" height="8"/><rect x="21.33" y="0" width="8" height="8"/><rect x="32" y="0" width="8" height="8"/>
+            <rect x="0" y="11" width="8" height="8"/><rect x="10.67" y="11" width="8" height="8"/><rect x="21.33" y="11" width="8" height="8"/><rect x="32" y="11" width="8" height="8"/>
+            <rect x="0" y="22" width="8" height="8"/><rect x="10.67" y="22" width="8" height="8"/><rect x="21.33" y="22" width="8" height="8"/><rect x="32" y="22" width="8" height="8"/>
           </g>
         </svg>
         <span class="brand-name">${t.brandName}</span>
