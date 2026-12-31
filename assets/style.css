@@ -686,7 +686,7 @@ a { color: inherit; }
   isolation: isolate;
 }
 /*
- * 카드 안의 바탕: 점 무늬. 카드 상자(그림과 글을 감싼 자리보다 사방으로 14px 넓다)를 채운다. 두 겹이고, 같은 자리에 같은 점을 그린다.
+ * 카드 안의 바탕: 점 무늬. 카드 상자(그림과 글을 감싼 자리보다 사방으로 12px 넓다)를 채운다. 두 겹이고, 같은 자리에 같은 점을 그린다.
  * ::after 는 처음에 안 보이다가 천천히 나타났다 사라지기를 되풀이한다. 카드마다 때가 다르다.
  * ::before 는 테두리와 점 무늬다. 평소에는 보이지 않고, 마우스를 올리거나 카드 안의 링크에 초점이 가면 나타나 머문다.
  */
@@ -695,9 +695,9 @@ a { color: inherit; }
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -14px;
+  inset: -12px;
   border: 1px solid transparent;
-  border-radius: 18px;
+  border-radius: 16px;
   background: radial-gradient(circle, var(--dot) 0.7px, transparent 1.2px) 6px 6px / 12px 12px;
   pointer-events: none;
 }
@@ -720,7 +720,7 @@ a { color: inherit; }
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   color: var(--ink);
 }
 /*
@@ -732,20 +732,20 @@ a { color: inherit; }
 .biz-card-top::before {
   content: "";
   display: block;
-  height: var(--art-h, 160px);
+  height: var(--art-h, 140px);
   border-radius: var(--radius-card);
   background: var(--accent) center / cover no-repeat;
 }
-.biz-cards > li:nth-child(4n+1) .biz-card-top { --art-h: 160px; }
-.biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 194px; }
-.biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 144px; }
-.biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 176px; }
+.biz-cards > li:nth-child(4n+1) .biz-card-top { --art-h: 140px; }
+.biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 168px; }
+.biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 126px; }
+.biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 152px; }
 .biz-cards > li:nth-child(4n+1) .biz-card-top::before { background-image: url("art/levityfi.svg?v=2"); }
 .biz-cards > li:nth-child(4n+2) .biz-card-top::before { background-image: url("art/chumsaidee.svg?v=3"); }
 .biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=2"); }
 .biz-cards > li:nth-child(4n+4) .biz-card-top::before { background-image: url("art/thaisweety.svg?v=3"); }
 .biz-card-top h2 {
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -778,25 +778,25 @@ a { color: inherit; }
   }
   .biz-marquee.is-dragging { cursor: grabbing; user-select: none; }
   .biz-marquee.is-dragging a { pointer-events: none; }
-  /* 카드 폭 248px, 카드 사이 64px */
+  /* 카드 폭 216px, 카드 사이 56px */
   .biz-marquee .biz-cards {
     display: flex;
     align-items: flex-start;
-    gap: 64px;
+    gap: 56px;
     width: max-content;
-    padding-left: 32px;
+    padding-left: 28px;
     will-change: transform;
   }
-  .biz-marquee .biz-cards > li { flex: 0 0 248px; }
+  .biz-marquee .biz-cards > li { flex: 0 0 216px; }
   .biz-marquee .biz-cards > li.is-copy { display: flex; }
 }
-.biz-card-body { flex: 1; padding: 8px 0 6px; }
-.biz-card-body p { font-size: 0.875rem; line-height: 1.55; color: var(--ink-soft); }
-.biz-card-body .biz-kind { margin-bottom: 8px; font-size: 0.875rem; font-weight: 600; color: var(--accent-deep); }
+.biz-card-body { flex: 1; padding: 6px 0 4px; }
+.biz-card-body p { font-size: 0.8125rem; line-height: 1.55; color: var(--ink-soft); }
+.biz-card-body .biz-kind { margin-bottom: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--accent-deep); }
 .biz-card-go {
-  margin: 12px 0 4px;
-  padding-top: 12px;
-  font-size: 0.875rem;
+  margin: 10px 0 2px;
+  padding-top: 10px;
+  font-size: 0.8125rem;
   font-weight: 600;
   border-top: 1px solid var(--line);
 }
@@ -805,13 +805,13 @@ a { color: inherit; }
 /*
  * 파란 화살표 단추: 카드 테두리의 아래 가운데에 걸친다. 테두리와 함께 나타난다.
  * 링크의 한 부분이라서 누르면 그 솔루션의 사이트가 새 창에서 열린다. 화살표는 우리가 직접 그렸다.
- * 자리는 .biz-card 를 기준으로 잡는다: 테두리가 카드보다 14px 넓고, 단추 높이의 반이 12px 이다.
+ * 자리는 .biz-card 를 기준으로 잡는다: 테두리가 카드보다 12px 넓고, 단추 높이의 반이 12px 이다.
  */
 .biz-card-go a::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -26px;
+  bottom: -24px;
   width: 24px;
   height: 24px;
   margin-left: -12px;
@@ -1086,26 +1086,27 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   background: var(--paper);
   border-top: 1px solid var(--line);
 }
-/* 링크 묶음: 제목 아래에 링크를 세로로 늘어놓는다. 넓은 화면에서는 네 묶음이 가로 한 줄 */
+/* 링크 묶음: 제목 아래에 링크를 세로로 늘어놓는다. 넓은 화면에서는 네 묶음이 가로 한 줄. 칸 폭은 글 길이에 맞춘다 */
 .footer-links {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 24px;
-  padding-bottom: 40px;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: start;
+  gap: 24px 64px;
+  padding-bottom: 28px;
 }
 .footer-head {
-  font-size: 1.125rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
 }
 .footer-col ul {
   display: grid;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 6px;
+  margin-top: 10px;
 }
 .footer-col a {
-  font-size: 1rem;
+  font-size: 0.875rem;
   color: var(--ink-soft);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -1227,8 +1228,7 @@ a.footer-social-item:hover { color: var(--ink); }
   .site-nav a.lang-switch { margin-left: 4px; }
 
   /* 바닥글: 이메일 주소가 한 줄에 들어가게 넷째 묶음을 넓히고, 저작권 줄이 꺾이지 않게 한다 */
-  .footer-links { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); }
-  .footer-col a { font-size: 0.9375rem; }
+  .footer-links { gap: 24px 48px; }
   .footer-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
   .footer-social { justify-self: center; }
   .footer-copy { white-space: nowrap; }
