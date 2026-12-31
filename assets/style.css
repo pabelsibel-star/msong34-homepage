@@ -373,6 +373,7 @@ a { color: inherit; }
   gap: 48px;
   align-items: start;
 }
+.block h1,
 .block h2 {
   font-size: clamp(1.75rem, 3.4vw, 2.5rem);
   font-weight: 800;
@@ -387,22 +388,22 @@ a { color: inherit; }
   letter-spacing: -0.01em;
 }
 .block-body h3 + p { margin-top: 12px; }
-.block-body p + h3,
-.block-body .sign + h3 { margin-top: 56px; }
-.sign {
-  margin-top: 24px;
-  font-weight: 600;
-}
+.block-body p + h3 { margin-top: 56px; }
 
-/* 경영진 사진 */
-.people {
+/* 인사말: 왼쪽에 그 사람 사진·이름, 오른쪽에 그 사람의 글 */
+.greeting {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 200px));
+  grid-template-columns: 176px minmax(0, 1fr);
   gap: 32px;
+  align-items: start;
 }
-.block-body h3 + .people { margin-top: 20px; }
-.block-body .people + h3 { margin-top: 56px; }
-.people img {
+.greeting + .greeting {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.greeting-who { margin: 0; }
+.greeting-who img {
   display: block;
   width: 100%;
   height: auto;
@@ -411,8 +412,9 @@ a { color: inherit; }
   border-radius: 10px;
   background: var(--mist);
 }
-.people-name { margin-top: 12px; font-weight: 700; line-height: 1.4; }
-.people-role { font-size: 0.9375rem; color: var(--ink-soft); }
+.greeting-who figcaption { margin-top: 12px; }
+.greeting-name { display: block; font-weight: 700; line-height: 1.4; }
+.greeting-role { display: block; font-size: 0.9375rem; color: var(--ink-soft); }
 
 /* 항목 : 값 표 */
 .facts {
@@ -488,6 +490,14 @@ a { color: inherit; }
   font-variant-numeric: tabular-nums;
   color: var(--teal-deep);
 }
+
+/* 문의 페이지: 양식 말고 전화·메일로 연락하는 방법 */
+.contact-alt {
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+.contact-alt a { text-underline-offset: 4px; }
 
 /* 문의 양식 */
 .inquiry {
@@ -632,6 +642,16 @@ a { color: inherit; }
   .netmap__label { transform: translateY(8px); }
   .hero-actions .btn { flex: 1 1 100%; }
   .inquiry .btn { justify-self: stretch; }
+
+  /* 인사말: 작은 사진과 이름을 한 줄에, 글은 그 아래 */
+  .greeting { grid-template-columns: 1fr; gap: 16px; }
+  .greeting-who {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+  }
+  .greeting-who figcaption { margin-top: 0; }
 
   .facts > div { grid-template-columns: 1fr; gap: 2px; }
   .timeline li { grid-template-columns: 1fr; gap: 2px; padding-left: 20px; }

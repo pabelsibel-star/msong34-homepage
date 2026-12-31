@@ -12,4 +12,16 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/"/>
     <lastmod>2026-12-31</lastmod>
   </url>
+  <url>
+    <loc>https://msong34.com/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/contact/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/contact/"/>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://msong34.com/ko/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/contact/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/contact/"/>
+    <lastmod>2026-12-31</lastmod>
+  </url>
 </urlset>
