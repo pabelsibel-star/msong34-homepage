@@ -19,7 +19,7 @@
   <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="../../assets/style.css?v=20261231j">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261231k">
 </head>
 <body>
   <!--
@@ -53,18 +53,21 @@
           <li><a href="../#business">사업분야</a></li>
           <li><a href="../#history">연혁</a></li>
           <li><a href="../community/" aria-current="page">커뮤니티</a></li>
-          <li><a class="nav-cta" href="../inquiry/">문의 게시판</a></li>
+          <li><a href="../inquiry/">문의 게시판</a></li>
           <li><a class="lang-switch" href="../../community/" lang="en" hreflang="en">English</a></li>
         </ul>
       </nav>
-
-      <p class="side-contact"><span>이메일</span> <a href="mailto:pabel.sibel@gmail.com">pabel.sibel@gmail.com</a></p>
     </div>
   </header>
 
   <main id="main">
     <section class="block board-page" aria-labelledby="board-title">
       <div class="wrap">
+        <!-- 게시판 탭: 커뮤니티와 문의 게시판을 같은 급으로 오간다 -->
+        <nav class="board-tabs" aria-label="게시판">
+          <a href="../community/" aria-current="page">커뮤니티</a>
+          <a href="../inquiry/">문의 게시판</a>
+        </nav>
         <h1 id="board-title">커뮤니티</h1>
         <p class="board-lead">누구나 글을 쓸 수 있는 게시판입니다. Levityfi와 Chumsaidee에 대한 소식, 의견, 질문을 나눠 주세요.</p>
         <div id="board" data-board="community"></div>
@@ -83,15 +86,13 @@
         <li><span>사업자등록번호</span> 182-81-04312</li>
         <li><span>업종</span> 정보통신업 / 응용 소프트웨어 개발 및 공급업</li>
         <li><span>주소</span> 서울특별시 도봉구 도봉로169가길 69-5</li>
-        <li><span>이메일</span> <a href="mailto:pabel.sibel@gmail.com">pabel.sibel@gmail.com</a></li>
+        <li><span>이메일</span> <a href="mailto:msong34.inc@gmail.com">msong34.inc@gmail.com</a></li>
       </ul>
       <p class="footer-copy">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</p>
     </div>
   </footer>
 
-  <a class="fab" href="../inquiry/" aria-label="문의 게시판으로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></a>
-
-  <script src="../../assets/main.js?v=20261231j"></script>
-  <script src="../../assets/board.js?v=20261231j"></script>
+  <script src="../../assets/main.js?v=20261231k"></script>
+  <script src="../../assets/board.js?v=20261231k"></script>
 </body>
 </html>

@@ -1,22 +1,21 @@
 /* (주)엠송삼사 홈페이지
    색은 아래 변수만 바꾸면 전체에 적용된다. */
 :root {
-  --ink: #1a1d1f;          /* 본문 글자 */
-  --ink-soft: #5f686e;     /* 보조 글자 */
+  --ink: #17212b;          /* 본문 글자 */
+  --ink-soft: #55626e;     /* 보조 글자 */
   --teal: #0f5f6e;         /* 주요 색 */
   --teal-deep: #0a4450;    /* 누름·어두운 바탕 */
   --teal-tint: #e3eff1;    /* 옅은 바탕 */
   --paper: #ffffff;        /* 기본 바탕 */
-  --mist: #f4f5f5;         /* 구획 바탕 */
-  --line: #e1e4e6;         /* 구분선 */
+  --mist: #f2f5f6;         /* 구획 바탕 */
+  --line: #d3dade;         /* 구분선 */
   --mark: #ffe08a;         /* 채울 곳 표시 */
   --error: #b3261e;        /* 오류 글자·테두리 */
-  --night: #0b1d22;        /* 첫 화면·어두운 타일 바탕 */
 
   --wrap: 1120px;
   --pad: 24px;
   --header-h: 72px;
-  --radius: 2px;
+  --radius: 6px;
 
   --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
@@ -81,14 +80,12 @@ a { color: inherit; }
 }
 .skip:focus { top: 12px; }
 
-/* ── 머리글 ───────────────────────────────
-   좁은 화면: 위에 붙는 띠와 메뉴 단추.
-   넓은 화면(1024px 이상): 왼쪽에 고정된 세로 메뉴 (아래 "넓은 화면" 참고). */
+/* ── 머리글 ─────────────────────────────── */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -113,7 +110,7 @@ a { color: inherit; }
 .brand-mark {
   width: 21px;
   height: 28px;
-  color: var(--ink);
+  color: var(--teal);
   flex: none;
 }
 .brand-name {
@@ -130,52 +127,39 @@ a { color: inherit; }
   color: var(--ink-soft);
 }
 
-.site-nav {
-  display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  padding: 8px var(--pad) 16px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+.site-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-.site-nav.is-open { display: block; }
 .site-nav a {
   display: block;
-  padding: 14px 8px;
+  padding: 10px 14px;
   font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  border-bottom: 1px solid var(--line);
-}
-.site-nav a:hover { color: var(--teal); }
-/* 지금 보고 있는 페이지의 메뉴 */
-.site-nav a[aria-current="page"]:not(.nav-cta) { color: var(--teal); }
-.site-nav a.nav-cta {
-  margin-top: 12px;
-  text-align: center;
-  color: #fff;
-  background: var(--ink);
-  border-bottom: 0;
   border-radius: var(--radius);
 }
-.site-nav a.nav-cta:hover { color: #fff; background: var(--teal-deep); }
+.site-nav a:hover { background: var(--mist); }
+.site-nav a.nav-cta {
+  margin-left: 8px;
+  background: var(--teal);
+  color: #fff;
+}
+.site-nav a.nav-cta:hover { background: var(--teal-deep); }
+/* 지금 보고 있는 페이지의 메뉴 */
+.site-nav a[aria-current="page"]:not(.nav-cta) { color: var(--teal-deep); box-shadow: inset 0 -2px 0 var(--teal); }
 /* 언어 전환 */
 .site-nav a.lang-switch {
-  margin-top: 12px;
-  text-align: center;
+  margin-left: 8px;
   font-weight: 500;
   color: var(--ink-soft);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
 }
-/* 왼쪽 메뉴 맨 아래 연락처: 넓은 화면에서만 보인다 */
-.side-contact { display: none; }
 
 .nav-toggle {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -206,74 +190,47 @@ a { color: inherit; }
 .nav-toggle-bars::before { top: -6px; }
 .nav-toggle-bars::after { top: 6px; }
 
-/* 문의 게시판으로 가는 떠 있는 단추 */
-.fab {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  color: #fff;
-  background: var(--ink);
-  border-radius: 50%;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
-}
-.fab:hover { background: var(--teal-deep); }
-.fab svg { width: 26px; height: 26px; }
-
-/* ── 첫 화면 ───────────────────────────────
-   어두운 바탕 가운데에 회사 이름, 그 아래(넓은 화면은 오른쪽)에 연결 그림 */
+/* ── 첫 화면 ─────────────────────────────── */
 .hero {
-  color: #fff;
-  background: var(--night);
+  background: var(--teal-tint);
+  border-bottom: 1px solid var(--line);
 }
 .hero-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 48px;
-  padding-block: clamp(64px, 9vw, 120px);
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 64px;
+  padding-block: clamp(64px, 10vw, 128px);
 }
 .hero-en {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  color: #6fd3e0;
+  color: var(--teal);
 }
 .hero h1 {
-  margin-top: 10px;
-  font-size: clamp(2.5rem, 6.4vw, 4.75rem);
+  margin-top: 8px;
+  font-size: clamp(2.75rem, 8vw, 5.5rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.04em;
 }
 .hero-lead {
+  margin-top: 28px;
   max-width: 30em;
-  margin-top: 24px;
   font-size: clamp(1.125rem, 2vw, 1.375rem);
-  font-weight: 300;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.8);
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 12px;
   margin-top: 40px;
 }
-.hero .btn-primary { color: var(--ink); background: #fff; }
-.hero .btn-primary:hover { background: #dfe9eb; }
-.hero .btn-line { color: #fff; border-color: rgba(255, 255, 255, 0.55); }
-.hero .btn-line:hover { background: rgba(255, 255, 255, 0.12); }
 
 /* 연결 그림 — 엠송삼사(가운데)와 네 자회사(네 귀퉁이).
    가운데에서 물결이 퍼지고, 선을 따라 빛이 자회사로 흐른다. */
 .hero-visual {
-  width: min(100%, 440px);
+  width: clamp(300px, 36vw, 460px);
   perspective: 1000px;
 }
 .netmap {
@@ -282,6 +239,9 @@ a { color: inherit; }
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 14px;
+  background: #06323b;
+  box-shadow: 0 28px 48px -28px rgba(10, 68, 80, 0.7);
   font-family: var(--font);
   /* --tilt-x, --tilt-y 는 main.js 가 마우스 위치에 맞춰 넣는다 */
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
@@ -401,34 +361,36 @@ a { color: inherit; }
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 0 28px;
+  padding: 0 26px;
   font-size: 1.0625rem;
   font-weight: 700;
   text-decoration: none;
   border-radius: var(--radius);
   border: 2px solid transparent;
 }
-.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary { background: var(--teal); color: #fff; }
 .btn-primary:hover { background: var(--teal-deep); }
-.btn-line { border-color: var(--ink); color: var(--ink); background: transparent; }
-.btn-line:hover { background: var(--mist); }
+.btn-line { border-color: var(--teal); color: var(--teal-deep); background: transparent; }
+.btn-line:hover { background: #fff; }
 
-/* ── 구획 공통: 제목은 가운데, 내용은 그 아래 가운데 단 ─────────────── */
-.block { padding-block: clamp(72px, 10vw, 128px); }
+/* ── 구획 공통 ─────────────────────────────── */
+.block { padding-block: clamp(64px, 9vw, 112px); }
 .block-tint { background: var(--mist); }
 
+.block-row {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 48px;
+  align-items: start;
+}
 .block h1,
 .block h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.375rem);
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
   letter-spacing: -0.03em;
-  text-align: center;
 }
-.block-body {
-  max-width: 820px;
-  margin: 48px auto 0;
-}
+.block-body { max-width: 44em; }
 .block-body h3 {
   font-size: 1.25rem;
   font-weight: 700;
@@ -457,7 +419,7 @@ a { color: inherit; }
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: var(--radius);
+  border-radius: 10px;
   background: var(--mist);
 }
 .greeting-who figcaption { margin-top: 12px; }
@@ -469,67 +431,24 @@ a { color: inherit; }
 .greeting-name { display: block; font-weight: 700; line-height: 1.4; }
 .greeting-role { display: block; font-size: 0.9375rem; color: var(--ink-soft); }
 
-/* 사업분야: 자회사마다 타일 하나, 화면 폭을 가득 채운다 */
-#business { padding-bottom: 0; }
-#business .wrap { max-width: none; padding-inline: 0; }
-#business h2 { padding-inline: var(--pad); }
-#business .block-body { max-width: none; margin-top: 20px; }
-.biz-lead {
-  max-width: 34em;
-  margin: 0 auto 56px;
-  padding-inline: var(--pad);
-  font-size: 1.25rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  text-align: center;
-  text-wrap: balance;
-}
-.biz { display: grid; grid-template-columns: minmax(0, 1fr); }
-/* --fg 글자, --fg-soft 설명 글자, --kind 종류 글자 */
+/* 사업분야 */
+.biz { border-top: 2px solid var(--ink); }
 .biz li {
-  --fg: #fff;
-  --fg-soft: rgba(255, 255, 255, 0.78);
-  --kind: #8fdbe6;
-  display: flex;
-  flex-direction: column;
-  padding: 40px 24px;
-  color: var(--fg);
-  background: var(--night);
+  padding: 28px 4px;
+  border-bottom: 1px solid var(--line);
 }
-.biz li:nth-child(2) { --kind: rgba(255, 255, 255, 0.85); background: var(--teal); }
-.biz li:nth-child(3) {
-  --fg: var(--ink);
-  --fg-soft: #4c5a62;
-  --kind: var(--teal-deep);
-  background: #cfe3e7;
-}
-.biz li:nth-child(4) {
-  --fg: var(--ink);
-  --fg-soft: #4c5a62;
-  --kind: var(--teal-deep);
-  background: #e2e6e8;
-}
-/* 종류(작은 글자)를 이름 위에 둔다 */
-.biz h3 {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 6px;
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
+.biz li p { color: var(--ink-soft); }
+.biz-lead { margin-bottom: 28px; }
 .biz-kind {
+  display: block;
+  margin-top: 2px;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
-  color: var(--kind);
+  color: var(--teal);
 }
-.biz h3 + p { margin-top: 16px; }
-.biz li p { color: var(--fg-soft); }
-.biz li .biz-link { margin-top: auto; padding-top: 32px; }
-.biz-link a { font-weight: 700; color: var(--fg); text-underline-offset: 4px; }
+.biz li .biz-link { margin-top: 10px; }
+.biz-link a { font-weight: 600; color: var(--teal-deep); }
 
 /* 화면에는 숨기고 화면낭독기에만 읽히는 글자 */
 .sr-only {
@@ -542,37 +461,59 @@ a { color: inherit; }
 }
 
 /* 연혁 */
-.timeline {
-  max-width: 560px;
-  margin-inline: auto;
-  border-top: 2px solid var(--ink);
-}
+.timeline { border-left: 2px solid var(--teal); }
 .timeline li {
+  position: relative;
   display: grid;
   grid-template-columns: 6.5em minmax(0, 1fr);
   gap: 16px;
-  padding: 20px 4px;
-  border-bottom: 1px solid var(--line);
+  padding: 0 0 32px 28px;
+}
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0.55em;
+  width: 12px;
+  height: 12px;
+  background: var(--teal);
 }
 .timeline time {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  color: var(--teal-deep);
 }
 
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
 /* 게시판 페이지는 한 단으로, 읽기 좋은 폭까지만 쓴다 */
 .board-page .wrap { max-width: 880px; }
-.board-lead {
-  max-width: 36em;
-  margin: 16px auto 0;
+/* 게시판 탭: 두 게시판이 같은 폭으로 나란히, 지금 게시판은 진하게 */
+.board-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.board-tabs a {
+  padding: 14px 12px;
   font-size: 1.125rem;
-  font-weight: 300;
-  color: var(--ink-soft);
+  font-weight: 700;
   text-align: center;
-  text-wrap: balance;
+  text-decoration: none;
+  color: var(--ink-soft);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.board-tabs a:hover { color: var(--ink); background: var(--mist); }
+.board-tabs a[aria-current="page"] { color: var(--teal-deep); border-bottom-color: var(--teal); }
+.board-lead {
+  max-width: 40em;
+  margin-top: 16px;
+  color: var(--ink-soft);
 }
 .board-lead a { text-underline-offset: 4px; }
-#board { margin-top: 48px; }
+#board { margin-top: 32px; }
 
 /* 목록 위: 글 수와 글쓰기 단추 */
 .board-bar {
@@ -658,7 +599,7 @@ a { color: inherit; }
   margin-top: 24px;
   padding: 20px 24px;
   background: var(--teal-tint);
-  border-radius: var(--radius);
+  border-radius: 10px;
 }
 .board-answer h3 { font-size: 1.0625rem; font-weight: 700; }
 .board-answer .board-body { margin-top: 12px; }
@@ -747,10 +688,11 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 
 /* ── 바닥글 ─────────────────────────────── */
 .site-footer {
-  padding-block: 48px 56px;
+  padding-block: 40px 48px;
   font-size: 0.9375rem;
   color: var(--ink-soft);
-  background: var(--mist);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
 }
 .footer-name {
   font-size: 1.0625rem;
@@ -769,93 +711,58 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 .footer-facts a { text-underline-offset: 3px; }
 .footer-copy { margin-top: 20px; font-size: 0.8125rem; }
 
-/* ── 조금 넓은 화면: 자회사 타일을 두 줄 두 칸으로 ─────────────── */
-@media (min-width: 768px) {
-  .biz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .biz li { min-height: 340px; padding: 48px 40px; }
-}
-
-/* ── 넓은 화면: 메뉴를 왼쪽에 세로로 고정한다 ─────────────── */
-@media (min-width: 1024px) {
-  :root { --side: 264px; --header-h: 0px; }
-
-  body { padding-left: var(--side); }
-
-  .site-header {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--side);
-    overflow-y: auto;
-    background: var(--paper);
-    backdrop-filter: none;
-    border-bottom: 0;
-    border-right: 1px solid var(--line);
-  }
-  .site-header .header-row {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 0;
-    max-width: none;
-    min-height: 100vh;
-    padding: 40px 28px 32px;
-  }
-  .brand { padding-bottom: 32px; }
-  .nav-toggle { display: none; }
-
-  .site-nav {
-    display: block;
-    position: static;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 0;
-  }
-  .site-nav a { padding: 9px 0; border-bottom: 0; }
-  /* 회사 안내와 게시판 사이를 선으로 나눈다 */
-  .site-nav li:nth-child(4) {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .site-nav a.nav-cta { margin-top: 24px; padding: 14px 16px; }
-  .site-nav a.lang-switch { margin-top: 10px; padding: 11px 16px; }
-
-  .side-contact {
-    display: block;
-    margin-top: auto;
-    padding-top: 32px;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
-  }
-  .side-contact span { display: block; font-weight: 600; color: var(--ink); }
-  .side-contact a { text-underline-offset: 3px; }
-}
-
-/* ── 아주 넓은 화면: 첫 화면을 글 왼쪽, 그림 오른쪽으로 ─────────────── */
-@media (min-width: 1280px) {
-  .hero-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    justify-items: start;
-    align-items: center;
-    gap: 56px;
-    text-align: left;
-  }
-  .hero-actions { justify-content: flex-start; }
-  .hero-visual { width: clamp(380px, 32vw, 460px); }
-}
-
 /* ── 좁은 화면 ─────────────────────────────── */
+@media (max-width: 1023px) {
+  .block-row { grid-template-columns: 1fr; gap: 28px; }
+  .hero-row { gap: 40px; }
+}
+
+/* 태블릿 폭: 메뉴 여섯 개가 한 줄에 들어가게 간격을 줄인다 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header-row { gap: 12px; }
+  .site-nav ul { gap: 0; }
+  .site-nav a { padding-inline: 9px; font-size: 0.9375rem; }
+  .site-nav a.nav-cta,
+  .site-nav a.lang-switch { margin-left: 4px; }
+}
+
 @media (max-width: 767px) {
   :root { --pad: 16px; --header-h: 64px; }
 
+  .nav-toggle { display: inline-flex; }
+  .site-nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: 8px var(--pad) 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-nav.is-open { display: block; }
+  .site-nav ul { flex-direction: column; align-items: stretch; gap: 0; }
+  .site-nav a { padding: 14px 8px; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .site-nav a.nav-cta {
+    margin: 12px 0 0;
+    text-align: center;
+    border-bottom: 0;
+    border-radius: var(--radius);
+  }
+  .site-nav a.lang-switch {
+    margin: 12px 0 0;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .hero-row { grid-template-columns: 1fr; }
+  .hero-visual { width: 100%; max-width: 460px; }
   /* 좁은 화면에서는 작은 설명 글자를 빼고 이름만 보인다 */
   .netmap__sub { display: none; }
   .netmap__label { transform: translateY(8px); }
   .hero-actions .btn { flex: 1 1 100%; }
   .board-bar .btn { flex: none; }
-  .fab { right: 16px; bottom: 16px; }
 
   /* 인사말: 작은 사진과 이름을 한 줄에, 글은 그 아래 */
   .greeting { grid-template-columns: 1fr; gap: 16px; }
@@ -866,4 +773,6 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
     align-items: center;
   }
   .greeting-who figcaption { margin-top: 0; }
+
+  .timeline li { grid-template-columns: 1fr; gap: 2px; padding-left: 20px; }
 }
