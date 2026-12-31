@@ -98,8 +98,8 @@
     var at = ' x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '"';
     stamps += '<rect' + at + (c.faint ? ' opacity="0.45"' : '') + ' style="--i:' + i + '"/>';
     windows += '<rect' + at + '/>';
-    // 덮개: 왼쪽 위에서 오른쪽 아래로 비스듬히 차례(--d)가 간다
-    shutters += '<rect' + at + (c.faint ? ' class="is-faint"' : '') + ' style="--d:' + (Math.floor(i / cols) + i % cols) + '"/>';
+    // 덮개(바탕색): 그림이 바뀔 때 점을 잠깐 덮는다. 왼쪽 위에서 오른쪽 아래로 비스듬히 차례(--d)가 간다
+    shutters += '<rect' + at + ' style="--d:' + (Math.floor(i / cols) + i % cols) + '"/>';
   });
   order.forEach(function (rc, j) {
     var c = cells[rc[0] * cols + rc[1]];
