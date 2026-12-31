@@ -985,6 +985,7 @@ a { color: inherit; }
     position: relative;
     max-width: 920px;
     margin-inline: auto;
+    --draw: 12s; /* 선을 처음부터 끝까지 그리는 시간. 아주 천천히 그린다 */
     aspect-ratio: 1000 / 511;
   }
   .timeline-road {
@@ -1001,7 +1002,7 @@ a { color: inherit; }
   .timeline-road__line { stroke-width: 2.6; }
   .timeline { position: absolute; inset: 0; border-left: 0; }
   .timeline li {
-    --reveal-delay: calc(var(--f, 0) * 4.5s + 0.1s); /* 그려지는 선이 이 점에 닿는 때. 4.5s 는 아래 선 그리는 시간과 같아야 한다 */
+    --reveal-delay: calc(var(--f, 0) * var(--draw) + 0.1s); /* 그려지는 선이 이 점에 닿는 때 */
     --gap: 10px;
     position: absolute;
     left: calc(var(--x) * 1%);
@@ -1053,7 +1054,7 @@ a { color: inherit; }
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     visibility: hidden;
-    transition: stroke-dashoffset 4.5s linear 0.1s, visibility 0s 0.1s;
+    transition: stroke-dashoffset var(--draw) linear 0.1s, visibility 0s 0.1s;
   }
   .js .timeline-wrap.reveal-on.is-in .timeline-road path { stroke-dashoffset: 0; visibility: visible; }
   .js .timeline-wrap.reveal-on.reveal-reset .timeline-road path { transition: none; }
