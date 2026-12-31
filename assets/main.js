@@ -63,7 +63,8 @@
 })();
 
 // 첫 화면 연결 그림: 마우스를 올리면 판이 사라지고, 그 자리에 회사 표시의 점 열다섯 개(가로 5, 세로 3)만 찍힌다.
-// 점은 하나씩 빠르게 찍히고, 곧 점들이 창이 되어 그 안으로 네 앱의 그림(assets/art)이 차례로 휙휙 바뀐다 (style.css 의 .netmap__mark).
+// 점은 하나씩 빠르게 찍히고, 곧 점들이 창이 되어 그 안으로 네 앱의 그림(assets/art)이 차례로 바뀐다.
+// 그림 사이사이에는 점 위에 M 을 글씨 쓰듯 그린다. 움직임은 style.css 의 .netmap__mark 에 있다.
 // 점의 자리와 색은 머리글의 회사 표시(layout.js 가 그린 .brand-mark)에서 베낀다. 그래서 모양이 머리글의 것과 같다.
 (function () {
   var map = document.querySelector('.netmap');
@@ -88,18 +89,29 @@
     var faint = r.parentNode !== dots && r.parentNode.hasAttribute('opacity'); // S 만 쓰는 점은 연하다
     return { x: r.x.baseVal.value * k, y: r.y.baseVal.value * k + top, w: r.width.baseVal.value * k, h: r.height.baseVal.value * k, faint: faint };
   }).sort(function (p, q) { return (p.y - q.y) || (p.x - q.x); });
-  var stamps = '', windows = '';
+  var stamps = '', windows = '', shutters = '', strokes = '';
+  // M 을 쓰는 차례 [줄, 칸]: 왼쪽 기둥을 아래에서 위로, 가운데로 꺾여 내려갔다 올라가고, 오른쪽 기둥을 위에서 아래로.
+  // 회사 표시의 모양(layout.js 의 markRows)을 바꾸면 여기도 바꾼다
+  var order = [[2, 0], [1, 0], [0, 0], [1, 1], [2, 2], [1, 3], [0, 4], [1, 4], [2, 4]];
+  var cols = 5;
   cells.forEach(function (c, i) {
     var at = ' x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '"';
     stamps += '<rect' + at + (c.faint ? ' opacity="0.45"' : '') + ' style="--i:' + i + '"/>';
     windows += '<rect' + at + '/>';
+    // 덮개: 왼쪽 위에서 오른쪽 아래로 비스듬히 차례(--d)가 간다
+    shutters += '<rect' + at + (c.faint ? ' class="is-faint"' : '') + ' style="--d:' + (Math.floor(i / cols) + i % cols) + '"/>';
+  });
+  order.forEach(function (rc, j) {
+    var c = cells[rc[0] * cols + rc[1]];
+    if (!c || c.faint) return; // M 의 점이 아니면 그리지 않는다
+    strokes += '<rect x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '" style="--j:' + j + '"/>';
   });
 
   // 그림 띠: 한 칸이 판만 한 크기(624 × 364)이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
-  // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수나 폭을 바꾸면 style.css 의 netmap-film 도 바꾼다.
+  // 칸 수나 폭을 바꾸면 style.css 의 netmap-film 도 바꾼다.
   // 그림 주소는 style.css 의 주소에서 만든다 (한국어 페이지는 ../assets/ 로 시작한다)
   var href = css.getAttribute('href');
-  var names = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety', 'levityfi'];
+  var names = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'];
   var film = names.map(function (name, i) {
     return '<image href="' + href.replace('style.css', 'art/' + name + '.svg') + '" x="' + (i * W) + '" y="' + n(top) +
       '" width="' + W + '" height="' + n(filmH) + '" preserveAspectRatio="xMidYMid slice"/>';
@@ -114,7 +126,9 @@
     '<rect width="' + W + '" height="' + H + '" class="netmap__mark-back"/>' +
     '<clipPath id="netmap-mark-holes">' + windows + '</clipPath>' +
     '<g class="netmap__stamps" fill="currentColor">' + stamps + '</g>' +
-    '<g class="netmap__show" clip-path="url(#netmap-mark-holes)"><g class="netmap__film">' + film + '</g></g>';
+    '<g class="netmap__show" clip-path="url(#netmap-mark-holes)"><g class="netmap__film">' + film + '</g></g>' +
+    // 그림 위의 덮개와 M
+    '<g class="netmap__fx"><g class="netmap__shutters">' + shutters + '</g><g class="netmap__m">' + strokes + '</g></g>';
   // 판의 맨 위에 둔다
   map.appendChild(g);
 })();
