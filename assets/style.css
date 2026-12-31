@@ -608,9 +608,9 @@ a { color: inherit; }
 .biz-card::before {
   content: "";
   position: absolute;
-  inset: -12px;
+  inset: -10px;
   border: 1px solid var(--ink);
-  border-radius: 16px;
+  border-radius: 14px;
   opacity: 0;
   transform: scale(0.96);
   pointer-events: none;
@@ -624,7 +624,7 @@ a { color: inherit; }
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 28px;
   color: var(--ink);
 }
 /*
@@ -636,12 +636,12 @@ a { color: inherit; }
 .biz-card-top::before {
   content: "";
   display: block;
-  height: var(--art-h, 200px);
-  margin: 18px 18px 0;
+  height: var(--art-h, 160px);
+  margin: 14px 14px 0;
   border-radius: var(--radius-card);
   background: var(--accent) center / cover no-repeat;
 }
-/* 그림 뒤의 점 무늬. 그림보다 사방으로 18px 넓다 */
+/* 그림 뒤의 점 무늬. 그림보다 사방으로 14px 넓다 */
 .biz-card-top::after {
   content: "";
   position: absolute;
@@ -649,20 +649,20 @@ a { color: inherit; }
   top: 0;
   left: 0;
   right: 0;
-  height: calc(var(--art-h, 200px) + 36px);
+  height: calc(var(--art-h, 160px) + 28px);
   background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 14px 14px;
 }
-.biz-cards > li:nth-child(4n+1) .biz-card-top { --art-h: 200px; }
-.biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 244px; }
-.biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 180px; }
-.biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 222px; }
+.biz-cards > li:nth-child(4n+1) .biz-card-top { --art-h: 160px; }
+.biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 194px; }
+.biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 144px; }
+.biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 176px; }
 .biz-cards > li:nth-child(4n+1) .biz-card-top::before { background-image: url("art/levityfi.svg?v=2"); }
 .biz-cards > li:nth-child(4n+2) .biz-card-top::before { background-image: url("art/chumsaidee.svg?v=3"); }
 .biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=2"); }
 .biz-cards > li:nth-child(4n+4) .biz-card-top::before { background-image: url("art/thaisweety.svg?v=3"); }
 .biz-card-top h2 {
-  padding-inline: 18px;
-  font-size: 1.5rem;
+  padding-inline: 14px;
+  font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -691,13 +691,13 @@ a { color: inherit; }
   .biz-marquee .biz-cards {
     display: flex;
     align-items: flex-start;
-    gap: 56px;
+    gap: 44px;
     width: max-content;
     margin-top: 0;
-    padding-left: 28px;
+    padding-left: 22px;
     animation: biz-slide var(--slide-time, 48s) linear infinite;
   }
-  .biz-marquee .biz-cards > li { flex: 0 0 304px; }
+  .biz-marquee .biz-cards > li { flex: 0 0 248px; }
   .biz-marquee .biz-cards > li.is-copy { display: flex; }
   .biz-marquee:hover .biz-cards,
   .biz-marquee:focus-within .biz-cards { animation-play-state: paused; }
@@ -705,12 +705,13 @@ a { color: inherit; }
 @keyframes biz-slide {
   to { transform: translateX(calc(-1 * var(--set-w, 50%))); }
 }
-.biz-card-body { flex: 1; padding: 12px 18px 8px; }
-.biz-card-body p { font-size: 0.9375rem; color: var(--ink-soft); }
-.biz-card-body .biz-kind { margin-bottom: 10px; font-size: 1rem; font-weight: 600; color: var(--accent-deep); }
+.biz-card-body { flex: 1; padding: 8px 14px 6px; }
+.biz-card-body p { font-size: 0.875rem; line-height: 1.55; color: var(--ink-soft); }
+.biz-card-body .biz-kind { margin-bottom: 8px; font-size: 0.875rem; font-weight: 600; color: var(--accent-deep); }
 .biz-card-go {
-  margin: 14px 18px 18px;
-  padding-top: 14px;
+  margin: 12px 14px 14px;
+  padding-top: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
   border-top: 1px solid var(--line);
 }
