@@ -957,30 +957,53 @@ a { color: inherit; }
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
+/* 아직 하지 않은 일(목표)은 속이 빈 점으로 찍는다 */
+.timeline li.is-plan::before { background: var(--paper); box-shadow: inset 0 0 0 2px var(--accent); }
+.timeline li.is-plan time { color: var(--ink-soft); }
+/* 점의 뜻풀이: 찬 점은 한 일, 빈 점은 목표 */
+.timeline-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.timeline-key { width: 9px; height: 9px; background: var(--accent); }
+.timeline-key.is-plan { margin-left: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--accent); }
+/* 점은 글과 같은 차례로 톡 찍히듯 나타난다 (--reveal-delay 는 HTML 의 li 에 적혀 있다) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .timeline li.reveal-on::before {
+    transform: scale(0);
+    transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) var(--reveal-delay, 0s);
+  }
+  .js .timeline li.reveal-on.is-in::before { transform: none; }
+  .js .timeline li.reveal-on.reveal-reset::before { transition: none; }
+}
 /*
  * 넓은 화면: 연혁을 길 찾기의 길처럼 그린다. 점선 길이 왼쪽에서 오른쪽으로 위아래로 굽이치고,
- * 굽이의 꼭대기와 바닥마다 한 일이 하나씩 찍힌다. 옛 일이 왼쪽이다.
- * HTML 에는 새 일이 먼저 적혀 있어서 (좁은 화면의 세로 목록 차례) 여기서는 차례를 뒤집어 놓는다.
+ * 굽이의 꼭대기와 바닥마다 일이 하나씩 찍힌다. 옛 일이 왼쪽이고, 2035년의 목표가 오른쪽 끝이다.
+ * 굽이가 열하나라서 구획의 폭을 다 쓴다 (제목은 길 위에 둔다).
  * 칸 하나가 굽이 하나다. 길 그림의 높이는 56px 이고 칸의 가운데에 놓인다.
  * 꼭대기에 찍힌 일의 글은 길 위에, 바닥에 찍힌 일의 글은 길 아래에 둔다. 그래서 글이 옆 칸으로 조금 넘어가도 서로 겹치지 않는다.
  */
 @media (min-width: 768px) {
+  #history .block-row { grid-template-columns: 1fr; gap: 8px; }
+  #history .block-body { max-width: none; }
   .timeline {
     display: flex;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
     border-left: 0;
   }
   .timeline li {
-    flex: 0 1 220px;
+    flex: 1 1 0;
     min-width: 0;
-    height: 168px;
+    height: 200px;
     padding: 0;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28C25 28 25 4 50 4S75 28 100 28' fill='none' stroke='%23146ef5' stroke-width='2' stroke-dasharray='1 7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 56px no-repeat;
   }
   .timeline li:last-child { padding-bottom: 0; }
-  /* 왼쪽부터 세어 짝수째 칸은 아래로 굽는다 */
-  .timeline li:nth-last-child(even) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28C25 28 25 52 50 52S75 28 100 28' fill='none' stroke='%23146ef5' stroke-width='2' stroke-dasharray='1 7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+  /* 짝수째 칸은 아래로 굽는다 */
+  .timeline li:nth-child(even) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28C25 28 25 52 50 52S75 28 100 28' fill='none' stroke='%23146ef5' stroke-width='2' stroke-dasharray='1 7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
   /* 길 위에 찍힌 점 */
   .timeline li::before {
     left: 50%;
@@ -991,18 +1014,27 @@ a { color: inherit; }
     border-radius: 50%;
     box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--accent);
   }
-  .timeline li:nth-last-child(even)::before { top: calc(50% + 24px); }
+  .timeline li.is-plan::before { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px var(--paper); }
+  .timeline li:nth-child(even)::before { top: calc(50% + 24px); }
   .timeline-item {
     display: block;
     position: absolute;
-    left: -30%;
-    right: -30%;
-    bottom: calc(50% + 44px);
+    left: -35%;
+    right: -35%;
+    bottom: calc(50% + 42px);
     text-align: center;
   }
-  .timeline li:nth-last-child(even) .timeline-item { top: calc(50% + 44px); bottom: auto; }
+  .timeline li:nth-child(even) .timeline-item { top: calc(50% + 42px); bottom: auto; }
+  /* 양 끝 칸의 글은 구획 밖으로 나가지 않게 안쪽으로 붙인다 */
+  .timeline li:first-child .timeline-item { left: 0; right: -60%; text-align: left; }
+  .timeline li:last-child .timeline-item { left: -60%; right: 0; text-align: right; }
   .timeline time { display: block; font-size: 0.875rem; }
-  .timeline p { font-size: 0.8125rem; line-height: 1.45; color: var(--ink-soft); }
+  .timeline p { font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); word-break: keep-all; }
+  .timeline-legend { margin-top: 0; }
+}
+@media (max-width: 767px) {
+  /* 세로 목록에서는 칸마다 화면에 들어올 때 따로 나타나므로 기다림을 짧게 한다 */
+  .timeline li { --reveal-delay: 0.1s !important; }
 }
 
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
