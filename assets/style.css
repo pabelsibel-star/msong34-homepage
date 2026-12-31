@@ -698,7 +698,7 @@ a { color: inherit; }
   inset: -14px;
   border: 1px solid transparent;
   border-radius: 18px;
-  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 7px 7px / 14px 14px;
+  background: radial-gradient(circle, var(--dot) 0.7px, transparent 1.2px) 6px 6px / 12px 12px;
   pointer-events: none;
 }
 .biz-card::before { border-color: var(--ink); opacity: 0; transform: scale(0.96); }
@@ -802,6 +802,30 @@ a { color: inherit; }
 }
 .biz-card-go a { color: var(--accent-deep); text-underline-offset: 4px; }
 .biz-card-go.is-soon { color: var(--ink-soft); }
+/*
+ * 파란 화살표 단추: 카드 테두리의 아래 가운데에 걸친다. 테두리와 함께 나타난다.
+ * 링크의 한 부분이라서 누르면 그 솔루션의 사이트가 새 창에서 열린다. 화살표는 우리가 직접 그렸다.
+ * 자리는 .biz-card 를 기준으로 잡는다: 테두리가 카드보다 14px 넓고, 단추 높이의 반이 12px 이다.
+ */
+.biz-card-go a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 6px;
+  background: #146ef5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8M9.5 8H16v6.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+.biz-card:hover .biz-card-go a::after,
+.biz-card:focus-within .biz-card-go a::after { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .biz-card-go a::after { transition: opacity 0.2s var(--ease), transform 0.3s var(--ease); }
+}
 
 /*
  * 화면에 들어올 때 옆에서(.reveal-left), 아래에서(.reveal-up), 위에서(.reveal-down) 밀려 들어온다.
