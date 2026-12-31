@@ -20,46 +20,17 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="../assets/style.css?v=20261231w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261231x">
 </head>
 <body>
   <!--
     사업분야 페이지(영어). 한국어판은 ../ko/business/index.html — 내용을 고치면 두 파일을 함께 고친다.
-    머리글·바닥글은 첫 페이지(../index.html)와 같게 유지한다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다.
   -->
   <a class="skip" href="#main">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="wrap header-row">
-      <a class="brand" href="../" aria-label="MSong34 Inc. home">
-        <svg class="brand-mark" viewBox="0 0 30 40" aria-hidden="true" focusable="false">
-          <g fill="currentColor">
-            <rect x="0" y="0" width="8" height="8"/><rect x="11" y="0" width="8" height="8"/><rect x="22" y="0" width="8" height="8"/>
-            <rect x="0" y="10.67" width="8" height="8"/><rect x="11" y="10.67" width="8" height="8"/><rect x="22" y="10.67" width="8" height="8"/>
-            <rect x="0" y="21.33" width="8" height="8"/><rect x="11" y="21.33" width="8" height="8"/><rect x="22" y="21.33" width="8" height="8"/>
-            <rect x="0" y="32" width="8" height="8"/><rect x="11" y="32" width="8" height="8"/><rect x="22" y="32" width="8" height="8"/>
-          </g>
-        </svg>
-        <span class="brand-name">MSong34 Inc.</span>
-      </a>
-
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-bars" aria-hidden="true"></span>
-        <span class="nav-toggle-label">Open menu</span>
-      </button>
-
-      <nav id="site-nav" class="site-nav" aria-label="Main menu">
-        <ul>
-          <li><a href="../#about">About</a></li>
-          <li><a href="../#history">History</a></li>
-          <li><a href="../business/" aria-current="page">Business</a></li>
-          <li><a href="../community/">Community</a></li>
-          <li><a href="../inquiry/">Inquiries</a></li>
-          <li><a class="lang-switch" href="../ko/business/" lang="ko" hreflang="ko">한국어</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231x" data-part="header" data-page="business"></script>
 
   <main id="main">
     <section class="block block-tint" id="business" aria-labelledby="business-title">
@@ -127,22 +98,9 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p class="footer-name">MSong34 Inc.</p>
-      <dl class="footer-facts">
-        <div><dt>CEO</dt><dd>Mingyu Shin</dd></div>
-        <div><dt>Technical Director</dt><dd>Wooyeon Hong</dd></div>
-        <div><dt>Founded</dt><dd>November 1, 2026</dd></div>
-        <div><dt>Business registration no.</dt><dd>182-81-04312</dd></div>
-        <div class="wide"><dt>Business type</dt><dd>Information and communications / Application software development and supply</dd></div>
-        <div class="wide"><dt>Address</dt><dd>69-5 Dobong-ro 169ga-gil, Dobong-gu, Seoul, Republic of Korea</dd></div>
-        <div><dt>Email</dt><dd><a href="mailto:admin@msong34.com">admin@msong34.com</a></dd></div>
-      </dl>
-      <p class="footer-copy">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</p>
-    </div>
-  </footer>
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231x" data-part="footer"></script>
 
-  <script src="../assets/main.js?v=20261231w"></script>
+  <script src="../assets/main.js?v=20261231x"></script>
 </body>
 </html>
