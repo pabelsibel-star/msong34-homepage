@@ -31,6 +31,15 @@
   });
 })();
 
+// 메뉴에서 언어를 고르면 기억해 둔다. 다음에 기본 주소로 들어와도 고른 언어를 보여 준다 (lang.js)
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a.lang-switch') : null;
+    if (!a) return;
+    try { window.localStorage.setItem('lang', a.getAttribute('hreflang')); } catch (err) {}
+  });
+})();
+
 // 첫 화면 연결 그림: 마우스 위치에 맞춰 살짝 기울인다
 (function () {
   var hero = document.querySelector('.hero');
