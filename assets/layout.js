@@ -182,11 +182,7 @@
     }).join('');
     // 맨 앞: 회사 표시. 누르면 첫 화면으로 간다 (머리글의 회사 이름과 같은 곳)
     var homeItem = '<li><a class="footer-social-item is-home" href="' + (isHome ? '#top' : home) + '" aria-label="' + h.brandLabel + '">' +
-      '<svg viewBox="0 0 40 30" aria-hidden="true" focusable="false"><g fill="currentColor">' +
-      [0, 11, 22].map(function (y) {
-        return [0, 10.67, 21.33, 32].map(function (x) { return '<rect x="' + x + '" y="' + y + '" width="8" height="8"/>'; }).join('');
-      }).join('') +
-      '</g></svg></a></li>';
+      markSvg('') + '</a></li>';
 
     // 회사 정보 줄 (상호, 대표자, 사업자등록번호, 주소 등). 지금은 숨겨 둔다.
     // 다시 보이려면 아래 showAbout 을 true 로 바꾼다. 내용은 위 footerText 의 name, facts 에 그대로 있다.
@@ -216,6 +212,35 @@
   </footer>`;
   }
 
+  // ── 회사 표시 ─────────────────────────────
+  // 네모 점으로 그린 M 한가운데에 S 가 겹쳐 있는 모양. 가로 5칸, 세로 5줄.
+  // S (가로 3칸) 는 M 의 두 다리 사이에 있다.
+  // M = M 만 쓰는 점(진하게), S = S 만 쓰는 점(연하게), X = 두 글자가 겹치는 점(중간색), . = 빈 칸.
+  // 머리글과 바닥글이 함께 쓴다. 파비콘 assets/mark.svg 도 같은 모양이다. 여기를 바꾸면 그 파일도 바꾼다.
+  var markRows = [
+    'MSSSM',
+    'MX.MM',
+    'MSXSM',
+    'M..SM',
+    'MSSSM'
+  ];
+  function markSvg(className) {
+    var dark = '';
+    var mid = '';
+    var light = '';
+    markRows.forEach(function (row, r) {
+      row.split('').forEach(function (cell, c) {
+        if (cell === '.') return;
+        var rect = '<rect x="' + (c * 10) + '" y="' + (r * 10) + '" width="8" height="8"/>';
+        if (cell === 'S') light += rect; else if (cell === 'X') mid += rect; else dark += rect;
+      });
+    });
+    return '<svg' + (className ? ' class="' + className + '"' : '') +
+      ' viewBox="0 0 ' + (markRows[0].length * 10 - 2) + ' ' + (markRows.length * 10 - 2) +
+      '" aria-hidden="true" focusable="false"><g fill="currentColor">' +
+      dark + '<g opacity="0.72">' + mid + '</g><g opacity="0.45">' + light + '</g></g></svg>';
+  }
+
   // ── 머리글 ───────────────────────────────
   function headerHtml() {
     var t = headerText[lang];
@@ -230,13 +255,7 @@
   <header class="site-header">
     <div class="wrap header-row">
       <a class="brand" href="${isHome ? '#top' : home}" aria-label="${t.brandLabel}">
-        <svg class="brand-mark" viewBox="0 0 40 30" aria-hidden="true" focusable="false">
-          <g fill="currentColor">
-            <rect x="0" y="0" width="8" height="8"/><rect x="10.67" y="0" width="8" height="8"/><rect x="21.33" y="0" width="8" height="8"/><rect x="32" y="0" width="8" height="8"/>
-            <rect x="0" y="11" width="8" height="8"/><rect x="10.67" y="11" width="8" height="8"/><rect x="21.33" y="11" width="8" height="8"/><rect x="32" y="11" width="8" height="8"/>
-            <rect x="0" y="22" width="8" height="8"/><rect x="10.67" y="22" width="8" height="8"/><rect x="21.33" y="22" width="8" height="8"/><rect x="32" y="22" width="8" height="8"/>
-          </g>
-        </svg>
+        ${markSvg('brand-mark')}
         <span class="brand-name">${t.brandName}</span>
       </a>
 

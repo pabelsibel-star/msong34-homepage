@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <g fill="#146EF5" transform="translate(0 5)">
-    <rect x="0" y="0" width="8" height="8"/><rect x="10.67" y="0" width="8" height="8"/><rect x="21.33" y="0" width="8" height="8"/><rect x="32" y="0" width="8" height="8"/>
-    <rect x="0" y="11" width="8" height="8"/><rect x="10.67" y="11" width="8" height="8"/><rect x="21.33" y="11" width="8" height="8"/><rect x="32" y="11" width="8" height="8"/>
-    <rect x="0" y="22" width="8" height="8"/><rect x="10.67" y="22" width="8" height="8"/><rect x="21.33" y="22" width="8" height="8"/><rect x="32" y="22" width="8" height="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <g fill="#146EF5">
+    <rect x="0" y="0" width="8" height="8"/><rect x="40" y="0" width="8" height="8"/><rect x="0" y="10" width="8" height="8"/><rect x="30" y="10" width="8" height="8"/><rect x="40" y="10" width="8" height="8"/><rect x="0" y="20" width="8" height="8"/><rect x="40" y="20" width="8" height="8"/><rect x="0" y="30" width="8" height="8"/><rect x="40" y="30" width="8" height="8"/><rect x="0" y="40" width="8" height="8"/><rect x="40" y="40" width="8" height="8"/>
+    <g opacity="0.72"><rect x="10" y="10" width="8" height="8"/><rect x="20" y="20" width="8" height="8"/></g>
+    <g opacity="0.45"><rect x="10" y="0" width="8" height="8"/><rect x="20" y="0" width="8" height="8"/><rect x="30" y="0" width="8" height="8"/><rect x="10" y="20" width="8" height="8"/><rect x="30" y="20" width="8" height="8"/><rect x="30" y="30" width="8" height="8"/><rect x="10" y="40" width="8" height="8"/><rect x="20" y="40" width="8" height="8"/><rect x="30" y="40" width="8" height="8"/></g>
   </g>
 </svg>
