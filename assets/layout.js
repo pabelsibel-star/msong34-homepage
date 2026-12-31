@@ -66,7 +66,7 @@
     ko: {
       navLabel: '바닥글 메뉴',
       company: '회사',
-      history: '연혁',
+      history: '로드맵',
       boards: '게시판',
       contact: '연락처',
       soon: '준비 중',
@@ -85,7 +85,7 @@
     en: {
       navLabel: 'Footer menu',
       company: 'Company',
-      history: 'History',
+      history: 'Roadmap',
       boards: 'Boards',
       contact: 'Contact',
       soon: 'Soon',
