@@ -30,7 +30,6 @@
       menuOpen: '메뉴 열기',
       menuLabel: '주 메뉴',
       about: '회사소개',
-      history: '연혁',
       business: '사업분야',
       community: '커뮤니티',
       inquiry: '문의 게시판',
@@ -44,7 +43,6 @@
       menuOpen: 'Open menu',
       menuLabel: 'Main menu',
       about: 'About',
-      history: 'History',
       business: 'Business',
       community: 'Community',
       inquiry: 'Inquiries',
@@ -127,7 +125,6 @@
       <nav id="site-nav" class="site-nav" aria-label="${t.menuLabel}">
         <ul>
           <li><a href="${home}#about">${t.about}</a></li>
-          <li><a href="${home}#history">${t.history}</a></li>
           ${item('business')}
           ${item('community')}
           ${item('inquiry')}

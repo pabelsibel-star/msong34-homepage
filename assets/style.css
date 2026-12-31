@@ -513,7 +513,13 @@ a { color: inherit; }
   white-space: nowrap;
 }
 
-/* 연혁 */
+/* 연혁 — 회사소개 안에서 인사말 다음에 온다. 인사말끼리 나누는 것과 같은 선·간격으로 나눈다 */
+.about-part {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.about-part h3 + .timeline { margin-top: 20px; }
 .timeline { border-left: 2px solid var(--teal); }
 .timeline li {
   position: relative;
@@ -789,7 +795,7 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   .hero-row { gap: 40px; }
 }
 
-/* 태블릿 폭: 메뉴 여섯 개가 한 줄에 들어가게 간격을 줄인다 */
+/* 태블릿 폭: 메뉴 다섯 개가 한 줄에 들어가게 간격을 줄인다 */
 @media (min-width: 768px) and (max-width: 1023px) {
   /* 사업분야 카드: 두 줄(2 × 2) */
   .biz-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

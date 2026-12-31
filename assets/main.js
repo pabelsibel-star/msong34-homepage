@@ -69,7 +69,7 @@
   }, { threshold: 0.15 });
   Array.prototype.forEach.call(items, function (el) { io.observe(el); });
 
-  // 같은 페이지의 구획으로 가는 링크(#about, #history)를 누를 때마다 그 구획의 효과를 처음부터 다시 보여 준다
+  // 같은 페이지의 구획으로 가는 링크(#about)를 누를 때마다 그 구획의 효과를 처음부터 다시 보여 준다
   function replay(section) {
     var again = section.querySelectorAll('.reveal-on');
     if (!again.length) return;
