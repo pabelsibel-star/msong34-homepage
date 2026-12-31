@@ -555,7 +555,21 @@ a { color: inherit; }
   gap: 32px;
   align-items: start;
 }
+/* 회사 소개 글(하는 일): 회사소개의 첫 부분. 그 아래에 인사말이 온다 */
+.about-intro p + p { margin-top: 8px; }
+.about-work { margin-top: 24px; border-top: 1px solid var(--line); }
+.about-work > div {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.about-work dt { font-weight: 600; }
+.about-work dd { margin: 0; color: var(--ink-soft); }
+.about-intro .about-more { margin-top: 20px; font-weight: 600; }
 /* 구분선은 움직이지 않는 바깥 상자에 둔다 */
+.about-intro + .greeting-slot,
 .greeting-slot + .greeting-slot {
   margin-top: 40px;
   padding-top: 40px;
@@ -582,9 +596,9 @@ a { color: inherit; }
 
 /*
  * 사업분야 — 네 사업영역 카드.
- * 카드에는 테두리가 없다. 그림 뒤에 점 무늬가 깔리고, 그 아래에 이름·설명·링크가 온다.
+ * 카드에는 테두리가 없다. 그림 아래에 이름·설명·링크가 온다. 카드들 뒤의 바탕에 점 무늬가 깔린다 (.biz-marquee::before).
  * 카드에 마우스를 올리거나 카드 안의 링크에 초점이 가면 카드 둘레에 테두리가 나타난다.
- * 마우스를 쓰는 넓은 화면에서는 카드가 왼쪽으로 천천히 흐른다 (아래 .biz-marquee).
+ * 마우스를 쓰는 넓은 화면에서는 카드가 옆으로 천천히 흐른다 (아래 .biz-marquee).
  */
 .biz-lead { max-width: 44em; margin-top: 16px; }
 .biz-cards {
@@ -608,9 +622,9 @@ a { color: inherit; }
 .biz-card::before {
   content: "";
   position: absolute;
-  inset: -10px;
+  inset: -14px;
   border: 1px solid var(--ink);
-  border-radius: 14px;
+  border-radius: 18px;
   opacity: 0;
   transform: scale(0.96);
   pointer-events: none;
@@ -624,7 +638,7 @@ a { color: inherit; }
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 18px;
   color: var(--ink);
 }
 /*
@@ -637,20 +651,8 @@ a { color: inherit; }
   content: "";
   display: block;
   height: var(--art-h, 160px);
-  margin: 14px 14px 0;
   border-radius: var(--radius-card);
   background: var(--accent) center / cover no-repeat;
-}
-/* 그림 뒤의 점 무늬. 그림보다 사방으로 14px 넓다 */
-.biz-card-top::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--art-h, 160px) + 28px);
-  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 14px 14px;
 }
 .biz-cards > li:nth-child(4n+1) .biz-card-top { --art-h: 160px; }
 .biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 194px; }
@@ -661,7 +663,6 @@ a { color: inherit; }
 .biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=2"); }
 .biz-cards > li:nth-child(4n+4) .biz-card-top::before { background-image: url("art/thaisweety.svg?v=3"); }
 .biz-card-top h2 {
-  padding-inline: 14px;
   font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.2;
@@ -675,41 +676,74 @@ a { color: inherit; }
   opacity: 0.8;
 }
 /*
- * 흐르는 줄: 카드가 왼쪽으로 천천히 움직이고 끝없이 되풀이된다. 화면 양 끝까지 쓴다.
- * 마우스를 올리거나 링크에 초점이 가면 멈춘다.
- * main.js 가 목록을 .biz-marquee 로 감싸고, 화면이 찰 만큼 카드를 복사하고, 묶음 하나의 폭(--set-w)과 걸리는 시간(--slide-time)을 넣는다.
+ * 카드들 뒤의 바탕: 점 무늬. 카드와 함께 움직이지 않는다. 위아래 끝은 흐려진다.
+ * .biz-marquee 는 main.js 가 카드 목록을 감싸서 만든다.
+ */
+.biz-marquee { position: relative; padding-block: 28px; }
+/*
+ * 점 무늬는 두 겹이다. 같은 자리에 같은 점을 그린다.
+ * ::before 는 처음에 안 보이다가 천천히 나타났다 사라지기를 되풀이한다.
+ * ::after 는 카드에 테두리가 나타날 때(마우스를 올리거나 링크에 초점이 갈 때) 함께 나타나 머문다.
+ */
+.biz-marquee::before,
+.biz-marquee::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 16px 16px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  pointer-events: none;
+}
+.biz-marquee::before { opacity: 0.6; }
+.biz-marquee::after { opacity: 0; }
+.biz-marquee:has(.biz-card:hover)::after,
+.biz-marquee:has(.biz-card:focus-within)::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .biz-marquee::before { opacity: 0; animation: dot-breathe 7s ease-in-out 0.6s infinite; }
+  .biz-marquee::after { transition: opacity 0.3s var(--ease); }
+}
+@keyframes dot-breathe {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+/* 카드는 두 점 무늬보다 위에 놓인다 */
+.biz-marquee .biz-cards { position: relative; z-index: 1; margin-top: 0; }
+/*
+ * 흐르는 줄: 카드가 옆으로 천천히 움직이고 끝없이 되풀이된다. 화면 양 끝까지 쓴다.
+ * 움직임은 main.js 가 한다: 아래로 스크롤하면 왼쪽으로, 위로 스크롤하면 오른쪽으로 흐르고, 마우스를 올리면 멈춘다.
+ * 카드를 잡고 옆으로 끌 수 있다.
+ * main.js 가 목록을 .biz-marquee 로 감싸고, 화면이 찰 만큼 카드를 복사한다.
  * 손가락으로 쓰는 화면, 좁은 화면, 움직임 줄이기를 켠 사람에게는 흐르지 않고 표처럼 놓인다.
+ * 아래 조건을 바꾸면 main.js 의 같은 조건도 바꾼다.
  */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   /* --page-w 는 세로 스크롤 막대를 뺀 화면 폭이다 (main.js 가 넣는다). 100vw 를 쓰면 막대 폭만큼 옆으로 넘친다 */
   .biz-marquee {
     width: var(--page-w, 100%);
-    margin: 28px 0 0 calc(50% - var(--page-w, 100%) / 2);
-    padding-block: 16px;
+    margin: 12px 0 0 calc(50% - var(--page-w, 100%) / 2);
     overflow-x: clip;
+    cursor: grab;
   }
+  .biz-marquee.is-dragging { cursor: grabbing; user-select: none; }
+  .biz-marquee.is-dragging a { pointer-events: none; }
+  /* 카드 폭 248px, 카드 사이 64px */
   .biz-marquee .biz-cards {
     display: flex;
     align-items: flex-start;
-    gap: 44px;
+    gap: 64px;
     width: max-content;
-    margin-top: 0;
-    padding-left: 22px;
-    animation: biz-slide var(--slide-time, 48s) linear infinite;
+    padding-left: 32px;
+    will-change: transform;
   }
   .biz-marquee .biz-cards > li { flex: 0 0 248px; }
   .biz-marquee .biz-cards > li.is-copy { display: flex; }
-  .biz-marquee:hover .biz-cards,
-  .biz-marquee:focus-within .biz-cards { animation-play-state: paused; }
 }
-@keyframes biz-slide {
-  to { transform: translateX(calc(-1 * var(--set-w, 50%))); }
-}
-.biz-card-body { flex: 1; padding: 8px 14px 6px; }
+.biz-card-body { flex: 1; padding: 8px 0 6px; }
 .biz-card-body p { font-size: 0.875rem; line-height: 1.55; color: var(--ink-soft); }
 .biz-card-body .biz-kind { margin-bottom: 8px; font-size: 0.875rem; font-weight: 600; color: var(--accent-deep); }
 .biz-card-go {
-  margin: 12px 14px 14px;
+  margin: 12px 0 4px;
   padding-top: 12px;
   font-size: 0.875rem;
   font-weight: 600;
@@ -1176,6 +1210,7 @@ a.footer-social-item:hover { color: var(--ink); }
   .board-bar .btn { flex: none; }
 
   /* 인사말: 작은 사진과 이름을 한 줄에, 글은 그 아래 */
+  .about-work > div { grid-template-columns: 1fr; gap: 2px; }
   .greeting { grid-template-columns: 1fr; gap: 16px; }
   .greeting-who {
     display: grid;

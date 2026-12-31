@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
-  <script src="assets/lang.js?v=20261231ao" data-ko="ko/"></script>
+  <script src="assets/lang.js?v=20261231ap" data-ko="ko/"></script>
   <title>MSong34 Inc.</title>
   <meta name="description" content="MSong34 Inc. company introduction, business areas, and history.">
   <link rel="canonical" href="https://msong34.com/">
@@ -18,12 +18,12 @@
   <meta property="og:url" content="https://msong34.com/">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ko_KR">
-  <link rel="icon" href="assets/mark.svg?v=20261231ao" type="image/svg+xml">
+  <link rel="icon" href="assets/mark.svg?v=20261231ap" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=20261231ao">
+  <link rel="stylesheet" href="assets/style.css?v=20261231ap">
 </head>
 <body>
   <!--
@@ -38,7 +38,7 @@
   <a class="skip" href="#main">Skip to main content</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231ao" data-part="header" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231ap" data-part="header" data-page="home"></script>
 
   <main id="main">
     <section class="hero" id="top">
@@ -108,11 +108,27 @@
       <div class="wrap block-row">
         <h2 id="about-title">About</h2>
         <div class="block-body">
+          <!-- 회사 소개 글: 회사가 하는 일. 인사말보다 먼저 온다. 한국어판(ko/index.html)과 함께 고친다 -->
+          <div class="about-intro reveal-on">
+            <div class="reveal reveal-down" style="--reveal-delay:0.2s">
+              <h3>What we do</h3>
+              <p>MSong34 develops and supplies application software. The company was founded in November&nbsp;2026.</p>
+              <p>We build and run software and online services through four subsidiaries.</p>
+              <dl class="about-work">
+                <div><dt>Levityfi</dt><dd>Makes a hi-fi audio player for Windows.</dd></div>
+                <div><dt>Chumsaidee</dt><dd>Runs a local community where neighbors trade second-hand goods, post job openings, and share housing listings.</dd></div>
+                <div><dt>NativePPT</dt><dd>Is preparing its service.</dd></div>
+                <div><dt>ThaiSweety</dt><dd>Runs its service at thaisweety.com.</dd></div>
+              </dl>
+              <p class="about-more"><a href="business/">See Solutions</a></p>
+            </div>
+          </div>
+
           <!-- 인사말: 사람마다 사진과 글을 한 묶음으로 나란히 둔다. 화면에 들어오면 위에서 아래로 내려오며 펼쳐진다 -->
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="assets/ceo-shin-mingyu.jpg?v=20261231ao" alt="" width="400" height="400" loading="lazy">
+                <img src="assets/ceo-shin-mingyu.jpg?v=20261231ap" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">Mingyu Shin</span>
                   <span class="greeting-role">CEO</span>
@@ -131,7 +147,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="assets/vp-hong-wooyeon.jpg?v=20261231ao" alt="" width="400" height="400" loading="lazy">
+                <img src="assets/vp-hong-wooyeon.jpg?v=20261231ap" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">Wooyeon Hong</span>
                   <span class="greeting-role">Technical Director</span>
@@ -170,8 +186,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231ao" data-part="footer" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231ap" data-part="footer" data-page="home"></script>
 
-  <script src="assets/main.js?v=20261231ao"></script>
+  <script src="assets/main.js?v=20261231ap"></script>
 </body>
 </html>

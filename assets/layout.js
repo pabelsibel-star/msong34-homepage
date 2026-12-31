@@ -30,7 +30,7 @@
       menuOpen: '메뉴 열기',
       menuLabel: '주 메뉴',
       about: '회사소개',
-      business: '사업분야',
+      business: '솔루션스',
       community: '커뮤니티',
       inquiry: '문의 게시판',
       otherName: 'English',
@@ -45,7 +45,7 @@
       menuOpen: 'Open menu',
       menuLabel: 'Main menu',
       about: 'About',
-      business: 'Business',
+      business: 'Solutions',
       community: 'Community',
       inquiry: 'Inquiries',
       otherName: '한국어',
@@ -60,7 +60,7 @@
   var otherUrl = home + headerText[lang].otherHome + (isHome ? '' : page + '/');
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
-  // 메뉴 이름(회사소개, 사업분야 …)은 위의 headerText 를 함께 쓴다.
+  // 메뉴 이름(회사소개, 솔루션스 …)은 위의 headerText 를 함께 쓴다.
   // facts: 회사 개요. 연도(#year)는 main.js 가 올해로 바꾼다.
   var footerText = {
     ko: {
