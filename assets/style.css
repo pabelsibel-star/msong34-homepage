@@ -1326,7 +1326,7 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 /* ── 바닥글 ─────────────────────────────── */
 /* 위에서부터: 링크 묶음 네 개(.footer-links), 회사 개요(.footer-about), 맨 아래 줄(.footer-bar) */
 .site-footer {
-  padding-block: 28px 18px;
+  padding-block: 20px 14px;
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-soft);
@@ -1335,22 +1335,23 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   overflow-x: clip; /* 맨 아래 줄의 선이 화면 끝까지 가도 옆으로 넘치지 않게 */
 }
 /* 링크 묶음: 제목 아래에 링크를 세로로 늘어놓는다. 넓은 화면에서는 네 묶음이 가로 한 줄. 칸 폭은 글 길이에 맞춘다 */
+/* 높이를 줄이려고 묶음마다 제목 한 줄, 그 아래 링크를 옆으로 한 줄에 늘어놓는다. 자리가 모자라면 묶음이 다음 줄로 내려간다 */
 .footer-links {
-  display: grid;
-  grid-template-columns: repeat(4, max-content);
-  justify-content: start;
-  gap: 16px 56px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
 }
 .footer-head {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
 }
 .footer-col ul {
-  display: grid;
-  gap: 2px;
-  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 2px;
 }
 .footer-col a {
   font-size: 0.75rem;
@@ -1379,7 +1380,7 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   align-items: center;
   gap: 16px;
   position: relative;
-  margin-top: 18px;
+  margin-top: 14px;
   padding-top: 16px;
 }
 /* 맨 아래 줄 위의 선: 화면 왼쪽 끝에서 오른쪽 끝까지 */
@@ -1485,7 +1486,6 @@ a.footer-social-item:hover { color: var(--ink); }
   .site-nav a.lang-switch { margin-left: 4px; }
 
   /* 바닥글: 이메일 주소가 한 줄에 들어가게 넷째 묶음을 넓히고, 저작권 줄이 꺾이지 않게 한다 */
-  .footer-links { gap: 16px 48px; }
   .footer-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
   .footer-social { justify-self: center; }
   .footer-copy { white-space: nowrap; }
@@ -1558,10 +1558,12 @@ a.footer-social-item:hover { color: var(--ink); }
   .theme-toggle { width: 100%; min-height: 52px; margin: 12px 0 0; }
 
   /* 바닥글: 링크 묶음은 두 줄(2 × 2), 맨 아래 줄은 세로로 쌓는다 */
-  .site-footer { padding-top: 24px; }
-  /* 손가락으로 누르기 쉽게 링크 사이는 넓은 화면보다 조금 넓다 */
-  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
-  .footer-col ul { gap: 6px; }
+  .site-footer { padding-top: 18px; }
+  /* 묶음마다 한 줄: 왼쪽에 제목, 오른쪽에 링크. 손가락으로 누르기 쉽게 링크의 위아래를 조금 넓힌다 */
+  .footer-links { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .footer-col { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: baseline; gap: 0 12px; }
+  .footer-col ul { margin-top: 0; gap: 0 16px; }
+  .footer-col a { display: inline-block; padding-block: 4px; }
   .footer-bar { grid-template-columns: 1fr; justify-items: start; gap: 14px; }
   .footer-copy { justify-self: start; text-align: left; }
 }
