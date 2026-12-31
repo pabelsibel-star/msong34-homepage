@@ -162,7 +162,7 @@
         outside('Levityfi', 'https://levitfy.com/'),
         outside('Chumsaidee', 'https://chumsaidee.com/'),
         '<a href="' + home + 'business/">NativePPT' + soonTag + '</a>',
-        '<a href="' + home + 'business/">ThaiSweety' + soonTag + '</a>'
+        outside('ThaiSweety', 'https://thaisweety.com/')
       ]),
       column(t.boards, [
         '<a href="' + home + 'community/">' + h.community + '</a>',
