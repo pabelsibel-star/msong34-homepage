@@ -1,6 +1,6 @@
 // 게시판 (커뮤니티, 문의)
 // 페이지의 <div id="board" data-board="community|inquiry"> 안에 화면을 그린다.
-// 주소로 화면을 고른다:  ./ 목록 · ?id=12 글 보기 · ?write=1 글쓰기
+// 주소로 화면을 고른다:  ./ 목록(검색 포함) · ?id=12 글 보기 · ?write=1 글쓰기
 // DB 쪽 규칙은 supabase/boards.sql 에 있다.
 (function () {
   var root = document.getElementById('board');
@@ -15,7 +15,7 @@
   var board = root.getAttribute('data-board');
   var lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var isInquiry = board === 'inquiry';
-  var PAGE_SIZE = 15;
+  var PAGE_SIZE = 10;
 
   var text = lang === 'ko'
     ? {
@@ -31,6 +31,13 @@
         more: '더 보기',
         shown: function (n, t) { return '전체 ' + t + '건 가운데 ' + n + '건을 보여 주고 있습니다.'; },
         moreFailed: '글을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.',
+        searchLabel: '게시판 검색',
+        searchPlaceholder: '제목이나 글쓴이',
+        search: '검색',
+        searching: '찾는 중…',
+        clear: '전체 보기',
+        found: function (q, n) { return '"' + q + '" 검색 결과 ' + n + '건'; },
+        noResult: '찾는 글이 없습니다. 다른 낱말로 찾아 보세요.',
         back: '목록으로',
         notFound: '없는 글입니다. 지워졌을 수 있습니다.',
         lockedLead: '비밀글입니다. 글을 쓸 때 정한 비밀번호를 입력하세요.',
@@ -83,6 +90,13 @@
         more: 'Show more',
         shown: function (n, t) { return 'Showing ' + n + ' of ' + t + ' posts.'; },
         moreFailed: 'More posts could not be loaded. Try again in a moment.',
+        searchLabel: 'Search this board',
+        searchPlaceholder: 'Title or author',
+        search: 'Search',
+        searching: 'Searching…',
+        clear: 'Show all',
+        found: function (q, n) { return (n === 1 ? '1 result' : n + ' results') + ' for "' + q + '"'; },
+        noResult: 'No posts match. Try another word.',
         back: 'Back to the list',
         notFound: 'This post does not exist. It may have been deleted.',
         lockedLead: 'This is a secret post. Enter the password you set when you wrote it.',
@@ -222,8 +236,11 @@
 
   // ── 목록 ───────────────────────────────
 
-  // 처음에 PAGE_SIZE 건을 보여 준다. 글이 더 있으면 목록 아래 가운데에 "더 보기" 단추를 둔다.
-  // 단추를 누르면 다음 묶음을 목록 끝에 잇는다. 쪽 번호와 이전·다음 링크는 쓰지 않는다.
+  // 처음에 PAGE_SIZE 건을 보여 준다. 목록 끝까지 내리면 다음 묶음을 저절로 불러와 목록 끝에 잇는다.
+  // 목록 아래 가운데의 "더 보기" 단추로도 불러올 수 있다 (글판을 쓰는 사람, 저절로 불러오지 못했을 때).
+  // 쪽 번호와 이전·다음 링크는 쓰지 않는다.
+  // 검색은 제목과 글쓴이에서 찾는다. DB 함수(board_list)에 검색이 없어서 목록을 모두 받아 브라우저에서 고른다.
+  // 비밀글은 제목이 오지 않으므로 글쓴이로만 찾아진다. 글 내용은 목록에 없어서 찾지 못한다.
 
   // 목록의 한 줄. --i 는 줄 순서: 줄이 뜰 때 위에서 아래로 차례로 나타나는 데 쓴다 (style.css 의 board-flow-down)
   function listItem(row, i) {
@@ -242,38 +259,125 @@
     ]);
   }
 
-  function showList() {
-    show(statusLine(text.loading));
-    rpc('board_list', { p_board: board, p_page: 1, p_size: PAGE_SIZE }).then(function (rows) {
-      var total = rows.length ? Number(rows[0].total) : 0;
+  // 글을 내주는 곳 두 가지. next() 는 다음 묶음을 주고, total 은 모두 몇 건인지다.
 
-      var bar = el('div', { class: 'board-bar' }, [
-        el('p', { class: 'board-count', text: text.count(total) }),
-        el('a', { class: 'btn btn-primary btn-small', href: '?write=1', text: text.write })
-      ]);
-
-      if (!rows.length) {
-        show(bar, el('p', { class: 'board-empty', text: text.empty }));
-        return;
+  // 서버에서 PAGE_SIZE 건씩 받는다
+  function serverSource() {
+    var page = 0;
+    var source = {
+      total: 0,
+      next: function () {
+        return rpc('board_list', { p_board: board, p_page: page + 1, p_size: PAGE_SIZE }).then(function (rows) {
+          page += 1;
+          if (rows.length) source.total = Number(rows[0].total);
+          return rows;
+        });
       }
+    };
+    return source;
+  }
 
-      var list = el('ul', { class: 'board-list' }, rows.map(listItem));
-      var page = 1;
-      var shown = rows.length;
-      var more = null;
+  // 검색에 쓰려고 이 게시판의 목록을 모두 받는다 (한 번에 50건, 많아도 2000건). 한 번 받으면 다시 받지 않는다
+  var allRows = null;
+  function loadAll() {
+    if (allRows) return allRows;
+    var rows = [];
+    function step(page) {
+      return rpc('board_list', { p_board: board, p_page: page, p_size: 50 }).then(function (part) {
+        rows = rows.concat(part);
+        var total = part.length ? Number(part[0].total) : 0;
+        if (part.length < 50 || rows.length >= total || page >= 40) return rows;
+        return step(page + 1);
+      });
+    }
+    allRows = step(1);
+    allRows.catch(function () { allRows = null; }); // 받지 못했으면 다음 검색 때 다시 받는다
+    return allRows;
+  }
 
-      if (shown < total) {
+  // 찾는 낱말이 모두 제목이나 글쓴이에 들어 있는 글만 고른다. 고른 글을 PAGE_SIZE 건씩 내준다
+  function searchSource(query) {
+    var words = query.toLowerCase().split(' ');
+    var found = null;
+    var at = 0;
+    var source = {
+      total: 0,
+      next: function () {
+        return loadAll().then(function (rows) {
+          if (!found) {
+            found = rows.filter(function (row) {
+              var where = ((row.title || '') + ' ' + (row.author || '')).toLowerCase();
+              return words.every(function (word) { return where.indexOf(word) !== -1; });
+            });
+            source.total = found.length;
+          }
+          var part = found.slice(at, at + PAGE_SIZE);
+          at += part.length;
+          return part;
+        });
+      }
+    };
+    return source;
+  }
+
+  function showList() {
+    var area = el('div', { class: 'board-area' });
+    var run = 0;        // 목록을 새로 그릴 때마다 1 늘린다. 늦게 온 예전 답은 버린다
+    var watcher = null; // 목록 끝이 화면에 들어오는지 지켜본다
+
+    function fill() {
+      area.textContent = '';
+      for (var i = 0; i < arguments.length; i++) {
+        if (arguments[i]) area.appendChild(arguments[i]);
+      }
+    }
+    function stopWatching() {
+      if (watcher) watcher.disconnect();
+      watcher = null;
+    }
+
+    // query 가 비어 있으면 전체 목록, 있으면 검색 결과
+    function draw(query) {
+      var mine = ++run;
+      stopWatching();
+      var source = query ? searchSource(query) : serverSource();
+      fill(statusLine(query ? text.searching : text.loading));
+
+      source.next().then(function (rows) {
+        if (mine !== run) return;
+        var count = el('p', {
+          class: 'board-count',
+          role: 'status',
+          text: query ? text.found(query, source.total) : text.count(source.total)
+        });
+
+        if (!rows.length) {
+          fill(count, el('p', { class: 'board-empty', text: query ? text.noResult : text.empty }));
+          return;
+        }
+
+        var list = el('ul', { class: 'board-list' }, rows.map(listItem));
+        var shown = rows.length;
+        if (shown >= source.total) {
+          fill(count, list);
+          return;
+        }
+
         var button = el('button', { class: 'btn btn-line', type: 'button', text: text.more });
         // 화면 낭독기에 몇 건을 보여 주는지 알린다. 불러오지 못하면 이 줄이 눈에도 보인다
         var status = el('p', { class: 'sr-only', role: 'status' });
-        more = el('div', { class: 'board-more' }, [button, status]);
+        var more = el('div', { class: 'board-more' }, [button, status]);
+        var busy = false;
 
-        button.addEventListener('click', function () {
+        // byClick: 단추를 눌러서 불러오는 것이면 true, 끝까지 내려서 저절로 불러오는 것이면 false
+        function loadMore(byClick) {
+          if (busy || button.hidden) return;
+          busy = true;
           button.disabled = true;
           button.textContent = text.loading;
-          rpc('board_list', { p_board: board, p_page: page + 1, p_size: PAGE_SIZE }).then(function (next) {
-            page += 1;
-            if (next.length) total = Number(next[0].total);
+          source.next().then(function (next) {
+            if (mine !== run) return;
+            busy = false;
             var first = null;
             next.forEach(function (row, i) {
               var item = listItem(row, i);
@@ -282,28 +386,85 @@
             });
             shown += next.length;
             status.className = 'sr-only';
-            status.textContent = text.shown(shown, total);
-            if (!next.length || shown >= total) {
+            status.textContent = text.shown(shown, source.total);
+            if (!next.length || shown >= source.total) {
               button.hidden = true;
+              stopWatching();
             } else {
               button.disabled = false;
               button.textContent = text.more;
+              // 단추가 아직 화면 안에 있으면 다음 묶음도 불러오도록 새로 지켜본다
+              if (watcher) {
+                watcher.unobserve(more);
+                watcher.observe(more);
+              }
             }
-            // 글판으로 누른 사람이 새로 붙은 첫 글에서 이어 가게 한다
-            if (first) first.querySelector('a').focus({ preventScroll: true });
+            // 글판으로 단추를 누른 사람이 새로 붙은 첫 글에서 이어 가게 한다
+            if (byClick && first) first.querySelector('a').focus({ preventScroll: true });
           }).catch(function () {
+            if (mine !== run) return;
+            busy = false;
             button.disabled = false;
             button.textContent = text.more;
             status.className = 'form-status is-error';
             status.textContent = text.moreFailed;
+            stopWatching(); // 저절로 불러오기는 멈춘다. 단추로는 다시 불러올 수 있다
           });
-        });
-      }
+        }
 
-      show(bar, list, more);
-    }).catch(function () {
-      show(statusLine(text.loadFailed, true));
+        button.addEventListener('click', function () { loadMore(true); });
+        fill(count, list, more);
+
+        if (window.IntersectionObserver) {
+          watcher = new window.IntersectionObserver(function (entries) {
+            if (entries[entries.length - 1].isIntersecting) loadMore(false);
+          }, { rootMargin: '0px 0px 120px 0px' });
+          watcher.observe(more);
+        }
+      }).catch(function () {
+        if (mine !== run) return;
+        fill(statusLine(text.loadFailed, true));
+      });
+    }
+
+    // 검색 칸. 주소는 바꾸지 않고 이 화면에서 목록만 다시 그린다
+    var input = el('input', {
+      id: 'board-q',
+      type: 'search',
+      name: 'q',
+      maxlength: 50,
+      autocomplete: 'off',
+      enterkeyhint: 'search',
+      placeholder: text.searchPlaceholder
     });
+    var clear = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.clear, hidden: true });
+    var form = el('form', { class: 'board-search', role: 'search' }, [
+      el('label', { class: 'sr-only', for: 'board-q', text: text.searchLabel }),
+      input,
+      el('button', { class: 'btn btn-line btn-small', type: 'submit', text: text.search }),
+      clear
+    ]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var query = input.value.trim().replace(/\s+/g, ' ');
+      clear.hidden = !query;
+      draw(query);
+    });
+    clear.addEventListener('click', function () {
+      input.value = '';
+      clear.hidden = true;
+      draw('');
+      input.focus();
+    });
+
+    show(
+      el('div', { class: 'board-bar' }, [
+        form,
+        el('a', { class: 'btn btn-primary btn-small', href: '?write=1', text: text.write })
+      ]),
+      area
+    );
+    draw('');
   }
 
   // ── 글 보기 ───────────────────────────────

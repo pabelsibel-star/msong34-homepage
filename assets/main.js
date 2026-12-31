@@ -64,7 +64,7 @@
 
 // 사업분야 카드: 옆으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
 // 카드 묶음을 화면이 찰 만큼 복사해 뒤에 잇는다. 묶음 하나의 폭만큼 움직이면 처음 자리와 같은 모습이므로 이음매가 보이지 않는다.
-// 페이지를 스크롤하면 흐르던 방향으로 스크롤한 만큼 더 밀린다. 스크롤로는 방향이 바뀌지 않는다.
+// 페이지를 스크롤해도 흐르는 빠르기와 방향은 그대로다.
 // 마우스를 올리거나 카드 안의 링크에 초점이 가면 저절로 흐르는 것은 멈춘다.
 // 마우스를 올렸다가 떼면 흐르는 방향이 반대로 바뀐다. 그 사이에 끌었으면 끈 방향을 따른다.
 // 카드를 마우스로 잡고 옆으로 끌 수 있다. 끈 뒤에는 끈 방향으로 흐른다.
@@ -100,7 +100,6 @@
   // style.css 의 .biz-marquee 조건과 같아야 한다
   var flows = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)');
   var SPEED = 30;        // 저절로 흐르는 빠르기: 1초에 30px
-  var SCROLL_PUSH = 0.5; // 스크롤 1px 에 카드가 더 움직이는 거리(px)
   var setWidth = 0;      // 카드 묶음 하나의 폭
   var x = 0;             // 왼쪽으로 움직인 거리
   var dir = 1;           // 1 = 왼쪽으로, -1 = 오른쪽으로
@@ -110,7 +109,6 @@
   var focused = false;
   var running = false;
   var lastTime = 0;
-  var lastY = window.pageYOffset;
   var drag = null;       // 끄는 중이면 { lastX: 마우스의 마지막 가로 자리, moved: 지금까지 움직인 거리 }
   var skipClick = false; // 끌고 난 바로 뒤의 누름은 링크를 열지 않는다
 
@@ -153,13 +151,6 @@
   });
   box.addEventListener('focusin', function () { focused = true; });
   box.addEventListener('focusout', function () { focused = false; });
-  window.addEventListener('scroll', function () {
-    var y = window.pageYOffset;
-    var moved = y - lastY;
-    lastY = y;
-    if (!moved) return;
-    x += Math.abs(moved) * SCROLL_PUSH * dir;
-  }, { passive: true });
   // 카드를 잡고 끌기. 4px 넘게 움직여야 끈 것으로 본다 (그보다 적으면 그냥 누른 것)
   box.addEventListener('mousedown', function (e) {
     if (setWidth && e.button === 0) e.preventDefault(); // 글자가 선택되거나 링크가 끌려 나오지 않게 한다
