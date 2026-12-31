@@ -424,6 +424,12 @@ a { color: inherit; }
 }
 .facts dt { font-weight: 700; }
 .facts dd { min-width: 0; }
+.facts a { text-underline-offset: 4px; }
+.block-body > .facts:first-child { margin-top: 0; }
+/* 영어 항목 이름은 길어서 칸을 넓힌다 */
+@media (min-width: 768px) {
+  html[lang="en"] .facts > div { grid-template-columns: 13em minmax(0, 1fr); }
+}
 
 /* 사업분야 */
 .biz { border-top: 2px solid var(--ink); }
@@ -478,21 +484,6 @@ a { color: inherit; }
   font-variant-numeric: tabular-nums;
   color: var(--teal-deep);
 }
-
-/* 문의 */
-.block.contact {
-  background: var(--teal-deep);
-  color: #fff;
-}
-.contact-lead { font-size: 1.1875rem; }
-.facts.facts-on-dark {
-  margin-top: 28px;
-  border-top-color: #fff;
-}
-.facts.facts-on-dark > div { border-bottom-color: rgba(255, 255, 255, 0.28); }
-.facts.facts-on-dark dd { font-size: 1.25rem; font-weight: 700; }
-.facts.facts-on-dark a { text-underline-offset: 4px; }
-.contact :focus-visible { outline-color: #fff; }
 
 /* ── 바닥글 ─────────────────────────────── */
 .site-footer {
