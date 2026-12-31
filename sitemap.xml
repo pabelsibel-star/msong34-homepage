@@ -13,15 +13,27 @@
     <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://msong34.com/contact/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/contact/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/contact/"/>
+    <loc>https://msong34.com/community/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/community/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/community/"/>
     <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://msong34.com/ko/contact/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/contact/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/contact/"/>
+    <loc>https://msong34.com/ko/community/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/community/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/community/"/>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://msong34.com/inquiry/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/inquiry/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/inquiry/"/>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://msong34.com/ko/inquiry/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/inquiry/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/inquiry/"/>
     <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

@@ -1,0 +1,498 @@
+// 게시판 (커뮤니티, 문의)
+// 페이지의 <div id="board" data-board="community|inquiry"> 안에 화면을 그린다.
+// 주소로 화면을 고른다:  ./ 목록 · ?page=2 목록 2쪽 · ?id=12 글 보기 · ?write=1 글쓰기
+// DB 쪽 규칙은 supabase/boards.sql 에 있다.
+(function () {
+  var root = document.getElementById('board');
+  if (!root || !window.fetch || !window.URLSearchParams) return;
+
+  // 공개용(publishable) 키라서 여기 적어도 된다.
+  // 이 키로는 boards.sql 의 함수 네 개만 부를 수 있고 테이블은 직접 읽지 못한다.
+  // secret 키는 절대 여기 넣지 않는다.
+  var API = 'https://rvhdaenuazhlzxylagjg.supabase.co/rest/v1/rpc/';
+  var KEY = 'sb_publishable_6i7t_SssnrcZju317e_C3A_3-kczIMW';
+
+  var board = root.getAttribute('data-board');
+  var lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
+  var isInquiry = board === 'inquiry';
+  var PAGE_SIZE = 15;
+
+  var text = lang === 'ko'
+    ? {
+        loading: '불러오는 중…',
+        loadFailed: '글을 불러오지 못했습니다. 잠시 뒤 페이지를 새로 고쳐 주세요.',
+        count: function (n) { return '전체 ' + n + '건'; },
+        write: '글쓰기',
+        empty: '아직 글이 없습니다. 첫 글을 써 보세요.',
+        secretTitle: '비밀글입니다',
+        secretMark: '비밀글',
+        answered: '답변 완료',
+        waiting: '답변 대기',
+        prev: '이전',
+        next: '다음',
+        pageOf: function (p, t) { return p + ' / ' + t + '쪽'; },
+        back: '목록으로',
+        notFound: '없는 글입니다. 지워졌을 수 있습니다.',
+        lockedLead: '비밀글입니다. 글을 쓸 때 정한 비밀번호를 입력하세요.',
+        password: '비밀번호',
+        open: '글 열기',
+        wrongPassword: '비밀번호가 맞지 않습니다.',
+        answerTitle: '엠송삼사 답변',
+        noAnswer: '아직 답변이 없습니다.',
+        del: '글 지우기',
+        delLead: '지우려면 글을 쓸 때 정한 비밀번호를 입력하세요. 지운 글은 되돌릴 수 없습니다.',
+        delConfirm: '지우기',
+        deleting: '지우는 중…',
+        cancel: '취소',
+        writeTitle: '글쓰기',
+        fTitle: '제목',
+        fAuthor: '이름',
+        fAuthorHint: '글쓴이로 표시됩니다. 별명을 써도 됩니다.',
+        fPassword: '글 비밀번호',
+        fPasswordHint: isInquiry
+          ? '4자 이상. 글을 지우거나 비밀글을 열 때 필요합니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.'
+          : '4자 이상. 글을 지울 때 필요합니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.',
+        fBody: '내용',
+        fSecret: '비밀글로 쓰기 (작성자와 엠송삼사만 볼 수 있습니다)',
+        notes: [
+          '전화번호, 주소 같은 개인정보는 적지 마세요.',
+          isInquiry ? '비밀글이 아니면 누구나 볼 수 있습니다.' : '쓴 글은 누구나 볼 수 있습니다.',
+          '글은 클라우드 데이터베이스 Supabase(일본 도쿄 리전)에 저장됩니다.',
+          '광고·불법 글은 엠송삼사가 지울 수 있습니다.'
+        ],
+        submit: '글 올리기',
+        submitting: '올리는 중…',
+        eTitle: '제목을 2자 이상 입력하세요.',
+        eAuthor: '이름을 입력하세요.',
+        ePassword: '비밀번호를 4자 이상 입력하세요.',
+        eBody: '내용을 5자 이상 입력하세요.',
+        writeFailed: '글을 올리지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
+        rateLimit: '지금은 글이 너무 많이 올라오고 있습니다. 10분쯤 뒤에 다시 올려 주세요.',
+        delFailed: '글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.'
+      }
+    : {
+        loading: 'Loading…',
+        loadFailed: 'The posts could not be loaded. Reload the page in a moment.',
+        count: function (n) { return n === 1 ? '1 post' : n + ' posts'; },
+        write: 'Write a post',
+        empty: 'No posts yet. Write the first one.',
+        secretTitle: 'Secret post',
+        secretMark: 'Secret',
+        answered: 'Answered',
+        waiting: 'Waiting for an answer',
+        prev: 'Previous',
+        next: 'Next',
+        pageOf: function (p, t) { return 'Page ' + p + ' of ' + t; },
+        back: 'Back to the list',
+        notFound: 'This post does not exist. It may have been deleted.',
+        lockedLead: 'This is a secret post. Enter the password you set when you wrote it.',
+        password: 'Password',
+        open: 'Open post',
+        wrongPassword: 'That password does not match.',
+        answerTitle: 'Answer from MSong34',
+        noAnswer: 'Not answered yet.',
+        del: 'Delete post',
+        delLead: 'To delete, enter the password you set when you wrote the post. A deleted post cannot be restored.',
+        delConfirm: 'Delete',
+        deleting: 'Deleting…',
+        cancel: 'Cancel',
+        writeTitle: 'Write a post',
+        fTitle: 'Title',
+        fAuthor: 'Name',
+        fAuthorHint: 'Shown as the author. A nickname is fine.',
+        fPassword: 'Post password',
+        fPasswordHint: isInquiry
+          ? 'At least 4 characters. You need it to delete the post or open a secret post. Do not reuse a password from another site.'
+          : 'At least 4 characters. You need it to delete the post. Do not reuse a password from another site.',
+        fBody: 'Message',
+        fSecret: 'Make this a secret post (only you and MSong34 can read it)',
+        notes: [
+          'Do not include personal information such as phone numbers or addresses.',
+          isInquiry ? 'Unless it is a secret post, anyone can read it.' : 'Anyone can read what you post.',
+          'Posts are stored on Supabase, a cloud database (Tokyo region).',
+          'MSong34 may delete spam or illegal posts.'
+        ],
+        submit: 'Post',
+        submitting: 'Posting…',
+        eTitle: 'Enter a title of at least 2 characters.',
+        eAuthor: 'Enter your name.',
+        ePassword: 'Enter a password of at least 4 characters.',
+        eBody: 'Write a message of at least 5 characters.',
+        writeFailed: 'The post was not saved. Check your connection and post it again.',
+        rateLimit: 'Too many posts are coming in right now. Try again in about 10 minutes.',
+        delFailed: 'The post was not deleted. Try again in a moment.'
+      };
+
+  // ── 도구 ───────────────────────────────
+
+  // 사용자가 쓴 글은 항상 textContent 로만 넣는다 (HTML 로 해석하지 않는다).
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      var value = attrs[key];
+      if (value === false || value == null) return;
+      if (key === 'text') node.textContent = value;
+      else if (key === 'class') node.className = value;
+      else node.setAttribute(key, value === true ? '' : value);
+    });
+    (children || []).forEach(function (child) {
+      if (child) node.appendChild(child);
+    });
+    return node;
+  }
+
+  function show() {
+    root.textContent = '';
+    for (var i = 0; i < arguments.length; i++) {
+      if (arguments[i]) root.appendChild(arguments[i]);
+    }
+  }
+
+  function rpc(name, args) {
+    return fetch(API + name, {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok) {
+          var error = new Error((data && data.message) || 'HTTP ' + res.status);
+          throw error;
+        }
+        return data;
+      });
+    });
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    if (lang === 'ko') {
+      return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+    }
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function statusLine(message, isError) {
+    return el('p', { class: 'form-status' + (isError ? ' is-error' : ''), role: 'status', text: message });
+  }
+
+  function badge(isAnswered) {
+    return el('span', {
+      class: 'badge ' + (isAnswered ? 'badge-done' : 'badge-wait'),
+      text: isAnswered ? text.answered : text.waiting
+    });
+  }
+
+  function backLink() {
+    return el('p', { class: 'board-back' }, [el('a', { href: './', text: text.back })]);
+  }
+
+  // 글자 칸 하나 (이름표 · 도움말 · 입력 · 오류)
+  function field(opts) {
+    var id = 'bf-' + opts.name;
+    var input = el(opts.rows ? 'textarea' : 'input', {
+      id: id,
+      name: opts.name,
+      type: opts.rows ? null : (opts.type || 'text'),
+      rows: opts.rows,
+      maxlength: opts.max,
+      autocomplete: opts.autocomplete || 'off',
+      required: true,
+      'aria-describedby': (opts.hint ? id + '-hint ' : '') + id + '-error'
+    });
+    var error = el('p', { class: 'field-error', id: id + '-error', hidden: true });
+    var wrap = el('div', { class: 'field' }, [
+      el('label', { for: id, text: opts.label }),
+      opts.hint ? el('p', { class: 'field-hint', id: id + '-hint', text: opts.hint }) : null,
+      input,
+      error
+    ]);
+    input.addEventListener('input', function () { setError(input, ''); });
+    return { wrap: wrap, input: input };
+  }
+
+  function setError(input, message) {
+    var box = document.getElementById(input.id + '-error');
+    box.textContent = message || '';
+    box.hidden = !message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  // ── 목록 ───────────────────────────────
+
+  function showList(page) {
+    show(statusLine(text.loading));
+    rpc('board_list', { p_board: board, p_page: page, p_size: PAGE_SIZE }).then(function (rows) {
+      var total = rows.length ? Number(rows[0].total) : 0;
+      var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+      var bar = el('div', { class: 'board-bar' }, [
+        el('p', { class: 'board-count', text: text.count(total) }),
+        el('a', { class: 'btn btn-primary btn-small', href: '?write=1', text: text.write })
+      ]);
+
+      if (!rows.length) {
+        show(bar, el('p', { class: 'board-empty', text: text.empty }));
+        return;
+      }
+
+      var list = el('ul', { class: 'board-list' }, rows.map(function (row) {
+        return el('li', {}, [
+          el('a', { href: '?id=' + row.id }, [
+            el('span', {
+              class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
+              text: row.is_secret ? text.secretTitle : row.title
+            }),
+            el('span', { class: 'board-item-meta' }, [
+              el('span', { text: row.author }),
+              el('span', { text: formatDate(row.created_at) }),
+              isInquiry ? badge(row.answered) : null
+            ])
+          ])
+        ]);
+      }));
+
+      var pager = pages > 1
+        ? el('nav', { class: 'board-pager', 'aria-label': text.pageOf(page, pages) }, [
+            page > 1 ? el('a', { href: '?page=' + (page - 1), text: text.prev }) : null,
+            el('span', { text: text.pageOf(page, pages) }),
+            page < pages ? el('a', { href: '?page=' + (page + 1), text: text.next }) : null
+          ])
+        : null;
+
+      show(bar, list, pager);
+    }).catch(function () {
+      show(statusLine(text.loadFailed, true));
+    });
+  }
+
+  // ── 글 보기 ───────────────────────────────
+
+  function showPost(id, password) {
+    if (!password) show(statusLine(text.loading));
+    return rpc('board_read', { p_id: id, p_password: password || null }).then(function (rows) {
+      var post = rows[0];
+      if (!post) {
+        show(backLink(), statusLine(text.notFound, true));
+        return;
+      }
+      if (post.locked) {
+        showLocked(id, !!password);
+        return;
+      }
+
+      var article = el('article', { class: 'board-post' }, [
+        el('h2', { text: post.title }),
+        el('p', { class: 'board-item-meta' }, [
+          el('span', { text: post.author }),
+          el('span', { text: formatDate(post.created_at) }),
+          post.is_secret ? el('span', { text: text.secretMark }) : null,
+          isInquiry ? badge(!!post.answer) : null
+        ]),
+        el('p', { class: 'board-body', text: post.body })
+      ]);
+
+      var answer = null;
+      if (isInquiry) {
+        answer = post.answer
+          ? el('section', { class: 'board-answer' }, [
+              el('h3', { text: text.answerTitle }),
+              el('p', { class: 'board-item-meta' }, [el('span', { text: formatDate(post.answered_at) })]),
+              el('p', { class: 'board-body', text: post.answer })
+            ])
+          : el('p', { class: 'board-noanswer', text: text.noAnswer });
+      }
+
+      show(backLink(), article, answer, deleteBox(id));
+    }).catch(function () {
+      show(backLink(), statusLine(text.loadFailed, true));
+    });
+  }
+
+  // 비밀글: 비밀번호를 받아 다시 읽는다
+  function showLocked(id, wasWrong) {
+    var pw = field({ name: 'open-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
+    var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.open });
+    var form = el('form', { class: 'form-grid board-lock', novalidate: true }, [
+      el('p', { text: text.lockedLead }),
+      pw.wrap,
+      button
+    ]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (button.disabled) return;
+      if (!pw.input.value) {
+        setError(pw.input, text.ePassword);
+        pw.input.focus();
+        return;
+      }
+      button.disabled = true;
+      showPost(id, pw.input.value);
+    });
+    show(backLink(), form);
+    if (wasWrong) setError(pw.input, text.wrongPassword);
+    pw.input.focus();
+  }
+
+  // 글 지우기: 단추를 누르면 비밀번호 칸이 열린다
+  function deleteBox(id) {
+    var box = el('div', { class: 'board-actions' });
+    var openButton = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.del });
+    box.appendChild(openButton);
+
+    openButton.addEventListener('click', function () {
+      var pw = field({ name: 'delete-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
+      var confirm = el('button', { class: 'btn btn-danger btn-small', type: 'submit', text: text.delConfirm });
+      var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+      var status = statusLine('');
+      var form = el('form', { class: 'form-grid board-delete', novalidate: true }, [
+        el('p', { text: text.delLead }),
+        pw.wrap,
+        el('div', { class: 'board-actions' }, [confirm, cancel]),
+        status
+      ]);
+      box.replaceWith(form);
+      pw.input.focus();
+
+      cancel.addEventListener('click', function () {
+        form.replaceWith(deleteBox(id));
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (confirm.disabled) return;
+        if (!pw.input.value) {
+          setError(pw.input, text.ePassword);
+          pw.input.focus();
+          return;
+        }
+        confirm.disabled = true;
+        confirm.textContent = text.deleting;
+        rpc('board_delete', { p_id: id, p_password: pw.input.value }).then(function (deleted) {
+          if (deleted) {
+            window.location.href = './';
+            return;
+          }
+          setError(pw.input, text.wrongPassword);
+          pw.input.focus();
+        }).catch(function () {
+          status.textContent = text.delFailed;
+          status.classList.add('is-error');
+        }).then(function () {
+          confirm.disabled = false;
+          confirm.textContent = text.delConfirm;
+        });
+      });
+    });
+    return box;
+  }
+
+  // ── 글쓰기 ───────────────────────────────
+
+  function showWrite() {
+    var title = field({ name: 'title', label: text.fTitle, max: 120 });
+    var author = field({ name: 'author', label: text.fAuthor, hint: text.fAuthorHint, max: 30, autocomplete: 'nickname' });
+    var password = field({ name: 'password', label: text.fPassword, hint: text.fPasswordHint, type: 'password', max: 72, autocomplete: 'new-password' });
+    var body = field({ name: 'body', label: text.fBody, rows: 10, max: 5000 });
+
+    var secret = null;
+    var secretWrap = null;
+    if (isInquiry) {
+      secret = el('input', { id: 'bf-secret', name: 'secret', type: 'checkbox' });
+      secretWrap = el('div', { class: 'field field-check' }, [
+        secret,
+        el('label', { for: 'bf-secret', text: text.fSecret })
+      ]);
+    }
+
+    // 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 올리지 않는다.
+    var trap = el('input', { id: 'bf-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    var trapWrap = el('div', { class: 'field-trap', 'aria-hidden': 'true' }, [
+      el('label', { for: 'bf-website', text: 'Leave this field empty' }),
+      trap
+    ]);
+
+    var button = el('button', { class: 'btn btn-primary', type: 'submit', text: text.submit });
+    var status = statusLine('');
+    var form = el('form', { class: 'form-grid', novalidate: true }, [
+      title.wrap,
+      author.wrap,
+      password.wrap,
+      body.wrap,
+      secretWrap,
+      trapWrap,
+      el('ul', { class: 'form-note' }, text.notes.map(function (note) { return el('li', { text: note }); })),
+      el('div', { class: 'board-actions' }, [
+        button,
+        el('a', { class: 'btn btn-quiet', href: './', text: text.cancel })
+      ]),
+      status
+    ]);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (button.disabled) return;   // 올리는 중에는 다시 올리지 않는다
+
+      var values = {
+        title: title.input.value.trim(),
+        author: author.input.value.trim(),
+        password: password.input.value,
+        body: body.input.value.trim()
+      };
+      // boards.sql 의 길이 제한과 같은 기준
+      var checks = [
+        [title.input, values.title.length >= 2, text.eTitle],
+        [author.input, values.author.length >= 1, text.eAuthor],
+        [password.input, values.password.length >= 4, text.ePassword],
+        [body.input, values.body.length >= 5, text.eBody]
+      ];
+      var firstBad = null;
+      checks.forEach(function (check) {
+        setError(check[0], check[1] ? '' : check[2]);
+        if (!check[1] && !firstBad) firstBad = check[0];
+      });
+      status.textContent = '';
+      status.classList.remove('is-error');
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
+
+      // 숨긴 칸이 채워져 있으면 자동 프로그램이다. 올리지 않고 목록으로 보낸다.
+      if (trap.value) {
+        window.location.href = './';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = text.submitting;
+      rpc('board_write', {
+        p_board: board,
+        p_title: values.title,
+        p_author: values.author,
+        p_body: values.body,
+        p_password: values.password,
+        p_secret: !!(secret && secret.checked),
+        p_lang: lang
+      }).then(function (newId) {
+        window.location.href = '?id=' + newId;
+      }).catch(function (error) {
+        status.textContent = error.message === 'RATE_LIMIT' ? text.rateLimit : text.writeFailed;
+        status.classList.add('is-error');
+        button.disabled = false;
+        button.textContent = text.submit;
+      });
+    });
+
+    show(backLink(), el('h2', { class: 'board-form-title', text: text.writeTitle }), form);
+  }
+
+  // ── 시작 ───────────────────────────────
+
+  var params = new URLSearchParams(window.location.search);
+  var postId = parseInt(params.get('id'), 10);
+  if (params.get('write')) showWrite();
+  else if (postId > 0) showPost(postId);
+  else showList(Math.max(1, parseInt(params.get('page'), 10) || 1));
+})();
