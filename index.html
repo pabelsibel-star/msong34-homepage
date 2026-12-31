@@ -19,7 +19,7 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=20261231d">
+  <link rel="stylesheet" href="assets/style.css?v=20261231e">
 </head>
 <body>
   <!--
@@ -55,7 +55,8 @@
           <li><a href="#about">About</a></li>
           <li><a href="#business">Business</a></li>
           <li><a href="#history">History</a></li>
-          <li><a class="nav-cta" href="#profile">Company profile</a></li>
+          <li><a href="#profile">Company profile</a></li>
+          <li><a class="nav-cta" href="#contact">Contact</a></li>
           <li><a class="lang-switch" href="ko/" lang="ko" hreflang="ko">한국어</a></li>
         </ul>
       </nav>
@@ -69,8 +70,8 @@
           <h1>MSong34 Inc.</h1>
           <p class="hero-lead">MSong34 develops and supplies application software.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#about">About the company</a>
-            <a class="btn btn-line" href="#profile">Company profile</a>
+            <a class="btn btn-primary" href="#contact">Contact us</a>
+            <a class="btn btn-line" href="#about">About the company</a>
           </div>
         </div>
         <div class="hero-visual">
@@ -125,12 +126,12 @@
           <h3>Leadership</h3>
           <ul class="people">
             <li>
-              <img src="assets/ceo-shin-mingyu.jpg?v=20261231d" alt="Mingyu Shin, CEO" width="400" height="400" loading="lazy">
+              <img src="assets/ceo-shin-mingyu.jpg?v=20261231e" alt="Mingyu Shin, CEO" width="400" height="400" loading="lazy">
               <p class="people-name">Mingyu Shin</p>
               <p class="people-role">CEO</p>
             </li>
             <li>
-              <img src="assets/vp-hong-wooyeon.jpg?v=20261231d" alt="Wooyeon Hong, Vice President" width="400" height="400" loading="lazy">
+              <img src="assets/vp-hong-wooyeon.jpg?v=20261231e" alt="Wooyeon Hong, Vice President" width="400" height="400" loading="lazy">
               <p class="people-name">Wooyeon Hong</p>
               <p class="people-role">Vice President</p>
             </li>
@@ -178,7 +179,54 @@
       </div>
     </section>
 
-    <section class="block block-tint" id="profile" aria-labelledby="profile-title">
+    <section class="block block-tint" id="contact" aria-labelledby="contact-title">
+      <div class="wrap block-row">
+        <h2 id="contact-title">Contact</h2>
+        <div class="block-body">
+          <p>Send us a question about partnerships, quotes, or our services. Only MSong34 staff can read what you send.</p>
+          <form class="inquiry" id="inquiry-form" novalidate>
+            <div class="field">
+              <label for="inq-name">Name</label>
+              <input id="inq-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="inq-name-error">
+              <p class="field-error" id="inq-name-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="inq-contact">Email or phone number</label>
+              <p class="field-hint" id="inq-contact-hint">We reply to this address or number.</p>
+              <input id="inq-contact" name="contact" type="text" autocomplete="email" maxlength="120" required aria-describedby="inq-contact-hint inq-contact-error">
+              <p class="field-error" id="inq-contact-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="inq-message">Message</label>
+              <textarea id="inq-message" name="message" rows="6" maxlength="4000" required aria-describedby="inq-message-error"></textarea>
+              <p class="field-error" id="inq-message-error" hidden></p>
+            </div>
+            <!-- 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 보내지 않는다. -->
+            <div class="field-trap" aria-hidden="true">
+              <label for="inq-website">Leave this field empty</label>
+              <input id="inq-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <ul class="privacy">
+              <li>What we collect: your name, email address or phone number, and message</li>
+              <li>Why: to read and answer your inquiry</li>
+              <li>How long we keep it: 1 year from the day we receive it, then we delete it</li>
+              <li>Where it is stored: Supabase, a cloud database (Tokyo region)</li>
+              <li>You can decline, but then we cannot receive your inquiry.</li>
+            </ul>
+            <div class="field field-check">
+              <input id="inq-agree" name="agree" type="checkbox" required aria-describedby="inq-agree-error">
+              <label for="inq-agree">I agree to the collection and use of my personal information as described above.</label>
+              <p class="field-error" id="inq-agree-error" hidden></p>
+            </div>
+            <button class="btn btn-primary" type="submit">Send message</button>
+            <p class="form-status" id="inquiry-status" role="status"></p>
+            <noscript><p class="form-status is-error">This form needs JavaScript. Email us at pabel.sibel@gmail.com instead.</p></noscript>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="profile" aria-labelledby="profile-title">
       <div class="wrap block-row">
         <h2 id="profile-title">Company profile</h2>
         <div class="block-body">
@@ -212,6 +260,6 @@
     </div>
   </footer>
 
-  <script src="assets/main.js?v=20261231d"></script>
+  <script src="assets/main.js?v=20261231e"></script>
 </body>
 </html>
