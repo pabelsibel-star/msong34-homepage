@@ -387,7 +387,12 @@ a { color: inherit; }
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 0.3s ease-out;
 }
-.netmap__dot { fill: rgba(255, 255, 255, 0.07); }
+/* 판 뒤의 점 무늬: 천천히 나타났다 사라지기를 되풀이한다 (dot-breathe 는 솔루션스 카드와 함께 쓴다) */
+.netmap__dot { fill: rgba(255, 255, 255, 0.16); }
+.netmap__grid { opacity: 0.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .netmap__grid { opacity: 0; animation: dot-breathe 5s ease-in-out infinite; }
+}
 .netmap__ripple {
   fill: none;
   stroke: var(--spark);
@@ -555,21 +560,74 @@ a { color: inherit; }
   gap: 32px;
   align-items: start;
 }
-/* 회사 소개 글(하는 일): 회사소개의 첫 부분. 그 아래에 인사말이 온다 */
+/* 구획 사이의 선: 첫 화면의 회사소개, 인사말, 연혁을 나눈다 */
+.block-line { border-top: 1px solid var(--line); }
+
+/* 회사 소개 글: 큰 첫 문장, 설명, 하는 일(자회사 넷), 일하는 원칙(셋) */
+.about-lead {
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
 .about-intro p + p { margin-top: 8px; }
-.about-work { margin-top: 24px; border-top: 1px solid var(--line); }
+.about-intro .about-lead + p { margin-top: 20px; }
+.about-intro h3 { margin-top: 48px; }
+.about-work { margin-top: 16px; border-top: 1px solid var(--line); }
 .about-work > div {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-columns: 136px minmax(0, 1fr);
   gap: 16px;
-  padding-block: 12px;
+  padding-block: 16px;
   border-bottom: 1px solid var(--line);
 }
-.about-work dt { font-weight: 600; }
+/* 이름 앞의 네모: 솔루션스 카드의 그림 색과 같다 (assets/art/) */
+.about-work dt { display: flex; align-items: center; gap: 10px; align-self: start; font-weight: 600; }
+.about-work dt::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--work-color, var(--accent));
+}
+.about-work .is-levityfi { --work-color: #146ef5; }
+.about-work .is-chumsaidee { --work-color: #0e9f6e; }
+.about-work .is-nativeppt { --work-color: #ff6b2c; }
+.about-work .is-thaisweety { --work-color: #e5398d; }
 .about-work dd { margin: 0; color: var(--ink-soft); }
+.about-work dd strong { display: block; margin-bottom: 2px; font-weight: 600; color: var(--ink); }
 .about-intro .about-more { margin-top: 20px; font-weight: 600; }
+.about-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+}
+.about-rules li {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--mist);
+  counter-increment: rule;
+}
+.about-rules li::before {
+  content: "0" counter(rule);
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-deep);
+}
+.about-rules strong { display: block; font-weight: 600; line-height: 1.35; }
+.about-rules span { display: block; margin-top: 8px; font-size: 0.9375rem; color: var(--ink-soft); }
 /* 구분선은 움직이지 않는 바깥 상자에 둔다 */
-.about-intro + .greeting-slot,
 .greeting-slot + .greeting-slot {
   margin-top: 40px;
   padding-top: 40px;
@@ -596,7 +654,7 @@ a { color: inherit; }
 
 /*
  * 사업분야 — 네 사업영역 카드.
- * 카드에는 테두리가 없다. 그림 아래에 이름·설명·링크가 온다. 카드들 뒤의 바탕에 점 무늬가 깔린다 (.biz-marquee::before).
+ * 카드에는 테두리가 없다. 그림 아래에 이름·설명·링크가 온다. 카드 안의 바탕에 점 무늬가 깔린다 (.biz-card::after).
  * 카드에 마우스를 올리거나 카드 안의 링크에 초점이 가면 카드 둘레에 테두리가 나타난다.
  * 마우스를 쓰는 넓은 화면에서는 카드가 옆으로 천천히 흐른다 (아래 .biz-marquee).
  */
@@ -618,21 +676,36 @@ a { color: inherit; }
   min-width: 0;
   isolation: isolate;
 }
-/* 카드 둘레의 테두리. 평소에는 보이지 않는다 */
-.biz-card::before {
+/*
+ * 카드 안의 바탕: 점 무늬. 카드 상자(그림과 글을 감싼 자리보다 사방으로 14px 넓다)를 채운다. 두 겹이고, 같은 자리에 같은 점을 그린다.
+ * ::after 는 처음에 안 보이다가 천천히 나타났다 사라지기를 되풀이한다. 카드마다 때가 다르다.
+ * ::before 는 테두리와 점 무늬다. 평소에는 보이지 않고, 마우스를 올리거나 카드 안의 링크에 초점이 가면 나타나 머문다.
+ */
+.biz-card::before,
+.biz-card::after {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: -14px;
-  border: 1px solid var(--ink);
+  border: 1px solid transparent;
   border-radius: 18px;
-  opacity: 0;
-  transform: scale(0.96);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 7px 7px / 14px 14px;
   pointer-events: none;
 }
+.biz-card::before { border-color: var(--ink); opacity: 0; transform: scale(0.96); }
+.biz-card::after { opacity: 0.6; }
 .biz-card:hover::before,
 .biz-card:focus-within::before { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .biz-card::before { transition: opacity 0.2s var(--ease), transform 0.3s var(--ease); }
+  .biz-card::after { opacity: 0; animation: dot-breathe 7s ease-in-out var(--dot-wait, 0s) infinite; }
+}
+.biz-cards > li:nth-child(4n+2) .biz-card { --dot-wait: 1.75s; }
+.biz-cards > li:nth-child(4n+3) .biz-card { --dot-wait: 3.5s; }
+.biz-cards > li:nth-child(4n+4) .biz-card { --dot-wait: 5.25s; }
+@keyframes dot-breathe {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 .biz-card-top {
   position: relative;
@@ -675,40 +748,9 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   opacity: 0.8;
 }
-/*
- * 카드들 뒤의 바탕: 점 무늬. 카드와 함께 움직이지 않는다. 위아래 끝은 흐려진다.
- * .biz-marquee 는 main.js 가 카드 목록을 감싸서 만든다.
- */
-.biz-marquee { position: relative; padding-block: 28px; }
-/*
- * 점 무늬는 두 겹이다. 같은 자리에 같은 점을 그린다.
- * ::before 는 처음에 안 보이다가 천천히 나타났다 사라지기를 되풀이한다.
- * ::after 는 카드에 테두리가 나타날 때(마우스를 올리거나 링크에 초점이 갈 때) 함께 나타나 머문다.
- */
-.biz-marquee::before,
-.biz-marquee::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 16px 16px;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-  pointer-events: none;
-}
-.biz-marquee::before { opacity: 0.6; }
-.biz-marquee::after { opacity: 0; }
-.biz-marquee:has(.biz-card:hover)::after,
-.biz-marquee:has(.biz-card:focus-within)::after { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .biz-marquee::before { opacity: 0; animation: dot-breathe 7s ease-in-out 0.6s infinite; }
-  .biz-marquee::after { transition: opacity 0.3s var(--ease); }
-}
-@keyframes dot-breathe {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
-}
-/* 카드는 두 점 무늬보다 위에 놓인다 */
-.biz-marquee .biz-cards { position: relative; z-index: 1; margin-top: 0; }
+/* .biz-marquee 는 main.js 가 카드 목록을 감싸서 만든다. 위아래 여백은 카드 테두리가 들어갈 자리다 */
+.biz-marquee { padding-block: 28px; }
+.biz-marquee .biz-cards { margin-top: 0; }
 /*
  * 흐르는 줄: 카드가 옆으로 천천히 움직이고 끝없이 되풀이된다. 화면 양 끝까지 쓴다.
  * 움직임은 main.js 가 한다: 아래로 스크롤하면 왼쪽으로, 위로 스크롤하면 오른쪽으로 흐르고, 마우스를 올리면 멈춘다.
@@ -784,13 +826,7 @@ a { color: inherit; }
   white-space: nowrap;
 }
 
-/* 연혁 — 회사소개 안에서 인사말 다음에 온다. 인사말끼리 나누는 것과 같은 선·간격으로 나눈다 */
-.about-part {
-  margin-top: 40px;
-  padding-top: 40px;
-  border-top: 1px solid var(--line);
-}
-.about-part h3 + .timeline { margin-top: 20px; }
+/* 연혁 — 첫 화면의 마지막 구획 (#history) */
 .timeline { border-left: 1px solid var(--line); }
 .timeline li {
   position: relative;
@@ -1149,7 +1185,7 @@ a.footer-social-item:hover { color: var(--ink); }
 /* 태블릿 폭: 메뉴 다섯 개가 한 줄에 들어가게 간격을 줄인다 */
 @media (min-width: 768px) and (max-width: 1023px) {
   /* 사업분야 카드: 두 줄(2 × 2) */
-  .biz-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .biz-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; }
 
   .header-row { gap: 12px; }
   .site-nav ul { gap: 0; }
@@ -1169,7 +1205,7 @@ a.footer-social-item:hover { color: var(--ink); }
   :root { --pad: 16px; --header-h: 64px; }
 
   /* 사업분야 카드: 한 열. 카드마다 화면에 들어올 때 따로 움직이므로 차례 기다림은 짧게 */
-  .biz-cards { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
+  .biz-cards { grid-template-columns: 1fr; gap: 44px; margin-top: 28px; }
   .biz-cards .reveal { --reveal-delay: 0.1s !important; }
 
   .nav-toggle { display: inline-flex; }
@@ -1210,7 +1246,8 @@ a.footer-social-item:hover { color: var(--ink); }
   .board-bar .btn { flex: none; }
 
   /* 인사말: 작은 사진과 이름을 한 줄에, 글은 그 아래 */
-  .about-work > div { grid-template-columns: 1fr; gap: 2px; }
+  .about-work > div { grid-template-columns: 1fr; gap: 6px; }
+  .about-rules { grid-template-columns: 1fr; }
   .greeting { grid-template-columns: 1fr; gap: 16px; }
   .greeting-who {
     display: grid;
