@@ -1,6 +1,6 @@
 // 게시판 (커뮤니티, 문의)
 // 페이지의 <div id="board" data-board="community|inquiry"> 안에 화면을 그린다.
-// 주소로 화면을 고른다:  ./ 목록 · ?page=2 목록 2쪽 · ?id=12 글 보기 · ?write=1 글쓰기
+// 주소로 화면을 고른다:  ./ 목록 · ?id=12 글 보기 · ?write=1 글쓰기
 // DB 쪽 규칙은 supabase/boards.sql 에 있다.
 (function () {
   var root = document.getElementById('board');
@@ -28,9 +28,9 @@
         secretMark: '비밀글',
         answered: '답변 완료',
         waiting: '답변 대기',
-        prev: '이전',
-        next: '다음',
-        pageOf: function (p, t) { return p + ' / ' + t + '쪽'; },
+        more: '더 보기',
+        shown: function (n, t) { return '전체 ' + t + '건 가운데 ' + n + '건을 보여 주고 있습니다.'; },
+        moreFailed: '글을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.',
         back: '목록으로',
         notFound: '없는 글입니다. 지워졌을 수 있습니다.',
         lockedLead: '비밀글입니다. 글을 쓸 때 정한 비밀번호를 입력하세요.',
@@ -80,9 +80,9 @@
         secretMark: 'Secret',
         answered: 'Answered',
         waiting: 'Waiting for an answer',
-        prev: 'Previous',
-        next: 'Next',
-        pageOf: function (p, t) { return 'Page ' + p + ' of ' + t; },
+        more: 'Show more',
+        shown: function (n, t) { return 'Showing ' + n + ' of ' + t + ' posts.'; },
+        moreFailed: 'More posts could not be loaded. Try again in a moment.',
         back: 'Back to the list',
         notFound: 'This post does not exist. It may have been deleted.',
         lockedLead: 'This is a secret post. Enter the password you set when you wrote it.',
@@ -222,11 +222,30 @@
 
   // ── 목록 ───────────────────────────────
 
-  function showList(page) {
+  // 처음에 PAGE_SIZE 건을 보여 준다. 글이 더 있으면 목록 아래 가운데에 "더 보기" 단추를 둔다.
+  // 단추를 누르면 다음 묶음을 목록 끝에 잇는다. 쪽 번호와 이전·다음 링크는 쓰지 않는다.
+
+  // 목록의 한 줄. --i 는 줄 순서: 줄이 뜰 때 위에서 아래로 차례로 나타나는 데 쓴다 (style.css 의 board-flow-down)
+  function listItem(row, i) {
+    return el('li', { style: '--i:' + i }, [
+      el('a', { href: '?id=' + row.id }, [
+        el('span', {
+          class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
+          text: row.is_secret ? text.secretTitle : row.title
+        }),
+        el('span', { class: 'board-item-meta' }, [
+          el('span', { text: row.author }),
+          el('span', { text: formatDate(row.created_at) }),
+          isInquiry ? badge(row.answered) : null
+        ])
+      ])
+    ]);
+  }
+
+  function showList() {
     show(statusLine(text.loading));
-    rpc('board_list', { p_board: board, p_page: page, p_size: PAGE_SIZE }).then(function (rows) {
+    rpc('board_list', { p_board: board, p_page: 1, p_size: PAGE_SIZE }).then(function (rows) {
       var total = rows.length ? Number(rows[0].total) : 0;
-      var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
       var bar = el('div', { class: 'board-bar' }, [
         el('p', { class: 'board-count', text: text.count(total) }),
@@ -238,32 +257,50 @@
         return;
       }
 
-      // --i 는 줄 순서: 목록이 뜰 때 위에서 아래로 차례로 나타나는 데 쓴다 (style.css 의 board-flow-down)
-      var list = el('ul', { class: 'board-list' }, rows.map(function (row, i) {
-        return el('li', { style: '--i:' + i }, [
-          el('a', { href: '?id=' + row.id }, [
-            el('span', {
-              class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
-              text: row.is_secret ? text.secretTitle : row.title
-            }),
-            el('span', { class: 'board-item-meta' }, [
-              el('span', { text: row.author }),
-              el('span', { text: formatDate(row.created_at) }),
-              isInquiry ? badge(row.answered) : null
-            ])
-          ])
-        ]);
-      }));
+      var list = el('ul', { class: 'board-list' }, rows.map(listItem));
+      var page = 1;
+      var shown = rows.length;
+      var more = null;
 
-      var pager = pages > 1
-        ? el('nav', { class: 'board-pager', 'aria-label': text.pageOf(page, pages) }, [
-            page > 1 ? el('a', { href: '?page=' + (page - 1), text: text.prev }) : null,
-            el('span', { text: text.pageOf(page, pages) }),
-            page < pages ? el('a', { href: '?page=' + (page + 1), text: text.next }) : null
-          ])
-        : null;
+      if (shown < total) {
+        var button = el('button', { class: 'btn btn-line', type: 'button', text: text.more });
+        // 화면 낭독기에 몇 건을 보여 주는지 알린다. 불러오지 못하면 이 줄이 눈에도 보인다
+        var status = el('p', { class: 'sr-only', role: 'status' });
+        more = el('div', { class: 'board-more' }, [button, status]);
 
-      show(bar, list, pager);
+        button.addEventListener('click', function () {
+          button.disabled = true;
+          button.textContent = text.loading;
+          rpc('board_list', { p_board: board, p_page: page + 1, p_size: PAGE_SIZE }).then(function (next) {
+            page += 1;
+            if (next.length) total = Number(next[0].total);
+            var first = null;
+            next.forEach(function (row, i) {
+              var item = listItem(row, i);
+              if (!first) first = item;
+              list.appendChild(item);
+            });
+            shown += next.length;
+            status.className = 'sr-only';
+            status.textContent = text.shown(shown, total);
+            if (!next.length || shown >= total) {
+              button.hidden = true;
+            } else {
+              button.disabled = false;
+              button.textContent = text.more;
+            }
+            // 글판으로 누른 사람이 새로 붙은 첫 글에서 이어 가게 한다
+            if (first) first.querySelector('a').focus({ preventScroll: true });
+          }).catch(function () {
+            button.disabled = false;
+            button.textContent = text.more;
+            status.className = 'form-status is-error';
+            status.textContent = text.moreFailed;
+          });
+        });
+      }
+
+      show(bar, list, more);
     }).catch(function () {
       show(statusLine(text.loadFailed, true));
     });
@@ -495,5 +532,5 @@
   var postId = parseInt(params.get('id'), 10);
   if (params.get('write')) showWrite();
   else if (postId > 0) showPost(postId);
-  else showList(Math.max(1, parseInt(params.get('page'), 10) || 1));
+  else showList();
 })();
