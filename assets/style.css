@@ -320,7 +320,7 @@ a { color: inherit; }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 64px;
-  padding-block: clamp(64px, 10vw, 128px);
+  padding-block: clamp(40px, 6vw, 72px);
 }
 .hero-en {
   font-size: 1.125rem;
@@ -527,6 +527,8 @@ a { color: inherit; }
 
 /* ── 구획 공통 ─────────────────────────────── */
 .block { padding-block: clamp(64px, 9vw, 112px); }
+/* 첫 페이지(맨 위에 .hero 가 있는 페이지)의 구획은 위아래 여백을 줄인다 */
+.hero ~ .block { padding-block: clamp(36px, 5vw, 60px); }
 /* 구획 바탕은 모두 흰색이다. 구획은 여백과 얇은 선으로 나눈다 */
 .block-tint { background: var(--paper); }
 
@@ -604,7 +606,7 @@ a { color: inherit; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 36px;
+  margin-top: 28px;
   padding: 0;
   list-style: none;
   counter-reset: rule;
@@ -638,8 +640,8 @@ a { color: inherit; }
 .about-rules span { display: block; margin-top: 8px; font-size: 0.9375rem; color: var(--ink-soft); }
 /* 구분선은 움직이지 않는 바깥 상자에 둔다 */
 .greeting-slot + .greeting-slot {
-  margin-top: 40px;
-  padding-top: 40px;
+  margin-top: 28px;
+  padding-top: 28px;
   border-top: 1px solid var(--line);
 }
 .greeting-who { margin: 0; }
@@ -1085,6 +1087,7 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   color: var(--ink-soft);
   background: var(--paper);
   border-top: 1px solid var(--line);
+  overflow-x: clip; /* 맨 아래 줄의 선이 화면 끝까지 가도 옆으로 넘치지 않게 */
 }
 /* 링크 묶음: 제목 아래에 링크를 세로로 늘어놓는다. 넓은 화면에서는 네 묶음이 가로 한 줄. 칸 폭은 글 길이에 맞춘다 */
 .footer-links {
@@ -1131,8 +1134,18 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
+  position: relative;
   margin-top: 24px;
   padding-top: 20px;
+}
+/* 맨 아래 줄 위의 선: 화면 왼쪽 끝에서 오른쪽 끝까지 */
+.footer-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
   border-top: 1px solid var(--line);
 }
 .footer-lang {
