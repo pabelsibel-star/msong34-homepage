@@ -935,6 +935,7 @@ a { color: inherit; }
 /* 연혁 — 첫 화면의 마지막 구획 (#history) */
 .timeline { border-left: 1px solid var(--line); }
 .timeline li {
+  --reveal-delay: calc(var(--n, 0) * 0.12s + 0.1s); /* --n 은 HTML 에 적힌 차례 */
   position: relative;
   padding: 0 0 32px 28px;
 }
@@ -974,7 +975,7 @@ a { color: inherit; }
 .timeline-key.is-plan { margin-left: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--accent); }
 /* 길 그림은 넓은 화면에서만 쓴다 */
 .timeline-road { display: none; }
-/* 점은 글과 같은 차례로 톡 찍히듯 나타난다 (--reveal-delay 는 HTML 의 li 에 적혀 있다) */
+/* 점은 글과 같은 때에 톡 찍히듯 나타난다 */
 @media (prefers-reduced-motion: no-preference) {
   .js .timeline-wrap.reveal-on li::before {
     transform: scale(0);
@@ -984,48 +985,59 @@ a { color: inherit; }
   .js .timeline-wrap.reveal-on.reveal-reset li::before { transition: none; }
 }
 /*
- * 넓은 화면: 연혁을 길 찾기의 길처럼 그린다. 길은 왼쪽 아래에서 오른쪽 위로 가며 제멋대로 굽이친다
- * (굽이의 높이와 세기가 구간마다 다르다. 길 모양은 HTML 의 svg 에 있다).
- * 길 위의 점마다 일이 하나씩 찍힌다. 옛 일이 왼쪽이고, 2035년의 목표가 오른쪽 끝이다.
- * 글은 길 아래 두 줄에 번갈아 놓고, 점에서 글까지 가는 세로 실선으로 잇는다.
- * 칸은 열하나가 같은 폭이고, 점은 칸의 가운데에 있다. 길 그림의 높이는 130px 이다.
+ * 넓은 화면: 연혁을 손으로 그린 길 위에 찍는다. 길은 왼쪽 아래에서 시작해 이리저리 굽이치고 되돌아가며
+ * 오른쪽 위에서 끝난다 (길 모양은 HTML 의 svg 에 있다. 대표가 그려 준 선을 따서 만들었다).
+ * 그림 칸(.timeline-wrap)은 길 그림과 같은 비율이고, 점은 그 칸의 % 자리(--x, --y)에 놓인다.
+ * 칸 하나(li)가 글 상자다. 글 상자를 점의 옆(is-e, is-w …)으로 밀어 놓고, 점은 그 반대쪽 바깥에 찍는다.
+ * 글이 선에 겹칠 때 읽히도록 글 상자에 바탕색을 깐다.
  */
 @media (min-width: 768px) {
   #history .block-row { grid-template-columns: 1fr; gap: 16px; }
   #history .block-body { max-width: none; }
-  .timeline-wrap { position: relative; }
+  .timeline-wrap {
+    position: relative;
+    max-width: 920px;
+    margin-inline: auto;
+    aspect-ratio: 1000 / 511;
+  }
   .timeline-road {
     display: block;
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
-    height: 130px;
+    height: 100%;
     overflow: visible;
   }
-  .timeline-road path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-  /* 길바닥: 굵고 옅은 선. 그 위에 펜으로 그은 듯한 가는 실선 */
-  .timeline-road__bed { stroke: var(--accent); stroke-width: 14; opacity: 0.14; }
-  .timeline-road__line { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
-  .timeline {
-    position: relative;
-    display: flex;
-    border-left: 0;
-  }
+  .timeline-road path { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
+  /* 길바닥: 굵고 옅은 선. 그 위에 펜으로 그은 듯한 가는 선 */
+  .timeline-road__bed { stroke-width: 11; opacity: 0.13; }
+  .timeline-road__line { stroke-width: 2.6; }
+  .timeline { position: absolute; inset: 0; border-left: 0; }
   .timeline li {
-    --label-top: 146px;
-    flex: 1 1 0;
-    min-width: 0;
-    height: 232px;
+    --reveal-delay: calc(var(--f, 0) * 4.5s + 0.1s); /* 그려지는 선이 이 점에 닿는 때. 4.5s 는 아래 선 그리는 시간과 같아야 한다 */
+    --gap: 10px;
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    width: max-content;
+    max-width: 124px;
     padding: 0;
+    transform: translate(var(--tx), var(--ty));
   }
   .timeline li:last-child { padding-bottom: 0; }
-  /* 글은 두 줄에 번갈아 놓는다: 짝수째 칸의 글은 아랫줄 */
-  .timeline li:nth-child(even) { --label-top: 190px; }
+  /* 글 상자가 놓이는 쪽: 동(e)·서(w)·북(n)·남(s)과 그 사이 */
+  .timeline .is-e { --tx: var(--gap); --ty: -50%; --dot-x: calc(-1 * var(--gap)); --dot-y: 50%; }
+  .timeline .is-w { --tx: calc(-100% - var(--gap)); --ty: -50%; --dot-x: calc(100% + var(--gap)); --dot-y: 50%; text-align: right; }
+  .timeline .is-n { --tx: -50%; --ty: calc(-100% - var(--gap)); --dot-x: 50%; --dot-y: calc(100% + var(--gap)); text-align: center; }
+  .timeline .is-s { --tx: -50%; --ty: var(--gap); --dot-x: 50%; --dot-y: calc(-1 * var(--gap)); text-align: center; }
+  .timeline .is-ne { --tx: 7px; --ty: calc(-100% - 7px); --dot-x: -7px; --dot-y: calc(100% + 7px); }
+  .timeline .is-nw { --tx: calc(-100% - 7px); --ty: calc(-100% - 7px); --dot-x: calc(100% + 7px); --dot-y: calc(100% + 7px); text-align: right; }
+  .timeline .is-se { --tx: 7px; --ty: 7px; --dot-x: -7px; --dot-y: -7px; }
+  .timeline .is-sw { --tx: calc(-100% - 7px); --ty: 7px; --dot-x: calc(100% + 7px); --dot-y: -7px; text-align: right; }
   /* 길 위에 찍힌 점 */
   .timeline li::before {
-    left: 50%;
-    top: calc(var(--y, 65) * 1px);
+    left: var(--dot-x);
+    top: var(--dot-y);
     width: 12px;
     height: 12px;
     margin: -6px 0 0 -6px;
@@ -1033,45 +1045,31 @@ a { color: inherit; }
     box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--accent);
   }
   .timeline li.is-plan::before { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px var(--paper); }
-  /* 점에서 글까지 내려가는 실선 */
-  .timeline li::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: calc(var(--y, 65) * 1px + 11px);
-    width: 1px;
-    height: calc(var(--label-top) - var(--y, 65) * 1px - 17px);
-    background: var(--line);
-  }
   .timeline-item {
     display: block;
-    position: absolute;
-    left: -30%;
-    right: -30%;
-    top: var(--label-top);
-    text-align: center;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--paper);
   }
-  /* 양 끝 칸의 글은 구획 밖으로 나가지 않게 안쪽으로 붙인다 */
-  .timeline li:first-child .timeline-item { left: 0; right: -60%; text-align: left; }
-  .timeline li:last-child .timeline-item { left: -60%; right: 0; text-align: right; }
-  .timeline time { display: block; font-size: 0.875rem; }
+  .timeline time { display: block; font-size: 0.875rem; line-height: 1.4; }
   .timeline p { font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); word-break: keep-all; }
-  .timeline-legend { margin-top: 4px; }
+  .timeline-legend { margin-top: 12px; }
 }
-/* 길은 왼쪽부터 손으로 그리듯 천천히 나타난다. 선이 점에 닿을 때 그 점이 찍힌다 (--reveal-delay 가 그 때다) */
+/* 그림 칸이 좁을 때는 글 상자를 좁혀 긴 글을 두 줄로 꺾는다. 글 상자가 옆의 선을 가리지 않게 하려는 것이다 */
+@media (min-width: 768px) and (max-width: 820px) {
+  .timeline li { max-width: 104px; }
+  .timeline-legend { margin-top: 24px; }
+}
+/* 길은 처음부터 끝까지 손으로 긋듯 천천히 그려진다 (pathLength="1" 이라 선 길이를 1 로 본다) */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .js .timeline-wrap.reveal-on .timeline-road {
-    clip-path: inset(-10px 100% -10px 0);
-    transition: clip-path 2.2s linear 0.05s;
+  .js .timeline-wrap.reveal-on .timeline-road path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    visibility: hidden;
+    transition: stroke-dashoffset 4.5s linear 0.1s, visibility 0s 0.1s;
   }
-  .js .timeline-wrap.reveal-on.is-in .timeline-road { clip-path: inset(-10px 0 -10px 0); }
-  .js .timeline-wrap.reveal-on.reveal-reset .timeline-road { transition: none; }
-  .js .timeline-wrap.reveal-on li::after {
-    opacity: 0;
-    transition: opacity 0.5s var(--ease) calc(var(--reveal-delay, 0s) + 0.15s);
-  }
-  .js .timeline-wrap.reveal-on.is-in li::after { opacity: 1; }
-  .js .timeline-wrap.reveal-on.reveal-reset li::after { transition: none; }
+  .js .timeline-wrap.reveal-on.is-in .timeline-road path { stroke-dashoffset: 0; visibility: visible; }
+  .js .timeline-wrap.reveal-on.reveal-reset .timeline-road path { transition: none; }
 }
 
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
