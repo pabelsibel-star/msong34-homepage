@@ -515,20 +515,16 @@ a { color: inherit; }
  * 그 안에 앱 그림이 확 나오고, 아래 일이 3초마다 되풀이된다:
  *   1. 그림이 떠 있는 채로 그 위를 연한 흰 빛이 M 을 글씨 쓰듯 빠르게 지나간다
  *      (왼쪽 기둥 아래에서 위로, 가운데 꺾임, 오른쪽 기둥 위에서 아래로. --j 가 차례). 그림은 가리지 않고 비친다.
- *   2. 점들이 왼쪽 위부터 비스듬히 차례로 잠깐 꺼졌다 켜진다 (--d 가 차례). 꺼진 사이에 그림이 다음 앱으로 바뀐다.
- *      꺼지는 것은 바탕색 덮개가 점을 덮는 것이다. 그림 사이에 파란 점(회사 표시)은 나오지 않는다.
+ *   2. 그림이 머리글의 회사 표시처럼 옆으로 싹 밀려 다음 앱 그림으로 바뀐다. 점이 꺼지거나 다른 색으로 덮이지 않는다.
  * 표시(.netmap__mark)는 main.js 가 그려 넣는다. 흐리게 덮는 것이 없어서 그림이 선명하다.
  * 판이 마우스를 따라 기울어지는 것은 그대로다. 마우스가 없는 기기와 움직임을 줄인 사람에게는 나오지 않는다.
  */
 .netmap__mark { visibility: hidden; color: var(--accent); }
 .netmap__mark-back { fill: none; pointer-events: all; }
 .netmap__stamps rect,
-.netmap__shutters rect,
 .netmap__m rect { transform-box: fill-box; transform-origin: 50% 50%; }
 .netmap__show,
 .netmap__fx { opacity: 0; }
-/* 덮개는 첫 화면의 바탕색이다. 평소에는 크기가 0 이라 보이지 않는다 */
-.netmap__shutters rect { fill: var(--paper); transform: scale(0); }
 .netmap__m rect { fill: #fff; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   /* 둥근 모서리도 없앤다: 귀퉁이의 점이 깎이지 않고 네모로 보인다 */
@@ -539,9 +535,7 @@ a { color: inherit; }
   /* 점 열다섯 개가 다 찍힌 뒤(0.7초)에 그림이 확 나온다 */
   .netmap:hover .netmap__show,
   .netmap:hover .netmap__fx { animation: netmap-show 0.01s linear 0.7s both; }
-  /* 그림은 덮개가 모두 덮여 있는 때(3초 주기의 2.71초)에 다음 장으로 바뀐다 */
-  .netmap:hover .netmap__film { animation: netmap-film 12s steps(4, end) 0.41s infinite; }
-  .netmap:hover .netmap__shutters rect { animation: netmap-shutter 3s calc(0.7s + var(--d, 0) * 20ms) infinite both; }
+  .netmap:hover .netmap__film { animation: netmap-film 12s 0.7s infinite; }
   .netmap:hover .netmap__m rect { animation: netmap-m 3s calc(0.7s + var(--j, 0) * 70ms) infinite both; }
 }
 @keyframes netmap-stamp {
@@ -552,16 +546,13 @@ a { color: inherit; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-/* 그림 띠: 한 장의 폭이 624 이고 네 장이다. 3초마다 한 장씩 뚝 넘어간다. 장 수나 폭을 바꾸면 여기도 바꾼다 */
+/* 그림 띠: 한 장(폭 624)을 2.7초 보여 주고 0.3초 만에 옆으로 밀어 다음 장으로 넘긴다. 넷을 다 보이면 처음으로 돌아간다 */
 @keyframes netmap-film {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-2496px); }
-}
-/* 덮개: 2.4초까지 없다가 가운데에서 커져 점을 덮고(2.55초), 2.75초부터 다시 작아져 없어진다. 점보다 조금 크게 덮어서 가장자리가 남지 않는다 */
-@keyframes netmap-shutter {
-  0%, 80%    { transform: scale(0); }
-  85%, 91.7% { transform: scale(1.03); }
-  96.7%, 100% { transform: scale(0); }
+  0%, 22.5%   { transform: translateX(0); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  25%, 47.5%  { transform: translateX(-624px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  50%, 72.5%  { transform: translateX(-1248px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  75%, 97.5%  { transform: translateX(-1872px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100%        { transform: translateX(-2496px); }
 }
 /* M 의 점: 그림이 나온 뒤(0.5초)에 연한 흰 막이 잠깐 켜졌다 꺼진다. 점마다 조금씩 늦어서 빛이 M 을 따라 지나가는 것으로 보인다 */
 @keyframes netmap-m {
