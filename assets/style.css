@@ -696,22 +696,22 @@ a { color: inherit; }
   position: absolute;
   z-index: -1;
   inset: -12px;
-  border: 1px solid transparent;
+  border: 0.5px solid transparent; /* 가는 선. 화면 점 하나보다 가늘 수는 없어서 색도 옅게 쓴다 */
   border-radius: 16px;
-  background: radial-gradient(circle, var(--dot) 0.4px, transparent 0.8px) 8px 8px / 16px 16px;
+  background: radial-gradient(circle, var(--dot) 0.3px, transparent 0.6px) 8px 8px / 16px 16px;
   pointer-events: none;
 }
-.biz-card::before { border-color: var(--ink); opacity: 0; transform: scale(0.96); }
+.biz-card::before { border-color: color-mix(in srgb, var(--ink) 62%, transparent); opacity: 0; transform: scale(0.96); }
 .biz-card::after { opacity: 0.6; }
 .biz-card:hover::before,
 .biz-card:focus-within::before { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .biz-card::before { transition: opacity 0.2s var(--ease), transform 0.3s var(--ease); }
-  .biz-card::after { opacity: 0; animation: dot-breathe 7s ease-in-out var(--dot-wait, 0s) infinite; }
+  .biz-card::after { opacity: 0; animation: dot-breathe 12s ease-in-out var(--dot-wait, 0s) infinite; }
 }
-.biz-cards > li:nth-child(4n+2) .biz-card { --dot-wait: 1.75s; }
-.biz-cards > li:nth-child(4n+3) .biz-card { --dot-wait: 3.5s; }
-.biz-cards > li:nth-child(4n+4) .biz-card { --dot-wait: 5.25s; }
+.biz-cards > li:nth-child(4n+2) .biz-card { --dot-wait: 3s; }
+.biz-cards > li:nth-child(4n+3) .biz-card { --dot-wait: 6s; }
+.biz-cards > li:nth-child(4n+4) .biz-card { --dot-wait: 9s; }
 @keyframes dot-breathe {
   0%, 100% { opacity: 0; }
   50% { opacity: 1; }
@@ -762,7 +762,7 @@ a { color: inherit; }
 .biz-marquee .biz-cards { margin-top: 0; }
 /*
  * 흐르는 줄: 카드가 옆으로 천천히 움직이고 끝없이 되풀이된다. 화면 양 끝까지 쓴다.
- * 움직임은 main.js 가 한다: 아래로 스크롤하면 왼쪽으로, 위로 스크롤하면 오른쪽으로 흐르고, 마우스를 올리면 멈춘다.
+ * 움직임은 main.js 가 한다: 아래로 스크롤하면 왼쪽으로, 위로 스크롤하면 오른쪽으로 흐르고, 마우스를 올리면 멈춘다. 마우스를 떼면 반대쪽으로 흐른다.
  * 카드를 잡고 옆으로 끌 수 있다.
  * main.js 가 목록을 .biz-marquee 로 감싸고, 화면이 찰 만큼 카드를 복사한다.
  * 손가락으로 쓰는 화면, 좁은 화면, 움직임 줄이기를 켠 사람에게는 흐르지 않고 표처럼 놓인다.

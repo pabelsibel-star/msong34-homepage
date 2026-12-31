@@ -66,6 +66,7 @@
 // 카드 묶음을 화면이 찰 만큼 복사해 뒤에 잇는다. 묶음 하나의 폭만큼 움직이면 처음 자리와 같은 모습이므로 이음매가 보이지 않는다.
 // 페이지를 아래로 스크롤하면 왼쪽으로, 위로 스크롤하면 오른쪽으로 흐른다. 스크롤한 만큼 더 밀린다.
 // 마우스를 올리거나 카드 안의 링크에 초점이 가면 저절로 흐르는 것은 멈춘다.
+// 마우스를 올렸다가 떼면 흐르는 방향이 반대로 바뀐다. 그 사이에 끌었으면 끈 방향을 따른다.
 // 카드를 마우스로 잡고 옆으로 끌 수 있다. 끈 뒤에는 끈 방향으로 흐른다.
 // 손가락으로 쓰는 화면, 좁은 화면, 움직임 줄이기를 켠 기기에서는 흐르지 않는다. 그때는 복사본이 숨겨져 있다.
 (function () {
@@ -104,6 +105,7 @@
   var x = 0;             // 왼쪽으로 움직인 거리
   var dir = 1;           // 1 = 왼쪽으로, -1 = 오른쪽으로
   var hovered = false;
+  var draggedInHover = false; // 마우스를 올린 동안 끌었는지
   var focused = false;
   var running = false;
   var lastTime = 0;
@@ -137,8 +139,11 @@
     window.requestAnimationFrame(frame);
   }
 
-  box.addEventListener('mouseenter', function () { hovered = true; });
-  box.addEventListener('mouseleave', function () { hovered = false; });
+  box.addEventListener('mouseenter', function () { hovered = true; draggedInHover = false; });
+  box.addEventListener('mouseleave', function () {
+    if (hovered && !draggedInHover && !drag) dir = -dir;
+    hovered = false;
+  });
   box.addEventListener('focusin', function () { focused = true; });
   box.addEventListener('focusout', function () { focused = false; });
   window.addEventListener('scroll', function () {
@@ -162,7 +167,7 @@
     var dx = e.clientX - drag.lastX;
     drag.lastX = e.clientX;
     drag.moved += Math.abs(dx);
-    if (drag.moved > 4) box.classList.add('is-dragging');
+    if (drag.moved > 4) { box.classList.add('is-dragging'); draggedInHover = true; }
     if (dx) {
       x -= dx;
       dir = dx < 0 ? 1 : -1;
