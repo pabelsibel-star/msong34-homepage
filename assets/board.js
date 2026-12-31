@@ -25,6 +25,7 @@
         write: '글쓰기',
         empty: '아직 글이 없습니다. 첫 글을 써 보세요.',
         secretTitle: '비밀글입니다',
+        notice: '안내',
         secretMark: '비밀글',
         answered: '답변 완료',
         waiting: '답변 대기',
@@ -84,6 +85,7 @@
         write: 'Write a post',
         empty: 'No posts yet. Write the first one.',
         secretTitle: 'Secret post',
+        notice: 'Notice',
         secretMark: 'Secret',
         answered: 'Answered',
         waiting: 'Waiting for an answer',
@@ -259,6 +261,21 @@
     ]);
   }
 
+  // 게시판 안내 글. HTML 에는 제목 옆에 적혀 있다 (.board-lead). 스크립트가 돌면 그 자리의 글은 숨기고,
+  // 목록 맨 위에 늘 붙어 있는 한 칸으로 보여 준다. 이 칸에는 글쓴이·날짜·답변 표시가 없고 누를 수도 없다.
+  var lead = document.querySelector('.board-head .board-lead');
+  if (lead) lead.hidden = true;
+  function noticeItem() {
+    if (!lead) return null;
+    var words = el('span', { class: 'board-notice-text' });
+    // 옮기는 동안 childNodes 가 줄어들므로 먼저 배열로 떠 둔다
+    Array.prototype.slice.call(lead.cloneNode(true).childNodes).forEach(function (node) { words.appendChild(node); });
+    return el('li', { class: 'board-notice', style: '--i:0' }, [
+      el('span', { class: 'badge badge-done', text: text.notice }),
+      words
+    ]);
+  }
+
   // 글을 PAGE_SIZE 건씩 내주는 곳. next() 는 다음 묶음을 주고, total 은 모두 몇 건인지다.
   // query 가 비어 있으면 전체 목록(board_list), 있으면 찾은 글(board_search)
   function postSource(query) {
@@ -309,12 +326,21 @@
           text: query ? text.found(query, source.total) : text.count(source.total)
         });
 
+        // 안내 칸은 전체 목록에만 붙인다. 검색 결과에는 찾은 글만 보인다
+        var notice = query ? null : noticeItem();
+
         if (!rows.length) {
-          fill(count, el('p', { class: 'board-empty', text: query ? text.noResult : text.empty }));
+          fill(
+            count,
+            notice ? el('ul', { class: 'board-list' }, [notice]) : null,
+            el('p', { class: 'board-empty' + (notice ? ' is-after-list' : ''), text: query ? text.noResult : text.empty })
+          );
           return;
         }
 
-        var list = el('ul', { class: 'board-list' }, rows.map(listItem));
+        var items = rows.map(function (row, i) { return listItem(row, notice ? i + 1 : i); });
+        if (notice) items.unshift(notice);
+        var list = el('ul', { class: 'board-list' }, items);
         var shown = rows.length;
         if (shown >= source.total) {
           fill(count, list);

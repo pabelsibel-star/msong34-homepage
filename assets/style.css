@@ -1036,6 +1036,28 @@ a { color: inherit; }
   text-decoration: none;
 }
 .board-list a:hover { background: var(--mist); }
+/* 목록 맨 위에 늘 붙어 있는 안내 칸 (board.js 의 noticeItem). 글 한 줄과 같은 높이로 시작하고, 누를 수 없다 */
+.board-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 12px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background: var(--mist);
+}
+.board-notice .badge { flex: none; }
+.board-notice-text { min-width: 0; }
+/* 안내 글 안의 링크는 글 줄의 링크(.board-list a)와 달리 글 속에 그대로 둔다 */
+.board-list .board-notice-text a {
+  display: inline;
+  padding: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+}
 .board-item-title { display: block; font-weight: 600; }
 .board-item-title.is-secret { font-weight: 500; color: var(--ink-soft); }
 .board-item-meta {
@@ -1055,6 +1077,8 @@ a { color: inherit; }
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--line);
 }
+/* 안내 칸 바로 아래에 올 때는 위쪽 선과 간격을 뺀다 (목록의 선이 이미 있다) */
+.board-empty.is-after-list { margin-top: 0; border-top: 0; }
 
 /* 답변 상태 표시 */
 .badge {
