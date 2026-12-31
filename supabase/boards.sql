@@ -153,6 +153,63 @@ as $$
   offset (greatest(coalesce(p_page, 1), 1) - 1) * least(greatest(coalesce(p_size, 15), 1), 50);
 $$;
 
+-- 글 찾기. 띄어 쓴 낱말이 모두 제목·글쓴이·내용·답변 가운데 어딘가에 들어 있는 글을 돌려준다 (대소문자 구분 없음).
+-- 비밀글은 글쓴이로만 찾아진다: 제목이나 내용으로 찾아지면 비밀글에 그 낱말이 있다는 것이 새어 나간다
+-- (글쓴이 본인과 관리자에게는 제목과 내용으로도 찾아진다).
+-- 찾는 말은 50자까지, 낱말은 다섯 개까지 쓴다. %, _, \ 는 글자 그대로 찾는다. 찾는 말이 비어 있으면 아무 글도 돌려주지 않는다.
+-- 돌려주는 칸은 board_list 와 같다.
+create or replace function public.board_search(p_board text, p_query text, p_page integer default 1, p_size integer default 10)
+returns table (
+  id bigint,
+  title text,
+  author text,
+  created_at timestamptz,
+  is_secret boolean,
+  answered boolean,
+  total bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with words as (
+    select '%' || replace(replace(replace(w, '\', '\\'), '%', '\%'), '_', '\_') || '%' as pattern
+      from unnest((regexp_split_to_array(btrim(left(coalesce(p_query, ''), 50)), '\s+'))[1:5]) as w
+     where w <> ''
+  ),
+  posts as (
+    select bp.id, bp.title, bp.author, bp.body, bp.answer, bp.created_at, bp.is_secret,
+           not (bp.is_secret
+                and not coalesce(public.board_is_admin() or bp.user_id = (select auth.uid()), false)) as can_see
+      from public.board_posts bp
+     where bp.board = p_board
+  )
+  select p.id,
+         case when p.can_see then p.title end,
+         p.author,
+         p.created_at,
+         p.is_secret,
+         p.answer is not null,
+         count(*) over ()
+    from posts p
+   where exists (select 1 from words)
+     and not exists (
+       select 1
+         from words w
+        where not (
+          case
+            when p.can_see
+            then (p.title || ' ' || p.author || ' ' || p.body || ' ' || coalesce(p.answer, '')) ilike w.pattern
+            else p.author ilike w.pattern
+          end
+        )
+     )
+   order by p.id desc
+   limit least(greatest(coalesce(p_size, 10), 1), 50)
+  offset (greatest(coalesce(p_page, 1), 1) - 1) * least(greatest(coalesce(p_size, 10), 1), 50);
+$$;
+
 -- 글 하나 읽기. 비밀글은 비밀번호가 맞거나, 글쓴이 본인이거나, 관리자여야 제목·내용·답변이 나간다
 -- (아니면 locked = true).
 --   can_manage:   글쓴이 본인이거나 관리자다 (비밀번호 없이 지울 수 있다)
@@ -303,6 +360,7 @@ $$;
 
 revoke all on function public.board_is_admin() from public;
 revoke all on function public.board_list(text, integer, integer) from public;
+revoke all on function public.board_search(text, text, integer, integer) from public;
 revoke all on function public.board_read(bigint, text) from public;
 revoke all on function public.board_write(text, text, text, text, text, boolean, text) from public;
 revoke all on function public.board_delete(bigint, text) from public;
@@ -311,6 +369,7 @@ revoke all on function public.board_posts_touch_answer() from public;
 
 grant execute on function public.board_is_admin() to anon, authenticated;
 grant execute on function public.board_list(text, integer, integer) to anon, authenticated;
+grant execute on function public.board_search(text, text, integer, integer) to anon, authenticated;
 grant execute on function public.board_read(bigint, text) to anon, authenticated;
 grant execute on function public.board_write(text, text, text, text, text, boolean, text) to anon, authenticated;
 grant execute on function public.board_delete(bigint, text) to anon, authenticated;

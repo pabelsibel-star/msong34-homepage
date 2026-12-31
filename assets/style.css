@@ -840,12 +840,22 @@ a { color: inherit; }
   margin-left: -12px;
   border-radius: 6px;
   background: #146ef5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8M9.5 8H16v6.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  z-index: 1;
   opacity: 0;
   transform: scale(0.6);
-  pointer-events: none;
+}
+/* 카드 아래의 보이지 않는 띠. 카드 글에서 화살표 단추로 가는 동안에도 카드에 올린 것으로 쳐서
+   단추가 사라지지 않는다. 화살표 단추는 이 띠보다 위에 있어야 눌린다 (z-index: 1) */
+.biz-card-go::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -12px;
+  right: -12px;
+  height: 28px;
 }
 .biz-card:hover .biz-card-go a::after,
-.biz-card:focus-within .biz-card-go a::after { opacity: 1; transform: none; pointer-events: auto; }
+.biz-card:focus-within .biz-card-go a::after { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .biz-card-go a::after { transition: opacity 0.2s var(--ease), transform 0.3s var(--ease); }
 }
@@ -912,9 +922,21 @@ a { color: inherit; }
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
 /* 게시판 페이지는 한 단으로, 읽기 좋은 폭까지만 쓴다 */
 .board-page .wrap { max-width: 880px; }
+/* 제목 옆에 안내 글을 작게 둔다. 안내 글의 마지막 줄을 제목 글자 밑선에 맞춘다. 좁은 화면에서는 제목 아래로 내려간다 */
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  align-items: last baseline;
+  gap: 8px 24px;
+}
+.board-head h1 { flex: none; }
 .board-lead {
-  max-width: 40em;
-  margin-top: 16px;
+  flex: 1 1 18em;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--ink-soft);
 }
 .board-lead a { text-underline-offset: 4px; }
@@ -1328,7 +1350,8 @@ a.footer-social-item:hover { color: var(--ink); }
   }
 
   .hero-row { grid-template-columns: 1fr; }
-  .hero-visual { width: 100%; max-width: 460px; }
+  /* 그림판은 가운데에 둔다 (왼쪽에 붙으면 오른쪽이 빈다) */
+  .hero-visual { width: 100%; max-width: 460px; justify-self: center; }
   /* 좁은 화면에서는 작은 설명 글자를 빼고 이름만 보인다 */
   .netmap__sub { display: none; }
   .netmap__label { transform: translateY(8px); }

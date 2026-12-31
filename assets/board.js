@@ -7,7 +7,7 @@
   if (!root || !window.fetch || !window.URLSearchParams) return;
 
   // 공개용(publishable) 키라서 여기 적어도 된다.
-  // 이 키로는 boards.sql 의 함수 네 개만 부를 수 있고 테이블은 직접 읽지 못한다.
+  // 이 키로는 boards.sql 의 함수(목록·찾기·읽기·쓰기·지우기)만 부를 수 있고 테이블은 직접 읽지 못한다.
   // secret 키는 절대 여기 넣지 않는다.
   var API = 'https://rvhdaenuazhlzxylagjg.supabase.co/rest/v1/rpc/';
   var KEY = 'sb_publishable_6i7t_SssnrcZju317e_C3A_3-kczIMW';
@@ -32,7 +32,7 @@
         shown: function (n, t) { return '전체 ' + t + '건 가운데 ' + n + '건을 보여 주고 있습니다.'; },
         moreFailed: '글을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.',
         searchLabel: '게시판 검색',
-        searchPlaceholder: '제목이나 글쓴이',
+        searchPlaceholder: '제목, 내용, 글쓴이',
         search: '검색',
         searching: '찾는 중…',
         clear: '전체 보기',
@@ -91,7 +91,7 @@
         shown: function (n, t) { return 'Showing ' + n + ' of ' + t + ' posts.'; },
         moreFailed: 'More posts could not be loaded. Try again in a moment.',
         searchLabel: 'Search this board',
-        searchPlaceholder: 'Title or author',
+        searchPlaceholder: 'Title, text or author',
         search: 'Search',
         searching: 'Searching…',
         clear: 'Show all',
@@ -239,8 +239,8 @@
   // 처음에 PAGE_SIZE 건을 보여 준다. 목록 끝까지 내리면 다음 묶음을 저절로 불러와 목록 끝에 잇는다.
   // 목록 아래 가운데의 "더 보기" 단추로도 불러올 수 있다 (글판을 쓰는 사람, 저절로 불러오지 못했을 때).
   // 쪽 번호와 이전·다음 링크는 쓰지 않는다.
-  // 검색은 제목과 글쓴이에서 찾는다. DB 함수(board_list)에 검색이 없어서 목록을 모두 받아 브라우저에서 고른다.
-  // 비밀글은 제목이 오지 않으므로 글쓴이로만 찾아진다. 글 내용은 목록에 없어서 찾지 못한다.
+  // 검색은 DB 함수 board_search 가 한다: 띄어 쓴 낱말이 모두 제목·글쓴이·내용·답변 어딘가에 있는 글을 찾는다.
+  // 비밀글은 글쓴이로만 찾아진다 (제목이나 내용으로 찾아지면 비밀글의 내용이 새어 나간다).
 
   // 목록의 한 줄. --i 는 줄 순서: 줄이 뜰 때 위에서 아래로 차례로 나타나는 데 쓴다 (style.css 의 board-flow-down)
   function listItem(row, i) {
@@ -259,61 +259,19 @@
     ]);
   }
 
-  // 글을 내주는 곳 두 가지. next() 는 다음 묶음을 주고, total 은 모두 몇 건인지다.
-
-  // 서버에서 PAGE_SIZE 건씩 받는다
-  function serverSource() {
+  // 글을 PAGE_SIZE 건씩 내주는 곳. next() 는 다음 묶음을 주고, total 은 모두 몇 건인지다.
+  // query 가 비어 있으면 전체 목록(board_list), 있으면 찾은 글(board_search)
+  function postSource(query) {
     var page = 0;
     var source = {
       total: 0,
       next: function () {
-        return rpc('board_list', { p_board: board, p_page: page + 1, p_size: PAGE_SIZE }).then(function (rows) {
+        var args = { p_board: board, p_page: page + 1, p_size: PAGE_SIZE };
+        if (query) args.p_query = query;
+        return rpc(query ? 'board_search' : 'board_list', args).then(function (rows) {
           page += 1;
           if (rows.length) source.total = Number(rows[0].total);
           return rows;
-        });
-      }
-    };
-    return source;
-  }
-
-  // 검색에 쓰려고 이 게시판의 목록을 모두 받는다 (한 번에 50건, 많아도 2000건). 한 번 받으면 다시 받지 않는다
-  var allRows = null;
-  function loadAll() {
-    if (allRows) return allRows;
-    var rows = [];
-    function step(page) {
-      return rpc('board_list', { p_board: board, p_page: page, p_size: 50 }).then(function (part) {
-        rows = rows.concat(part);
-        var total = part.length ? Number(part[0].total) : 0;
-        if (part.length < 50 || rows.length >= total || page >= 40) return rows;
-        return step(page + 1);
-      });
-    }
-    allRows = step(1);
-    allRows.catch(function () { allRows = null; }); // 받지 못했으면 다음 검색 때 다시 받는다
-    return allRows;
-  }
-
-  // 찾는 낱말이 모두 제목이나 글쓴이에 들어 있는 글만 고른다. 고른 글을 PAGE_SIZE 건씩 내준다
-  function searchSource(query) {
-    var words = query.toLowerCase().split(' ');
-    var found = null;
-    var at = 0;
-    var source = {
-      total: 0,
-      next: function () {
-        return loadAll().then(function (rows) {
-          if (!found) {
-            found = rows.filter(function (row) {
-              var where = ((row.title || '') + ' ' + (row.author || '')).toLowerCase();
-              return words.every(function (word) { return where.indexOf(word) !== -1; });
-            });
-            source.total = found.length;
-          }
-          var part = found.slice(at, at + PAGE_SIZE);
-          at += part.length;
-          return part;
         });
       }
     };
@@ -340,7 +298,7 @@
     function draw(query) {
       var mine = ++run;
       stopWatching();
-      var source = query ? searchSource(query) : serverSource();
+      var source = postSource(query);
       fill(statusLine(query ? text.searching : text.loading));
 
       source.next().then(function (rows) {
