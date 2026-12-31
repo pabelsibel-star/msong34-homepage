@@ -681,16 +681,32 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   color: var(--ink);
 }
 .footer-name span { font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+/* 회사 개요: 항목 이름과 값을 세로로 줄 맞춘 표 모양. 넓은 화면은 두 묶음(이름·값 | 이름·값), 긴 값(.wide)은 한 줄 전체 */
 .footer-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  margin-top: 12px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  max-width: 760px;
+  margin-top: 16px;
 }
-/* 회사 개요: 항목 이름은 조금 진하게 */
-.footer-facts span { margin-right: 4px; font-weight: 600; color: var(--ink); }
+.footer-facts > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 2;
+}
+.footer-facts > div.wide { grid-column: 1 / -1; }
+.footer-facts > div.wide dd { grid-column: 2 / -1; }
+/* 항목 이름은 조금 진하게 */
+.footer-facts dt { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.footer-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.footer-facts > div:not(.wide) dd { padding-right: 32px; }
 .footer-facts a { text-underline-offset: 3px; }
-.footer-copy { margin-top: 20px; font-size: 0.8125rem; }
+.footer-copy {
+  margin-top: 24px;
+  padding-top: 16px;
+  font-size: 0.8125rem;
+  border-top: 1px solid var(--line);
+}
 
 /* ── 좁은 화면 ─────────────────────────────── */
 @media (max-width: 1023px) {
@@ -709,6 +725,13 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 
 @media (max-width: 767px) {
   :root { --pad: 16px; --header-h: 64px; }
+
+  /* 바닥글 회사 개요: 한 묶음(이름·값)으로 */
+  .footer-facts { grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
+  .footer-facts > div, .footer-facts > div.wide { grid-column: 1 / -1; }
+  .footer-facts > div.wide dd { grid-column: auto; }
+  .footer-facts > div:not(.wide) dd { padding-right: 0; }
+  .footer-facts dt { white-space: normal; max-width: 8.5em; }
 
   .nav-toggle { display: inline-flex; }
   .site-nav {
