@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 264" preserveAspectRatio="xMidYMid slice">
+  <style>.s1,.s2,.s3{transform-origin:280px 134px}.s1{transform:rotate(-9deg)}.s2{transform:rotate(-3deg)}.s3{transform:rotate(4deg)}.g{transform-box:fill-box;transform-origin:50% 100%}.pie{transform-box:fill-box;transform-origin:0% 100%}@media (prefers-reduced-motion:no-preference){.s1{animation:f1 3s ease-in-out infinite alternate}.s2{animation:f2 3s ease-in-out infinite alternate}.s3{animation:f3 3s ease-in-out infinite alternate}.g{animation:grow 1.8s ease-in-out infinite alternate}.pie{animation:spin 6s linear infinite}}@keyframes f1{from{transform:rotate(-5deg)}to{transform:rotate(-14deg)}}@keyframes f2{from{transform:rotate(-1deg)}to{transform:rotate(-6deg)}}@keyframes f3{from{transform:rotate(2deg)}to{transform:rotate(6deg)}}@keyframes grow{from{transform:scaleY(.45)}to{transform:scaleY(1)}}@keyframes spin{to{transform:rotate(360deg)}}</style>
   <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="rgba(0,0,0,.16)"/></pattern></defs>
   <rect width="560" height="264" fill="#FF6B2C"/>
   <rect width="560" height="264" fill="url(#g)"/>
-  <rect x="150" y="58" width="260" height="152" rx="10" fill="#B93B0A" transform="rotate(-9 280 134)"/>
-  <rect x="150" y="58" width="260" height="152" rx="10" fill="#FFD3BA" transform="rotate(-3 280 134)"/>
-  <g transform="rotate(4 280 134)">
+  <rect class="s1" x="150" y="58" width="260" height="152" rx="10" fill="#B93B0A"/>
+  <rect class="s2" x="150" y="58" width="260" height="152" rx="10" fill="#FFD3BA"/>
+  <g class="s3">
     <rect x="150" y="58" width="260" height="152" rx="10" fill="#fff"/>
     <rect x="172" y="80" width="112" height="14" rx="3" fill="#1C1C1C"/>
     <rect x="172" y="104" width="76" height="8" rx="3" fill="#BDBDBD"/>
     <rect x="172" y="120" width="92" height="8" rx="3" fill="#BDBDBD"/>
-    <circle cx="204" cy="166" r="24" fill="#146EF5"/><path d="M204 166V142a24 24 0 0 1 24 24z" fill="#FFC531"/>
-    <rect x="300" y="160" width="22" height="30" rx="3" fill="#FF6B2C"/><rect x="330" y="138" width="22" height="52" rx="3" fill="#FF6B2C"/><rect x="360" y="114" width="22" height="76" rx="3" fill="#1C1C1C"/>
+    <circle cx="204" cy="166" r="24" fill="#146EF5"/><path class="pie" d="M204 166V142a24 24 0 0 1 24 24z" fill="#FFC531"/>
+    <rect class="g" x="300" y="160" width="22" height="30" rx="3" fill="#FF6B2C"/><rect class="g" style="animation-delay:-.6s" x="330" y="138" width="22" height="52" rx="3" fill="#FF6B2C"/><rect class="g" style="animation-delay:-1.2s" x="360" y="114" width="22" height="76" rx="3" fill="#1C1C1C"/>
   </g>
 </svg>

@@ -62,6 +62,50 @@
   });
 })();
 
+// 사업분야 카드: 왼쪽으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
+// 카드 묶음을 화면이 찰 만큼 복사해 뒤에 잇는다. 묶음 하나의 폭만큼 움직이면 처음 자리로 돌아가므로 이음매가 보이지 않는다.
+// 흐를지 말지는 style.css 가 정한다. 흐르지 않는 화면에서는 복사본이 숨겨져 있다.
+(function () {
+  var list = document.querySelector('.biz-cards');
+  if (!list) return;
+  var originals = Array.prototype.slice.call(list.children);
+  if (!originals.length) return;
+
+  var box = document.createElement('div');
+  box.className = 'biz-marquee';
+  list.parentNode.insertBefore(box, list);
+  box.appendChild(list);
+
+  // 복사본은 화면 낭독기와 글판(Tab)에서 뺀다. 같은 카드를 두 번 읽지 않게 한다
+  function addCopies() {
+    originals.forEach(function (li) {
+      var copy = li.cloneNode(true);
+      copy.classList.add('is-copy');
+      copy.classList.remove('reveal-on');
+      copy.setAttribute('aria-hidden', 'true');
+      Array.prototype.forEach.call(copy.querySelectorAll('.reveal'), function (el) {
+        el.classList.remove('reveal', 'reveal-left');
+        el.removeAttribute('style');
+      });
+      Array.prototype.forEach.call(copy.querySelectorAll('a'), function (a) { a.tabIndex = -1; });
+      list.appendChild(copy);
+    });
+  }
+  addCopies();
+
+  var SPEED = 30; // 1초에 움직이는 거리(px)
+  function measure() {
+    box.style.setProperty('--page-w', document.documentElement.clientWidth + 'px');
+    var setWidth = list.children[originals.length].offsetLeft - originals[0].offsetLeft;
+    if (setWidth <= 0) return; // 복사본이 숨겨진 화면: 흐르지 않는다
+    while (list.children.length / originals.length < Math.ceil(window.innerWidth / setWidth) + 1) addCopies();
+    list.style.setProperty('--set-w', setWidth + 'px');
+    list.style.setProperty('--slide-time', Math.round(setWidth / SPEED) + 's');
+  }
+  measure();
+  window.addEventListener('resize', measure);
+})();
+
 // 화면에 들어오면 밀려 들어오는 효과. 한 번 하고, 메뉴에서 그 구획을 누르면 다시 한다
 // 움직이는 것(.reveal)은 화면 밖으로 밀려나 있어서, 움직이지 않는 바깥 상자(.reveal-on)가 들어오는지를 본다
 (function () {

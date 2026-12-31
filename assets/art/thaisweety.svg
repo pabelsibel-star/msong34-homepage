@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 264" preserveAspectRatio="xMidYMid slice">
+  <style>.r{transform-origin:280px 264px}.t{transform-box:fill-box;transform-origin:50% 50%}@media (prefers-reduced-motion:no-preference){.r{animation:ring 3s ease-out infinite}.sun{animation:rise 2.6s ease-in-out infinite alternate}.t{animation:tw 1.1s ease-in-out infinite alternate}}@keyframes ring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.25);opacity:0}}@keyframes rise{from{transform:translateY(16px)}to{transform:translateY(0)}}@keyframes tw{from{transform:scale(.35);opacity:.4}to{transform:scale(1.15);opacity:1}}</style>
   <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="rgba(255,255,255,.22)"/></pattern></defs>
   <rect width="560" height="264" fill="#E5398D"/>
   <rect width="560" height="264" fill="url(#g)"/>
-  <circle cx="280" cy="264" r="210" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>
-  <circle cx="280" cy="264" r="176" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+  <circle class="r" cx="280" cy="264" r="200" fill="none" stroke="#fff" stroke-width="3"/>
+  <circle class="r" style="animation-delay:-1.5s" cx="280" cy="264" r="200" fill="none" stroke="#fff" stroke-width="3"/>
   <circle cx="280" cy="264" r="142" fill="#7A2FD6"/>
-  <circle cx="280" cy="264" r="112" fill="#FFC531"/>
-  <rect x="150" y="196" width="260" height="6" fill="#7A2FD6"/><rect x="150" y="216" width="260" height="10" fill="#7A2FD6"/><rect x="150" y="240" width="260" height="14" fill="#7A2FD6"/>
-  <path d="M84 48Q84 70 106 70Q84 70 84 92Q84 70 62 70Q84 70 84 48z" fill="#fff"/><path d="M476 40Q476 56 492 56Q476 56 476 72Q476 56 460 56Q476 56 476 40z" fill="#FFC531"/><path d="M452 122Q452 132 462 132Q452 132 452 142Q452 132 442 132Q452 132 452 122z" fill="#fff"/><path d="M132 141Q132 150 141 150Q132 150 132 159Q132 150 123 150Q132 150 132 141z" fill="#FFC531"/>
+  <g class="sun"><circle cx="280" cy="264" r="112" fill="#FFC531"/>
+  <rect x="150" y="196" width="260" height="6" fill="#7A2FD6"/><rect x="150" y="216" width="260" height="10" fill="#7A2FD6"/><rect x="150" y="240" width="260" height="14" fill="#7A2FD6"/></g>
+  <path class="t" style="animation-delay:0s" d="M158 58Q158 78 178 78Q158 78 158 98Q158 78 138 78Q158 78 158 58z" fill="#fff"/><path class="t" style="animation-delay:-0.4s" d="M408 45Q408 60 423 60Q408 60 408 75Q408 60 393 60Q408 60 408 45z" fill="#FFC531"/><path class="t" style="animation-delay:-0.8s" d="M398 118Q398 128 408 128Q398 128 398 138Q398 128 388 128Q398 128 398 118z" fill="#fff"/><path class="t" style="animation-delay:-0.2s" d="M176 131Q176 140 185 140Q176 140 176 149Q176 140 167 140Q176 140 176 131z" fill="#FFC531"/><path class="t" style="animation-delay:-0.6s" d="M232 32Q232 40 240 40Q232 40 232 48Q232 40 224 40Q232 40 232 32z" fill="#fff"/><path class="t" style="animation-delay:-0.9s" d="M338 27Q338 34 345 34Q338 34 338 41Q338 34 331 34Q338 34 338 27z" fill="#fff"/>
 </svg>

@@ -20,6 +20,7 @@
   --btn-soft: #ececec;     /* 둘째 단추 바탕 */
   --btn-soft-hover: #d8d8d8;
   --netmap-edge: transparent;  /* 연결 그림 테두리. 어두운 화면에서만 보인다 */
+  --dot: #c4c4c4;          /* 사업분야 카드의 그림 뒤 점 무늬 */
   color-scheme: light;
 
   --wrap: 1120px;
@@ -54,6 +55,7 @@
     --btn-soft: #262626;
     --btn-soft-hover: #333333;
     --netmap-edge: #2e2e2e;
+    --dot: #3d3d3d;
     color-scheme: dark;
   }
 }
@@ -71,6 +73,7 @@
   --btn-soft: #262626;
   --btn-soft-hover: #333333;
   --netmap-edge: #2e2e2e;
+  --dot: #3d3d3d;
   color-scheme: dark;
 }
 
@@ -577,53 +580,88 @@ a { color: inherit; }
 .greeting-name { display: block; font-weight: 600; line-height: 1.4; }
 .greeting-role { display: block; font-size: 0.9375rem; color: var(--ink-soft); }
 
-/* 사업분야 — 네 사업영역 카드가 가로 한 줄. 카드는 얇은 테두리, 윗부분(이름)은 검정 바탕 */
+/*
+ * 사업분야 — 네 사업영역 카드.
+ * 카드에는 테두리가 없다. 그림 뒤에 점 무늬가 깔리고, 그 아래에 이름·설명·링크가 온다.
+ * 카드에 마우스를 올리거나 카드 안의 링크에 초점이 가면 카드 둘레에 테두리가 나타난다.
+ * 마우스를 쓰는 넓은 화면에서는 카드가 왼쪽으로 천천히 흐른다 (아래 .biz-marquee).
+ */
 .biz-lead { max-width: 44em; margin-top: 16px; }
 .biz-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 28px;
   margin-top: 40px;
 }
 .biz-cards > li { display: flex; min-width: 0; }
+/* 흐르는 줄을 잇는 복사본 (main.js 가 만든다). 흐르지 않는 화면에서는 숨긴다 */
+.biz-cards > li.is-copy { display: none; }
 .biz-card {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
+  isolation: isolate;
 }
-/* 카드에 마우스를 올리면 테두리 색만 바뀐다 */
-.biz-card:hover { border-color: var(--accent); }
+/* 카드 둘레의 테두리. 평소에는 보이지 않는다 */
+.biz-card::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+.biz-card:hover::before,
+.biz-card:focus-within::before { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .biz-card::before { transition: opacity 0.2s var(--ease), transform 0.3s var(--ease); }
+}
 .biz-card-top {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px 22px 22px;
-  color: #fff;
-  background: var(--panel);
+  gap: 36px;
+  color: var(--ink);
 }
 /*
- * 카드 맨 위의 그림. 카드 가장자리까지 꽉 채운다.
- * 그림 파일은 assets/art/ 에 있다. 우리가 직접 그린 것이다.
+ * 카드의 그림. 그림 파일은 assets/art/ 에 있다. 우리가 직접 그린 것이다. 그림 속 움직임은 그 파일 안에 있다.
+ * 그림 파일을 바꾸면 아래 주소의 ?v= 숫자를 올린다.
  * 카드 순서(Levityfi, Chumsaidee, NativePPT, ThaiSweety)가 바뀌면 아래 네 줄의 순서도 바꾼다.
+ * 4n+1 처럼 쓴 것은 흐르는 줄의 복사본에도 같은 그림이 붙게 하려는 것이다. 그림 높이(--art-h)는 카드마다 다르다.
  */
 .biz-card-top::before {
   content: "";
   display: block;
-  height: 132px;
-  margin: -20px -22px 0;
+  height: var(--art-h, 200px);
+  margin: 18px 18px 0;
+  border-radius: var(--radius-card);
   background: var(--accent) center / cover no-repeat;
 }
-.biz-cards > li:nth-child(1) .biz-card-top::before { background-image: url("art/levityfi.svg"); }
-.biz-cards > li:nth-child(2) .biz-card-top::before { background-image: url("art/chumsaidee.svg"); }
-.biz-cards > li:nth-child(3) .biz-card-top::before { background-image: url("art/nativeppt.svg"); }
-.biz-cards > li:nth-child(4) .biz-card-top::before { background-image: url("art/thaisweety.svg"); }
+/* 그림 뒤의 점 무늬. 그림보다 사방으로 18px 넓다 */
+.biz-card-top::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--art-h, 200px) + 36px);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.6px) 0 0 / 14px 14px;
+}
+.biz-cards > li:nth-child(4n+1) .biz-card-top { --art-h: 200px; }
+.biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 244px; }
+.biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 180px; }
+.biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 222px; }
+.biz-cards > li:nth-child(4n+1) .biz-card-top::before { background-image: url("art/levityfi.svg?v=2"); }
+.biz-cards > li:nth-child(4n+2) .biz-card-top::before { background-image: url("art/chumsaidee.svg?v=3"); }
+.biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=2"); }
+.biz-cards > li:nth-child(4n+4) .biz-card-top::before { background-image: url("art/thaisweety.svg?v=3"); }
 .biz-card-top h2 {
+  padding-inline: 18px;
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.2;
@@ -636,11 +674,42 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   opacity: 0.8;
 }
-.biz-card-body { flex: 1; padding: 22px 22px 8px; }
+/*
+ * 흐르는 줄: 카드가 왼쪽으로 천천히 움직이고 끝없이 되풀이된다. 화면 양 끝까지 쓴다.
+ * 마우스를 올리거나 링크에 초점이 가면 멈춘다.
+ * main.js 가 목록을 .biz-marquee 로 감싸고, 화면이 찰 만큼 카드를 복사하고, 묶음 하나의 폭(--set-w)과 걸리는 시간(--slide-time)을 넣는다.
+ * 손가락으로 쓰는 화면, 좁은 화면, 움직임 줄이기를 켠 사람에게는 흐르지 않고 표처럼 놓인다.
+ */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  /* --page-w 는 세로 스크롤 막대를 뺀 화면 폭이다 (main.js 가 넣는다). 100vw 를 쓰면 막대 폭만큼 옆으로 넘친다 */
+  .biz-marquee {
+    width: var(--page-w, 100%);
+    margin: 28px 0 0 calc(50% - var(--page-w, 100%) / 2);
+    padding-block: 16px;
+    overflow-x: clip;
+  }
+  .biz-marquee .biz-cards {
+    display: flex;
+    align-items: flex-start;
+    gap: 56px;
+    width: max-content;
+    margin-top: 0;
+    padding-left: 28px;
+    animation: biz-slide var(--slide-time, 48s) linear infinite;
+  }
+  .biz-marquee .biz-cards > li { flex: 0 0 304px; }
+  .biz-marquee .biz-cards > li.is-copy { display: flex; }
+  .biz-marquee:hover .biz-cards,
+  .biz-marquee:focus-within .biz-cards { animation-play-state: paused; }
+}
+@keyframes biz-slide {
+  to { transform: translateX(calc(-1 * var(--set-w, 50%))); }
+}
+.biz-card-body { flex: 1; padding: 12px 18px 8px; }
 .biz-card-body p { font-size: 0.9375rem; color: var(--ink-soft); }
 .biz-card-body .biz-kind { margin-bottom: 10px; font-size: 1rem; font-weight: 600; color: var(--accent-deep); }
 .biz-card-go {
-  margin: 14px 22px 22px;
+  margin: 14px 18px 18px;
   padding-top: 14px;
   font-weight: 600;
   border-top: 1px solid var(--line);
@@ -1065,8 +1134,7 @@ a.footer-social-item:hover { color: var(--ink); }
   :root { --pad: 16px; --header-h: 64px; }
 
   /* 사업분야 카드: 한 열. 카드마다 화면에 들어올 때 따로 움직이므로 차례 기다림은 짧게 */
-  .biz-cards { grid-template-columns: 1fr; gap: 16px; margin-top: 28px; }
-  .biz-card-top { gap: 16px; }
+  .biz-cards { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
   .biz-cards .reveal { --reveal-delay: 0.1s !important; }
 
   .nav-toggle { display: inline-flex; }
