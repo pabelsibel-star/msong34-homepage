@@ -504,6 +504,38 @@ a { color: inherit; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+/*
+ * 마우스를 올리면 다섯 상자가 창이 되고, 그 안에서 장면 여섯이 0.5초마다 툭툭 바뀐다.
+ * 장면(.netmap__scene)은 main.js 가 그려 넣는다. --n 은 장면의 차례(0–5)다.
+ * 마우스를 떼면 그 장면에서 멈추고, 다시 올리면 이어서 바뀐다.
+ * 1초에 두 번만 바뀐다 (1초에 세 번 넘게 번쩍이면 보는 사람에게 해롭다).
+ */
+.netmap__show { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .netmap__scene {
+    opacity: 0;
+    animation: netmap-cut 3s step-end infinite paused;
+    animation-delay: calc(var(--n, 0) * 0.5s - 3s);
+  }
+  .netmap:hover .netmap__show { opacity: 1; }
+  .netmap:hover .netmap__scene { animation-play-state: running; }
+  /* 상자는 속을 비워 창이 되고, 테두리는 희게 */
+  .netmap:hover .netmap__box { fill: transparent; stroke: #fff; stroke-width: 1.5; animation: none; }
+  /* 밝은 장면 위에서도 글자가 읽히게 어두운 테를 두른다 */
+  .netmap:hover .netmap__label,
+  .netmap:hover .netmap__sub {
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.6);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+}
+@keyframes netmap-cut {
+  0%      { opacity: 1; }
+  16.667% { opacity: 0; }
+  100%    { opacity: 0; }
+}
 /* --dx, --dy 는 각 빛의 도착점(솔루션 상자 가운데)까지의 거리 */
 @keyframes netmap-pulse {
   0%   { transform: translate(0, 0); opacity: 0; }
