@@ -219,19 +219,38 @@
   // M = M 만 쓰는 점(진하게), S = S 만 쓰는 점(연하게), X = 두 글자가 겹치는 점, . = 빈 칸.
   // 겹치는 점(.mark-mix)은 진한 색과 연한 색 사이를 천천히 오간다. 움직임은 style.css 의 mark-mix 에 있다.
   // 머리글과 바닥글이 함께 쓴다. 파비콘 assets/mark.svg 도 같은 모양이다 (움직이지 않는다). 여기를 바꾸면 그 파일도 바꾼다.
+  // 마우스를 올리면 점들이 창이 되고, 그 안으로 네 솔루션의 그림(markFilm)이 옆으로 지나간다. 움직임은 style.css 의 mark-film 에 있다.
   var markRows = [
     'MSSSM',
     'MXSXM',
     'MSXSM'
   ];
+  // 점 안으로 지나가는 그림 띠. 한 칸이 48 × 28 이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
+  // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수를 바꾸면 style.css 의 mark-film 거리(칸 수 × 48)도 바꾼다.
+  var markPanels = [
+    '<rect width="48" height="28" fill="#146ef5"/><g fill="#fff"><rect x="5" y="14" width="6" height="11"/><rect x="14" y="5" width="6" height="20"/><rect x="23" y="16" width="6" height="9"/><rect x="32" y="9" width="6" height="16"/><rect x="41" y="18" width="6" height="7"/></g>',
+    '<rect width="48" height="28" fill="#0e9f6e"/><g fill="#fff" opacity="0.28"><rect x="2" y="2" width="12" height="9"/><rect x="34" y="3" width="11" height="8"/><rect x="3" y="16" width="10" height="9"/><rect x="35" y="16" width="10" height="9"/></g><circle cx="24" cy="13" r="8" fill="#fff"/><circle cx="24" cy="13" r="3" fill="#0e9f6e"/>',
+    '<rect width="48" height="28" fill="#ff6b2c"/><rect x="8" y="5" width="32" height="18" rx="2" fill="#fff"/><rect x="11" y="8" width="14" height="3" fill="#111"/><circle cx="16" cy="17" r="3.5" fill="#146ef5"/><g fill="#ff6b2c"><rect x="27" y="15" width="3" height="6"/><rect x="32" y="12" width="3" height="9"/></g>',
+    '<rect width="48" height="28" fill="#e5398d"/><circle cx="24" cy="30" r="20" fill="#7b2fd0"/><circle cx="24" cy="30" r="14" fill="#ffc93c"/><g fill="#fff"><rect x="6" y="5" width="3" height="3"/><rect x="39" y="8" width="3" height="3"/></g>'
+  ];
+  var markFilm = markPanels.concat(markPanels[0]).map(function (panel, i) {
+    return '<g transform="translate(' + (i * 48) + ' 0)">' + panel + '</g>';
+  }).join('');
+  // 한 페이지에 회사 표시가 여럿이라 clipPath 이름을 서로 다르게 한다.
+  // 이 파일은 머리글과 바닥글에서 한 번씩 따로 돌기 때문에 이름에 part(header, footer)도 넣는다
+  var markCount = 0;
+
   function markSvg(className) {
     var dark = '';
     var mix = '';
     var light = '';
+    var holes = '';
+    var clipId = 'mark-holes-' + part + '-' + (++markCount);
     markRows.forEach(function (row, r) {
       row.split('').forEach(function (cell, c) {
         if (cell === '.') return;
         var at = ' x="' + (c * 10) + '" y="' + (r * 10) + '" width="8" height="8"/>';
+        holes += '<rect' + at;
         if (cell === 'S') light += '<rect' + at;
         else if (cell === 'X') mix += '<rect class="mark-mix"' + at;
         else dark += '<rect' + at;
@@ -239,8 +258,9 @@
     });
     return '<svg' + (className ? ' class="' + className + '"' : '') +
       ' viewBox="0 0 ' + (markRows[0].length * 10 - 2) + ' ' + (markRows.length * 10 - 2) +
-      '" aria-hidden="true" focusable="false"><g fill="currentColor">' +
-      dark + '<g opacity="0.45">' + light + '</g><g>' + mix + '</g></g></svg>';
+      '" aria-hidden="true" focusable="false"><defs><clipPath id="' + clipId + '">' + holes + '</clipPath></defs>' +
+      '<g fill="currentColor">' + dark + '<g opacity="0.45">' + light + '</g><g>' + mix + '</g></g>' +
+      '<g class="mark-show" clip-path="url(#' + clipId + ')"><g class="mark-film">' + markFilm + '</g></g></svg>';
   }
 
   // ── 머리글 ───────────────────────────────

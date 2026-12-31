@@ -180,6 +180,27 @@ a { color: inherit; }
   0%, 100% { opacity: 1; }
   50%      { opacity: 0.45; }
 }
+/*
+ * 회사 표시에 마우스를 올리면 점들이 창이 되고, 그 안으로 네 솔루션의 그림이 옆으로 지나간다.
+ * 마우스를 올렸을 때만 보인다. 마우스가 없는 기기와 움직임을 줄인 사람에게는 나오지 않는다.
+ * 192 는 그림 띠 네 칸의 폭이다 (layout.js 의 markPanels: 칸 수 × 48).
+ */
+.mark-show { opacity: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mark-show { transition: opacity 0.35s var(--ease); }
+  .mark-film { animation: mark-film 7s linear infinite paused; }
+  .brand:hover .mark-show,
+  .brand:focus-visible .mark-show,
+  .footer-social-item.is-home:hover .mark-show,
+  .footer-social-item.is-home:focus-visible .mark-show { opacity: 1; }
+  .brand:hover .mark-film,
+  .brand:focus-visible .mark-film,
+  .footer-social-item.is-home:hover .mark-film,
+  .footer-social-item.is-home:focus-visible .mark-film { animation-play-state: running; }
+}
+@keyframes mark-film {
+  to { transform: translateX(-192px); }
+}
 .brand-name {
   font-size: 1.25rem;
   font-weight: 600;
