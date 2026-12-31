@@ -698,7 +698,7 @@ a { color: inherit; }
   inset: -12px;
   border: 1px solid transparent;
   border-radius: 16px;
-  background: radial-gradient(circle, var(--dot) 0.7px, transparent 1.1px) 8px 8px / 16px 16px;
+  background: radial-gradient(circle, var(--dot) 0.4px, transparent 0.8px) 8px 8px / 16px 16px;
   pointer-events: none;
 }
 .biz-card::before { border-color: var(--ink); opacity: 0; transform: scale(0.96); }
