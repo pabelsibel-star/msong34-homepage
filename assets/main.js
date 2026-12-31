@@ -62,38 +62,59 @@
   });
 })();
 
-// 첫 화면 연결 그림: 마우스를 올리면 판 가득 회사 표시가 나온다 (style.css 의 .netmap__mark)
-// 머리글의 회사 표시(layout.js 가 그린 .brand-mark)를 그대로 베껴서 판 크기로 키운다. 그래서 모양과 움직임이 머리글의 것과 같다.
+// 첫 화면 연결 그림: 마우스를 올리면 판이 사라지고, 그 자리에 회사 표시의 점 열다섯 개(가로 5, 세로 3)만 찍힌다.
+// 점은 하나씩 빠르게 찍히고, 곧 점들이 창이 되어 그 안으로 네 앱의 그림(assets/art)이 차례로 휙휙 바뀐다 (style.css 의 .netmap__mark).
+// 점의 자리와 색은 머리글의 회사 표시(layout.js 가 그린 .brand-mark)에서 베낀다. 그래서 모양이 머리글의 것과 같다.
 (function () {
   var map = document.querySelector('.netmap');
   var mark = document.querySelector('.brand .brand-mark');
-  if (!map || !mark || !window.matchMedia) return;
+  var css = document.querySelector('link[rel="stylesheet"][href*="assets/style.css"]');
+  if (!map || !mark || !css || !window.matchMedia) return;
   // 움직임 줄이기를 켠 사람과 마우스가 없는 기기에서는 그리지 않는다
   if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
 
   var dots = mark.querySelector('g[fill]');       // 점 열다섯 개 (M 은 진하게, S 는 연하게)
-  var holes = mark.querySelector('clipPath');     // 점 모양의 창
-  var film = mark.querySelector('.mark-film');    // 창 안으로 지나가는 그림 띠
   var box = mark.viewBox && mark.viewBox.baseVal; // 회사 표시의 크기 (48 × 28)
-  if (!dots || !holes || !film || !box || !box.width) return;
+  if (!dots || !box || !box.width) return;
 
-  // 판(520 × 420) 안에 좌우 44 씩 남기고 가운데에 놓는다
-  var W = 520, H = 420, scale = (W - 88) / box.width;
-  var x = (W - box.width * scale) / 2, y = (H - box.height * scale) / 2;
+  // 판(520 × 420)의 폭에 꼭 맞게 키우고 위아래 가운데에 놓는다.
+  // 묶음을 통째로 키우지(scale) 않고 점마다 자리와 크기를 셈해서 그린다: 통째로 키우면 그림이 작게 그려진 뒤 늘어나서 흐려진다
+  var W = 520, H = 420, k = W / box.width;
+  var filmH = box.height * k, top = (H - filmH) / 2;
+  function n(v) { return (Math.round(v * 100) / 100).toString(); }
+
+  // 점 열다섯 개: 윗줄 왼쪽부터 아랫줄 오른쪽까지. 이 차례(--i)로 찍힌다
+  var cells = Array.prototype.slice.call(dots.querySelectorAll('rect')).map(function (r) {
+    var faint = r.parentNode !== dots && r.parentNode.hasAttribute('opacity'); // S 만 쓰는 점은 연하다
+    return { x: r.x.baseVal.value * k, y: r.y.baseVal.value * k + top, w: r.width.baseVal.value * k, h: r.height.baseVal.value * k, faint: faint };
+  }).sort(function (p, q) { return (p.y - q.y) || (p.x - q.x); });
+  var stamps = '', windows = '';
+  cells.forEach(function (c, i) {
+    var at = ' x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '"';
+    stamps += '<rect' + at + (c.faint ? ' opacity="0.45"' : '') + ' style="--i:' + i + '"/>';
+    windows += '<rect' + at + '/>';
+  });
+
+  // 그림 띠: 한 칸이 회사 표시만 한 크기(520 × 약 303)이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
+  // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수나 폭을 바꾸면 style.css 의 netmap-film 도 바꾼다.
+  // 그림 주소는 style.css 의 주소에서 만든다 (한국어 페이지는 ../assets/ 로 시작한다)
+  var href = css.getAttribute('href');
+  var names = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety', 'levityfi'];
+  var film = names.map(function (name, i) {
+    return '<image href="' + href.replace('style.css', 'art/' + name + '.svg') + '" x="' + (i * W) + '" y="' + n(top) +
+      '" width="' + W + '" height="' + n(filmH) + '" preserveAspectRatio="xMidYMid slice"/>';
+  }).join('');
 
   var ns = 'http://www.w3.org/2000/svg';
   var g = document.createElementNS(ns, 'g');
   g.setAttribute('class', 'netmap__mark');
   g.setAttribute('aria-hidden', 'true');
   g.innerHTML =
-    // 아래의 상자와 선을 가리는 바탕. 점 무늬는 판의 것을 다시 쓴다
+    // 보이지 않는 바닥. 판이 사라진 뒤에도 마우스가 판 위에 있는 것으로 치게 한다
     '<rect width="' + W + '" height="' + H + '" class="netmap__mark-back"/>' +
-    '<rect width="' + W + '" height="' + H + '" fill="url(#netmap-dots)" opacity="0.45"/>' +
-    '<g transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + scale.toFixed(3) + ')">' +
-      '<clipPath id="netmap-mark-holes">' + holes.innerHTML + '</clipPath>' +
-      '<g fill="currentColor">' + dots.innerHTML + '</g>' +
-      '<g class="mark-show" clip-path="url(#netmap-mark-holes)"><g class="mark-film">' + film.innerHTML + '</g></g>' +
-    '</g>';
+    '<clipPath id="netmap-mark-holes">' + windows + '</clipPath>' +
+    '<g class="netmap__stamps" fill="currentColor">' + stamps + '</g>' +
+    '<g class="netmap__show" clip-path="url(#netmap-mark-holes)"><g class="netmap__film">' + film + '</g></g>';
   // 판의 맨 위에 둔다
   map.appendChild(g);
 })();

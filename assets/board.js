@@ -142,6 +142,11 @@
   // ── 도구 ───────────────────────────────
 
   // 사용자가 쓴 글은 항상 textContent 로만 넣는다 (HTML 로 해석하지 않는다).
+  // 보기 글의 제목은 DB 에 "[샘플] …", "[Sample] …" 로 들어 있다. 화면에는 그 표시를 빼고 보여 준다 (DB 는 그대로 둔다)
+  function shownTitle(title) {
+    return String(title == null ? '' : title).replace(/^\s*\[(샘플|sample)\]\s*/i, '');
+  }
+
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (key) {
@@ -250,7 +255,7 @@
       el('a', { href: '?id=' + row.id }, [
         el('span', {
           class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
-          text: row.is_secret ? text.secretTitle : row.title
+          text: row.is_secret ? text.secretTitle : shownTitle(row.title)
         }),
         el('span', { class: 'board-item-meta' }, [
           el('span', { text: row.author }),
@@ -467,7 +472,7 @@
       }
 
       var article = el('article', { class: 'board-post' }, [
-        el('h2', { text: post.title }),
+        el('h2', { text: shownTitle(post.title) }),
         el('p', { class: 'board-item-meta' }, [
           el('span', { text: post.author }),
           el('span', { text: formatDate(post.created_at) }),

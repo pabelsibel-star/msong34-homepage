@@ -505,21 +505,40 @@ a { color: inherit; }
   to   { opacity: 1; }
 }
 /*
- * 마우스를 올리면 판 가득 회사 표시가 나온다. 머리글의 회사 표시와 같은 모양, 같은 움직임이다.
- * 먼저 파란 점으로 그린 표시가 나타나고, 곧 점들이 창이 되어 그 안으로 네 솔루션의 그림이 옆으로 지나간다.
- * 표시(.netmap__mark)는 main.js 가 머리글의 회사 표시를 베껴 그려 넣는다. 그림 띠의 움직임은 위의 mark-film 을 함께 쓴다.
+ * 마우스를 올리면 판이 바로 사라지고(바탕, 테두리, 연결 그림), 판이 있던 자리에 회사 표시의 점 열다섯 개만 찍힌다.
+ * 점은 윗줄 왼쪽부터 하나씩 빠르게 찍힌다 (--i 는 main.js 가 넣는 차례). 다 찍히면 점들이 창이 되고,
+ * 그 안으로 네 앱의 그림이 차례로 휙휙 바뀐다 (한 장을 잠깐 보여 주고 옆으로 빠르게 넘긴다).
+ * 표시(.netmap__mark)는 main.js 가 그려 넣는다. 흐리게 덮는 것이 없어서 그림이 선명하다.
  * 판이 마우스를 따라 기울어지는 것은 그대로다. 마우스가 없는 기기와 움직임을 줄인 사람에게는 나오지 않는다.
  */
-.netmap__mark { opacity: 0; pointer-events: none; color: var(--accent); }
-.netmap__mark-back { fill: #080808; }
+.netmap__mark { visibility: hidden; color: var(--accent); }
+.netmap__mark-back { fill: none; pointer-events: all; }
+.netmap__stamps rect { transform-box: fill-box; transform-origin: 50% 50%; }
+.netmap__show { opacity: 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .netmap__mark { transition: opacity 0.35s var(--ease); }
-  .netmap__mark .mark-show { transition: opacity 0.5s var(--ease); }
-  .netmap:hover .netmap__mark { opacity: 1; }
-  /* 표시가 먼저 보이고 0.6초 뒤에 점들이 창으로 바뀐다 */
-  .netmap:hover .netmap__mark .mark-show { opacity: 1; transition-delay: 0.6s; }
-  .netmap:hover .netmap__mark .mark-film { animation-play-state: running; }
+  .netmap:hover { background: none; box-shadow: none; }
+  .netmap:hover > :not(.netmap__mark) { visibility: hidden; }
+  .netmap:hover .netmap__mark { visibility: visible; }
+  .netmap:hover .netmap__stamps rect { animation: netmap-stamp 0.14s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 38ms) both; }
+  /* 점 열다섯 개가 다 찍힌 뒤(0.7초)에 그림이 확 나온다 */
+  .netmap:hover .netmap__show { animation: netmap-show 0.12s linear 0.7s both; }
+  .netmap:hover .netmap__film { animation: netmap-film 7.2s 0.7s infinite; }
 }
+@keyframes netmap-stamp {
+  from { opacity: 0; transform: scale(0.3); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes netmap-show {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+/* 그림 띠: 한 장(폭 520)을 1.5초 보여 주고 0.3초 만에 다음 장으로 넘긴다. 넷을 다 보이면 처음으로 돌아간다 */
+@keyframes netmap-film {
+  0%, 21%   { transform: translateX(0); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  25%, 46%  { transform: translateX(-520px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  50%, 71%  { transform: translateX(-1040px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  75%, 96%  { transform: translateX(-1560px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100%      { transform: translateX(-2080px); }
 }
 /* --dx, --dy 는 각 빛의 도착점(솔루션 상자 가운데)까지의 거리 */
 @keyframes netmap-pulse {
@@ -825,6 +844,9 @@ a { color: inherit; }
     margin: 12px 0 0 calc(50% - var(--page-w, 100%) / 2);
     overflow-x: clip;
     cursor: grab;
+    /* 양 끝에서 카드가 서서히 사라진다 (끝에서 뚝 잘려 보이지 않게) */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
   }
   .biz-marquee.is-dragging { cursor: grabbing; user-select: none; }
   .biz-marquee.is-dragging a { pointer-events: none; }
