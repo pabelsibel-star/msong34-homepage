@@ -390,6 +390,26 @@ a { color: inherit; }
   font-weight: 600;
 }
 
+/* 경영진 사진 */
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 200px));
+  gap: 32px;
+}
+.block-body h3 + .people { margin-top: 20px; }
+.block-body .people + h3 { margin-top: 56px; }
+.people img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--mist);
+}
+.people-name { margin-top: 12px; font-weight: 700; line-height: 1.4; }
+.people-role { font-size: 0.9375rem; color: var(--ink-soft); }
+
 /* 항목 : 값 표 */
 .facts {
   margin-top: 16px;

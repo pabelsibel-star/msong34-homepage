@@ -16,3 +16,6 @@ Desktop.ini
 node_modules/
 *.log
 *.tmp
+
+# 사진 원본(자르기 전) — 홈페이지에는 잘라 낸 파일만 올린다
+assets/*_n.jpg
