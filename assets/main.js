@@ -64,7 +64,7 @@
 
 // 사업분야 카드: 옆으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
 // 카드 묶음을 화면이 찰 만큼 복사해 뒤에 잇는다. 묶음 하나의 폭만큼 움직이면 처음 자리와 같은 모습이므로 이음매가 보이지 않는다.
-// 페이지를 아래로 스크롤하면 왼쪽으로, 위로 스크롤하면 오른쪽으로 흐른다. 스크롤한 만큼 더 밀린다.
+// 페이지를 스크롤하면 흐르던 방향으로 스크롤한 만큼 더 밀린다. 스크롤로는 방향이 바뀌지 않는다.
 // 마우스를 올리거나 카드 안의 링크에 초점이 가면 저절로 흐르는 것은 멈춘다.
 // 마우스를 올렸다가 떼면 흐르는 방향이 반대로 바뀐다. 그 사이에 끌었으면 끈 방향을 따른다.
 // 카드를 마우스로 잡고 옆으로 끌 수 있다. 끈 뒤에는 끈 방향으로 흐른다.
@@ -106,6 +106,7 @@
   var dir = 1;           // 1 = 왼쪽으로, -1 = 오른쪽으로
   var hovered = false;
   var draggedInHover = false; // 마우스를 올린 동안 끌었는지
+  var mouseAt = null;         // 마우스의 마지막 자리. 마우스는 그대로인데 스크롤 때문에 카드가 빠져나간 것은 뗀 것으로 보지 않는다
   var focused = false;
   var running = false;
   var lastTime = 0;
@@ -139,9 +140,15 @@
     window.requestAnimationFrame(frame);
   }
 
-  box.addEventListener('mouseenter', function () { hovered = true; draggedInHover = false; });
-  box.addEventListener('mouseleave', function () {
-    if (hovered && !draggedInHover && !drag) dir = -dir;
+  box.addEventListener('mouseenter', function (e) {
+    hovered = true;
+    draggedInHover = false;
+    mouseAt = { x: e.clientX, y: e.clientY };
+  });
+  box.addEventListener('mousemove', function (e) { mouseAt = { x: e.clientX, y: e.clientY }; });
+  box.addEventListener('mouseleave', function (e) {
+    var movedOut = !mouseAt || mouseAt.x !== e.clientX || mouseAt.y !== e.clientY;
+    if (hovered && !draggedInHover && !drag && movedOut) dir = -dir;
     hovered = false;
   });
   box.addEventListener('focusin', function () { focused = true; });
@@ -151,8 +158,7 @@
     var moved = y - lastY;
     lastY = y;
     if (!moved) return;
-    dir = moved > 0 ? 1 : -1;
-    x += moved * SCROLL_PUSH;
+    x += Math.abs(moved) * SCROLL_PUSH * dir;
   }, { passive: true });
   // 카드를 잡고 끌기. 4px 넘게 움직여야 끈 것으로 본다 (그보다 적으면 그냥 누른 것)
   box.addEventListener('mousedown', function (e) {
