@@ -651,10 +651,17 @@ a { color: inherit; }
 /*
  * 펼쳐지는 효과: 둘째·셋째 카드는 첫 카드 자리에 겹쳐 있다가 오른쪽 제자리로 밀려 나온다.
  * --i 는 카드의 차례(0, 1, 2)다. 16px 은 위의 gap 과 같아야 한다. 카드가 세로로 놓이는 좁은 화면에서는 쓰지 않는다.
+ * 세 카드는 같은 때에 떠나 같은 때에 닿는다 (부채를 펴듯 한 번에 펼쳐진다). 천천히 떠나서 더 천천히 멈춘다.
+ * 카드는 움직이는 동안 보여야 하므로 나타나는 시간(0.5초)은 움직이는 시간(1.6초)보다 짧다.
  */
 .about-rules li { position: relative; z-index: calc(3 - var(--i, 0)); }
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .js .about-rules.reveal-on .reveal { transform: translate3d(calc(var(--i, 0) * (-100% - 16px)), 0, 0); }
+  .js .about-rules.reveal-on .reveal {
+    --reveal-delay: 0.15s !important; /* HTML 에 적힌 카드마다 다른 기다림은 세로로 놓이는 좁은 화면에서만 쓴다 */
+    transform: translate3d(calc(var(--i, 0) * (-100% - 16px)), 0, 0);
+    transition: opacity 0.5s ease-out, transform 1.6s cubic-bezier(0.3, 0, 0.1, 1), border-color 0.3s var(--ease);
+    transition-delay: var(--reveal-delay), var(--reveal-delay), 0s;
+  }
   .js .about-rules.reveal-on.is-in .reveal { transform: none; }
 }
 .about-rules strong { display: block; font-weight: 600; line-height: 1.35; }
