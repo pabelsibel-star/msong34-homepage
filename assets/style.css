@@ -367,8 +367,8 @@ a { color: inherit; }
   margin-top: 40px;
 }
 
-/* 연결 그림 — 엠송삼사(가운데)와 네 자회사(네 귀퉁이).
-   가운데에서 물결이 퍼지고, 선을 따라 빛이 자회사로 흐른다. */
+/* 연결 그림 — 엠송삼사(가운데)와 네 솔루션(네 귀퉁이).
+   가운데에서 물결이 퍼지고, 선을 따라 빛이 솔루션로 흐른다. */
 .hero-visual {
   width: clamp(300px, 36vw, 460px);
   perspective: 1000px;
@@ -461,7 +461,7 @@ a { color: inherit; }
   .netmap__pulse--d { animation-delay: 2.1s; }
   .netmap__pulse--d.netmap__pulse--late { animation-delay: 3.4s; }
 
-  /* 빛이 닿을 때 자회사 상자가 번쩍인다 */
+  /* 빛이 닿을 때 솔루션 상자가 번쩍인다 */
   .netmap__node .netmap__box { animation: netmap-hit 1.3s ease-out 2.6s infinite; }
   .netmap__node--b .netmap__box { animation-delay: 2.8s; }
   .netmap__node--c .netmap__box { animation-delay: 3s; }
@@ -483,7 +483,7 @@ a { color: inherit; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-/* --dx, --dy 는 각 빛의 도착점(자회사 상자 가운데)까지의 거리 */
+/* --dx, --dy 는 각 빛의 도착점(솔루션 상자 가운데)까지의 거리 */
 @keyframes netmap-pulse {
   0%   { transform: translate(0, 0); opacity: 0; }
   8%   { opacity: 1; }
@@ -563,7 +563,7 @@ a { color: inherit; }
 /* 구획 사이의 선: 첫 화면의 회사소개, 인사말, 연혁을 나눈다 */
 .block-line { border-top: 1px solid var(--line); }
 
-/* 회사 소개 글: 큰 첫 문장, 설명, 하는 일(자회사 넷), 일하는 원칙(셋) */
+/* 회사 소개 글: 큰 첫 문장, 설명, 하는 일(솔루션 넷), 일하는 원칙(셋) */
 .about-lead {
   font-size: clamp(1.25rem, 2.2vw, 1.625rem);
   font-weight: 600;
@@ -604,7 +604,7 @@ a { color: inherit; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 36px;
   padding: 0;
   list-style: none;
   counter-reset: rule;
@@ -624,6 +624,15 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--accent-deep);
+}
+/*
+ * 펼쳐지는 효과: 둘째·셋째 카드는 첫 카드 자리에 겹쳐 있다가 오른쪽 제자리로 밀려 나온다.
+ * --i 는 카드의 차례(0, 1, 2)다. 16px 은 위의 gap 과 같아야 한다. 카드가 세로로 놓이는 좁은 화면에서는 쓰지 않는다.
+ */
+.about-rules li { position: relative; z-index: calc(3 - var(--i, 0)); }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .js .about-rules.reveal-on .reveal { transform: translate3d(calc(var(--i, 0) * (-100% - 16px)), 0, 0); }
+  .js .about-rules.reveal-on.is-in .reveal { transform: none; }
 }
 .about-rules strong { display: block; font-weight: 600; line-height: 1.35; }
 .about-rules span { display: block; margin-top: 8px; font-size: 0.9375rem; color: var(--ink-soft); }
