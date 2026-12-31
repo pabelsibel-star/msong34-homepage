@@ -602,11 +602,27 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
+  gap: 20px;
   padding: 20px 22px 22px;
   color: #fff;
   background: var(--panel);
 }
+/*
+ * 카드 맨 위의 그림. 카드 가장자리까지 꽉 채운다.
+ * 그림 파일은 assets/art/ 에 있다. 우리가 직접 그린 것이다.
+ * 카드 순서(Levityfi, Chumsaidee, NativePPT, ThaiSweety)가 바뀌면 아래 네 줄의 순서도 바꾼다.
+ */
+.biz-card-top::before {
+  content: "";
+  display: block;
+  height: 132px;
+  margin: -20px -22px 0;
+  background: var(--accent) center / cover no-repeat;
+}
+.biz-cards > li:nth-child(1) .biz-card-top::before { background-image: url("art/levityfi.svg"); }
+.biz-cards > li:nth-child(2) .biz-card-top::before { background-image: url("art/chumsaidee.svg"); }
+.biz-cards > li:nth-child(3) .biz-card-top::before { background-image: url("art/nativeppt.svg"); }
+.biz-cards > li:nth-child(4) .biz-card-top::before { background-image: url("art/thaisweety.svg"); }
 .biz-card-top h2 {
   font-size: 1.5rem;
   font-weight: 600;

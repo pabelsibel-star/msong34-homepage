@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 264" preserveAspectRatio="xMidYMid slice">
+  <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="rgba(255,255,255,.22)"/></pattern></defs>
+  <rect width="560" height="264" fill="#E5398D"/>
+  <rect width="560" height="264" fill="url(#g)"/>
+  <circle cx="280" cy="264" r="210" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>
+  <circle cx="280" cy="264" r="176" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+  <circle cx="280" cy="264" r="142" fill="#7A2FD6"/>
+  <circle cx="280" cy="264" r="112" fill="#FFC531"/>
+  <rect x="150" y="196" width="260" height="6" fill="#7A2FD6"/><rect x="150" y="216" width="260" height="10" fill="#7A2FD6"/><rect x="150" y="240" width="260" height="14" fill="#7A2FD6"/>
+  <path d="M84 48Q84 70 106 70Q84 70 84 92Q84 70 62 70Q84 70 84 48z" fill="#fff"/><path d="M476 40Q476 56 492 56Q476 56 476 72Q476 56 460 56Q476 56 476 40z" fill="#FFC531"/><path d="M452 122Q452 132 462 132Q452 132 452 142Q452 132 442 132Q452 132 452 122z" fill="#fff"/><path d="M132 141Q132 150 141 150Q132 150 132 159Q132 150 123 150Q132 150 132 141z" fill="#FFC531"/>
+</svg>

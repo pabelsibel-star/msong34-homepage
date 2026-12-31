@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 264" preserveAspectRatio="xMidYMid slice">
+  <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="rgba(0,0,0,.16)"/></pattern></defs>
+  <rect width="560" height="264" fill="#FF6B2C"/>
+  <rect width="560" height="264" fill="url(#g)"/>
+  <rect x="150" y="58" width="260" height="152" rx="10" fill="#B93B0A" transform="rotate(-9 280 134)"/>
+  <rect x="150" y="58" width="260" height="152" rx="10" fill="#FFD3BA" transform="rotate(-3 280 134)"/>
+  <g transform="rotate(4 280 134)">
+    <rect x="150" y="58" width="260" height="152" rx="10" fill="#fff"/>
+    <rect x="172" y="80" width="112" height="14" rx="3" fill="#1C1C1C"/>
+    <rect x="172" y="104" width="76" height="8" rx="3" fill="#BDBDBD"/>
+    <rect x="172" y="120" width="92" height="8" rx="3" fill="#BDBDBD"/>
+    <circle cx="204" cy="166" r="24" fill="#146EF5"/><path d="M204 166V142a24 24 0 0 1 24 24z" fill="#FFC531"/>
+    <rect x="300" y="160" width="22" height="30" rx="3" fill="#FF6B2C"/><rect x="330" y="138" width="22" height="52" rx="3" fill="#FF6B2C"/><rect x="360" y="114" width="22" height="76" rx="3" fill="#1C1C1C"/>
+  </g>
+</svg>
