@@ -568,8 +568,8 @@ a { color: inherit; }
 /* 목록이 뜰 때 글이 한 줄씩 위에서 아래로 천천히 흘러내리듯 나타난다. 줄 순서(--i)는 board.js 가 넣는다 */
 @media (prefers-reduced-motion: no-preference) {
   .board-list li {
-    animation: board-flow-down 1.4s ease both;
-    animation-delay: calc(var(--i, 0) * 0.25s);
+    animation: board-flow-down 0.7s ease both;
+    animation-delay: calc(var(--i, 0) * 0.125s);
   }
 }
 @keyframes board-flow-down {
