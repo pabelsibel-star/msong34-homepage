@@ -188,17 +188,22 @@
       }).join('') +
       '</g></svg></a></li>';
 
+    // 회사 정보 줄 (상호, 대표자, 사업자등록번호, 주소 등). 지금은 숨겨 둔다.
+    // 다시 보이려면 아래 showAbout 을 true 로 바꾼다. 내용은 위 footerText 의 name, facts 에 그대로 있다.
+    var showAbout = false;
+    var aboutHtml = showAbout ? `<div class="footer-about">
+        <p class="footer-name">${t.name}</p>
+        <dl class="footer-facts">${t.facts}
+        </dl>
+      </div>` : '';
+
     return `
   <footer class="site-footer">
     <div class="wrap">
       <nav class="footer-links" aria-label="${t.navLabel}">
         ${columns}
       </nav>
-      <div class="footer-about">
-        <p class="footer-name">${t.name}</p>
-        <dl class="footer-facts">${t.facts}
-        </dl>
-      </div>
+      ${aboutHtml}
       <div class="footer-bar">
         <a class="footer-lang lang-switch" href="${otherUrl}" lang="${h.otherLang}" hreflang="${h.otherLang}">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg>

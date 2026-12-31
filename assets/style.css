@@ -961,9 +961,10 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 }
 .footer-social-item svg { display: block; width: 100%; height: 100%; }
 a.footer-social-item:hover { color: var(--ink); }
-/* 맨 앞의 회사 표시: 첫 화면으로 가는 링크 */
-.footer-social-item.is-home { width: 18px; color: var(--accent); }
-a.footer-social-item.is-home:hover { color: var(--accent-deep); }
+/* 맨 앞의 회사 표시: 첫 화면으로 가는 링크. 색과 크기는 옆의 아이콘과 같다.
+   칸은 24 × 24 그대로이고, 그림은 그 안에서 높이 18px (가장 큰 옆 아이콘의 높이) */
+.footer-social-item.is-home { display: flex; align-items: center; justify-content: center; }
+.footer-social-item.is-home svg { width: 13.5px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .footer-col a,
   .footer-lang,
