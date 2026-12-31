@@ -62,78 +62,40 @@
   });
 })();
 
-// 첫 화면 연결 그림: 마우스를 올리면 다섯 상자가 창이 되고, 그 안에서 장면이 툭툭 바뀐다 (style.css 의 .netmap__show)
-// 장면은 판 전체 크기(520 × 420)의 그림 여섯 장이고, 상자 모양으로 잘려서 보인다. 그림은 여기서 그려 넣는다.
+// 첫 화면 연결 그림: 마우스를 올리면 판 가득 회사 표시가 나온다 (style.css 의 .netmap__mark)
+// 머리글의 회사 표시(layout.js 가 그린 .brand-mark)를 그대로 베껴서 판 크기로 키운다. 그래서 모양과 움직임이 머리글의 것과 같다.
 (function () {
   var map = document.querySelector('.netmap');
-  var firstNode = map && map.querySelector('.netmap__node');
-  if (!map || !firstNode || !window.matchMedia) return;
+  var mark = document.querySelector('.brand .brand-mark');
+  if (!map || !mark || !window.matchMedia) return;
   // 움직임 줄이기를 켠 사람과 마우스가 없는 기기에서는 그리지 않는다
   if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
 
-  var W = 520, H = 420, i;
-  function rect(x, y, w, h, more) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (more || '') + '/>'; }
-  function back(color) { return rect(0, 0, W, H, ' fill="' + color + '"'); }
+  var dots = mark.querySelector('g[fill]');       // 점 열다섯 개 (M 은 진하게, S 는 연하게)
+  var holes = mark.querySelector('clipPath');     // 점 모양의 창
+  var film = mark.querySelector('.mark-film');    // 창 안으로 지나가는 그림 띠
+  var box = mark.viewBox && mark.viewBox.baseVal; // 회사 표시의 크기 (48 × 28)
+  if (!dots || !holes || !film || !box || !box.width) return;
 
-  // 1 Levityfi: 소리 크기 막대
-  var heights = [150, 330, 210, 380, 120, 290, 360, 180, 400, 240, 140, 340, 200, 370, 260, 160];
-  var bars = '';
-  for (i = 0; i < heights.length; i += 1) bars += rect(8 + i * 32, H - heights[i], 20, heights[i]);
-
-  // 2 Chumsaidee: 지도 구획과 위치 표시
-  var blocks = '';
-  for (i = 0; i < 48; i += 1) blocks += rect(6 + (i % 8) * 65, 6 + Math.floor(i / 8) * 70, 54, 58, ' rx="6"');
-
-  // 3 NativePPT: 발표 화면
-  var slides = '';
-  [[14, 40], [268, 40], [14, 292], [268, 292], [140, 160]].forEach(function (at, n) {
-    slides += rect(at[0], at[1], 238, 96, ' rx="8" fill="#fff"') +
-      rect(at[0] + 16, at[1] + 16, 110, 12, ' fill="#111"') +
-      rect(at[0] + 16, at[1] + 38, 70, 8, ' fill="#bbb"') +
-      '<circle cx="' + (at[0] + 40) + '" cy="' + (at[1] + 70) + '" r="14" fill="' + (n % 2 ? '#ffc93c' : '#146ef5') + '"/>' +
-      rect(at[0] + 150, at[1] + 52, 16, 30, ' fill="#ff6b2c"') +
-      rect(at[0] + 174, at[1] + 36, 16, 46, ' fill="#111"') +
-      rect(at[0] + 198, at[1] + 60, 16, 22, ' fill="#ff6b2c"');
-  });
-
-  // 4 ThaiSweety: 해와 빛살
-  var rays = '';
-  for (i = 0; i < 12; i += 1) rays += '<rect x="252" y="-140" width="16" height="700" transform="rotate(' + (i * 15) + ' 260 210)"/>';
-
-  // 5 고리
-  var rings = '';
-  for (i = 1; i <= 9; i += 1) rings += '<circle cx="260" cy="210" r="' + (i * 38) + '"/>';
-
-  // 6 빗줄
-  var stripes = '';
-  for (i = 0; i < 22; i += 1) stripes += rect(-260 + i * 48, -260, 24, 940);
-
-  var scenes = [
-    back('#146ef5') + '<g fill="#fff">' + bars + '</g>',
-    back('#0e9f6e') + '<g fill="#fff" opacity="0.26">' + blocks + '</g>' +
-      '<path d="M40 380 C 150 300, 120 180, 260 210 S 420 120, 500 30" fill="none" stroke="#ffe066" stroke-width="8" stroke-dasharray="2 22" stroke-linecap="round"/>' +
-      '<circle cx="260" cy="206" r="34" fill="#fff"/><circle cx="260" cy="206" r="13" fill="#0e9f6e"/>',
-    back('#ff6b2c') + slides,
-    back('#e5398d') + '<g fill="#ff7ab8">' + rays + '</g>' +
-      '<circle cx="260" cy="210" r="150" fill="#7b2fd0"/><circle cx="260" cy="210" r="104" fill="#ffc93c"/>',
-    back('#ffc93c') + '<g fill="none" stroke="#111" stroke-width="16">' + rings + '</g>',
-    back('#7b2fd0') + '<g fill="#5bf0ff" transform="rotate(32 260 210)">' + stripes + '</g>'
-  ];
+  // 판(520 × 420) 안에 좌우 44 씩 남기고 가운데에 놓는다
+  var W = 520, H = 420, scale = (W - 88) / box.width;
+  var x = (W - box.width * scale) / 2, y = (H - box.height * scale) / 2;
 
   var ns = 'http://www.w3.org/2000/svg';
-  var show = document.createElementNS(ns, 'g');
-  show.setAttribute('class', 'netmap__show');
-  show.setAttribute('clip-path', 'url(#netmap-holes)');
-  show.setAttribute('aria-hidden', 'true');
-  // 창 다섯 개: 자리와 크기는 HTML 의 상자(.netmap__box)에서 읽는다
-  var holes = '';
-  Array.prototype.forEach.call(map.querySelectorAll('.netmap__box'), function (box) {
-    holes += rect(box.getAttribute('x'), box.getAttribute('y'), box.getAttribute('width'), box.getAttribute('height'), ' rx="' + box.getAttribute('rx') + '"');
-  });
-  show.innerHTML = '<clipPath id="netmap-holes">' + holes + '</clipPath>' +
-    scenes.map(function (scene, n) { return '<g class="netmap__scene" style="--n:' + n + '">' + scene + '</g>'; }).join('');
-  // 선과 빛 위, 상자와 글자 아래에 둔다
-  firstNode.parentNode.insertBefore(show, firstNode);
+  var g = document.createElementNS(ns, 'g');
+  g.setAttribute('class', 'netmap__mark');
+  g.setAttribute('aria-hidden', 'true');
+  g.innerHTML =
+    // 아래의 상자와 선을 가리는 바탕. 점 무늬는 판의 것을 다시 쓴다
+    '<rect width="' + W + '" height="' + H + '" class="netmap__mark-back"/>' +
+    '<rect width="' + W + '" height="' + H + '" fill="url(#netmap-dots)" opacity="0.45"/>' +
+    '<g transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + scale.toFixed(3) + ')">' +
+      '<clipPath id="netmap-mark-holes">' + holes.innerHTML + '</clipPath>' +
+      '<g fill="currentColor">' + dots.innerHTML + '</g>' +
+      '<g class="mark-show" clip-path="url(#netmap-mark-holes)"><g class="mark-film">' + film.innerHTML + '</g></g>' +
+    '</g>';
+  // 판의 맨 위에 둔다
+  map.appendChild(g);
 })();
 
 // 사업분야 카드: 옆으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
