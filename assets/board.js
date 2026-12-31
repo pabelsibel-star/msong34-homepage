@@ -238,8 +238,9 @@
         return;
       }
 
-      var list = el('ul', { class: 'board-list' }, rows.map(function (row) {
-        return el('li', {}, [
+      // --i 는 줄 순서: 목록이 뜰 때 위에서 아래로 차례로 나타나는 데 쓴다 (style.css 의 board-flow-down)
+      var list = el('ul', { class: 'board-list' }, rows.map(function (row, i) {
+        return el('li', { style: '--i:' + i }, [
           el('a', { href: '?id=' + row.id }, [
             el('span', {
               class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),

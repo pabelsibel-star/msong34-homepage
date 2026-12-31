@@ -19,7 +19,8 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="../assets/style.css?v=20261231q">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261231r">
 </head>
 <body>
   <!--
@@ -134,37 +135,41 @@
       <div class="wrap block-row">
         <h2 id="about-title">회사소개</h2>
         <div class="block-body">
-          <!-- 인사말: 사람마다 사진과 글을 한 묶음으로 나란히 둔다 -->
-          <div class="greeting">
-            <figure class="greeting-who">
-              <img src="../assets/ceo-shin-mingyu.jpg?v=20261231q" alt="" width="400" height="400" loading="lazy">
-              <figcaption>
-                <span class="greeting-name">신민규</span>
-                <span class="greeting-role">대표이사</span>
-              </figcaption>
-            </figure>
-            <div class="greeting-text">
-              <h3>대표이사 인사말</h3>
-              <p>(주)엠송삼사 홈페이지를 찾아 주셔서 감사합니다.</p>
-              <p>엠송삼사는 2026년&nbsp;11월에 설립한 소프트웨어 개발 회사입니다.</p>
-              <p><span class="phrase">고객이 실제로 쓰는 기능을 정확하게 만들고,</span> <span class="phrase">약속한 일정과 품질을 지키는 것을 원칙으로 삼습니다.</span></p>
-              <p>작은 일도 끝까지 책임지는 회사가 되겠습니다.</p>
+          <!-- 인사말: 사람마다 사진과 글을 한 묶음으로 나란히 둔다. 화면에 들어오면 위에서 아래로 내려오며 펼쳐진다 -->
+          <div class="greeting-slot reveal-on">
+            <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
+              <figure class="greeting-who">
+                <img src="../assets/ceo-shin-mingyu.jpg?v=20261231r" alt="" width="400" height="400" loading="lazy">
+                <figcaption>
+                  <span class="greeting-name">신민규</span>
+                  <span class="greeting-role">대표이사</span>
+                </figcaption>
+              </figure>
+              <div class="greeting-text">
+                <h3>대표이사 인사말</h3>
+                <p>(주)엠송삼사 홈페이지를 찾아 주셔서 감사합니다.</p>
+                <p>엠송삼사는 2026년&nbsp;11월에 설립한 소프트웨어 개발 회사입니다.</p>
+                <p><span class="phrase">고객이 실제로 쓰는 기능을 정확하게 만들고,</span> <span class="phrase">약속한 일정과 품질을 지키는 것을 원칙으로 삼습니다.</span></p>
+                <p>작은 일도 끝까지 책임지는 회사가 되겠습니다.</p>
+              </div>
             </div>
           </div>
 
-          <div class="greeting">
-            <figure class="greeting-who">
-              <img src="../assets/vp-hong-wooyeon.jpg?v=20261231q" alt="" width="400" height="400" loading="lazy">
-              <figcaption>
-                <span class="greeting-name">홍우연</span>
-                <span class="greeting-role">부사장</span>
-              </figcaption>
-            </figure>
-            <div class="greeting-text">
-              <h3>부사장 인사말</h3>
-              <p>Levityfi와 Chumsaidee는 매일 쓰는 사람들을 위한 서비스입니다.</p>
-              <p><span class="phrase">사용자가 들려주는 이야기를 먼저 듣고,</span> <span class="phrase">불편한 점부터 고치고,</span> <span class="phrase">무엇을 바꿨는지 분명하게 알리겠습니다.</span></p>
-              <p>믿고 쓸 수 있는 서비스를 꾸준히 만들어 가겠습니다.</p>
+          <div class="greeting-slot reveal-on">
+            <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
+              <figure class="greeting-who">
+                <img src="../assets/vp-hong-wooyeon.jpg?v=20261231r" alt="" width="400" height="400" loading="lazy">
+                <figcaption>
+                  <span class="greeting-name">홍우연</span>
+                  <span class="greeting-role">부사장</span>
+                </figcaption>
+              </figure>
+              <div class="greeting-text">
+                <h3>부사장 인사말</h3>
+                <p>Levityfi와 Chumsaidee는 매일 쓰는 사람들을 위한 서비스입니다.</p>
+                <p><span class="phrase">사용자가 들려주는 이야기를 먼저 듣고,</span> <span class="phrase">불편한 점부터 고치고,</span> <span class="phrase">무엇을 바꿨는지 분명하게 알리겠습니다.</span></p>
+                <p>믿고 쓸 수 있는 서비스를 꾸준히 만들어 가겠습니다.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -176,13 +181,17 @@
         <h2 id="history-title">연혁</h2>
         <div class="block-body">
           <ol class="timeline">
-            <li>
-              <time datetime="2026-12">2026.12</time>
-              <p>회사 홈페이지(msong34.com) 개설</p>
+            <li class="reveal-on">
+              <div class="timeline-item reveal reveal-down" style="--reveal-delay:0.2s">
+                <time datetime="2026-12">2026.12</time>
+                <p>회사 홈페이지(msong34.com) 개설</p>
+              </div>
             </li>
-            <li>
-              <time datetime="2026-11">2026.11</time>
-              <p>(주)엠송삼사 설립</p>
+            <li class="reveal-on">
+              <div class="timeline-item reveal reveal-down" style="--reveal-delay:0.4s">
+                <time datetime="2026-11">2026.11</time>
+                <p>(주)엠송삼사 설립</p>
+              </div>
             </li>
           </ol>
         </div>
@@ -206,6 +215,6 @@
     </div>
   </footer>
 
-  <script src="../assets/main.js?v=20261231q"></script>
+  <script src="../assets/main.js?v=20261231r"></script>
 </body>
 </html>

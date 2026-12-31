@@ -407,7 +407,8 @@ a { color: inherit; }
   gap: 32px;
   align-items: start;
 }
-.greeting + .greeting {
+/* 구분선은 움직이지 않는 바깥 상자에 둔다 */
+.greeting-slot + .greeting-slot {
   margin-top: 40px;
   padding-top: 40px;
   border-top: 1px solid var(--line);
@@ -482,10 +483,13 @@ a { color: inherit; }
 .biz-card-go.is-soon { color: var(--ink-soft); }
 
 /*
- * 화면에 들어올 때 옆에서(.reveal-left) 또는 아래에서(.reveal-up) 밀려 들어온다.
+ * 화면에 들어올 때 옆에서(.reveal-left), 아래에서(.reveal-up), 위에서(.reveal-down) 밀려 들어온다.
  * 움직이지 않는 바깥 상자(.reveal-on)가 화면에 들어오면 .is-in 이 붙고, 그 안의 .reveal 이 움직인다.
  * 스크립트가 꺼졌거나 움직임 줄이기를 켠 사람에게는 처음부터 보인다.
  */
+/* 인사말·연혁은 세로로 쌓여 있어서 위에서 아래로 내려오며 차례로 펼쳐진다. 거리는 묶음 크기에 맞춘다 */
+.greeting.reveal { --reveal-y: -120px; }
+.timeline-item.reveal { --reveal-y: -60px; }
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal-on .reveal {
     opacity: 0;
@@ -493,6 +497,7 @@ a { color: inherit; }
     transition-delay: var(--reveal-delay, 0s);
   }
   .js .reveal-on .reveal-left { transform: translate3d(-100%, 0, 0); }
+  .js .reveal-on .reveal-down { transform: translate3d(0, var(--reveal-y, -100%), 0); }
   .js .reveal-on .reveal-up { transform: translate3d(0, 60px, 0); }
   .js .reveal-on.is-in .reveal { opacity: 1; transform: none; }
 }
@@ -510,10 +515,12 @@ a { color: inherit; }
 .timeline { border-left: 2px solid var(--teal); }
 .timeline li {
   position: relative;
+  padding: 0 0 32px 28px;
+}
+.timeline-item {
   display: grid;
   grid-template-columns: 6.5em minmax(0, 1fr);
   gap: 16px;
-  padding: 0 0 32px 28px;
 }
 .timeline li:last-child { padding-bottom: 0; }
 .timeline li::before {
@@ -556,6 +563,17 @@ a { color: inherit; }
   border-top: 2px solid var(--ink);
 }
 .board-list li { border-bottom: 1px solid var(--line); }
+/* 목록이 뜰 때 글이 위에서 아래로 차례로 흘러내리듯 나타난다. 줄 순서(--i)는 board.js 가 넣는다 */
+@media (prefers-reduced-motion: no-preference) {
+  .board-list li {
+    animation: board-flow-down 0.6s ease both;
+    animation-delay: calc(var(--i, 0) * 0.07s);
+  }
+}
+@keyframes board-flow-down {
+  from { opacity: 0; transform: translate3d(0, -100%, 0); }
+  to { opacity: 1; transform: none; }
+}
 .board-list a {
   display: block;
   padding: 16px 4px;
@@ -832,5 +850,6 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   }
   .greeting-who figcaption { margin-top: 0; }
 
-  .timeline li { grid-template-columns: 1fr; gap: 2px; padding-left: 20px; }
+  .timeline li { padding-left: 20px; }
+  .timeline-item { grid-template-columns: 1fr; gap: 2px; }
 }
