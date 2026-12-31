@@ -161,7 +161,8 @@
       column(h.business, [
         outside('Levityfi', 'https://levitfy.com/'),
         outside('Chumsaidee', 'https://chumsaidee.com/'),
-        '<a href="' + home + 'business/">NativePPT' + soonTag + '</a>',
+        // nativeppt.com 은 아직 준비 중 화면이다. https 인증서가 없어서 http 주소로 건다
+        outside('NativePPT' + soonTag, 'http://nativeppt.com/'),
         outside('ThaiSweety', 'https://thaisweety.com/')
       ]),
       column(t.boards, [
