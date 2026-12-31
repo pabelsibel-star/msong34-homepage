@@ -19,7 +19,8 @@
   <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="../../assets/style.css?v=20261231n">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=20261231q">
 </head>
 <body>
   <!--
@@ -62,31 +63,66 @@
 
   <main id="main">
     <section class="block block-tint" id="business" aria-labelledby="business-title">
-      <div class="wrap block-row">
-        <h1 id="business-title">사업분야</h1>
-        <div class="block-body">
-          <p class="biz-lead">엠송삼사는 네 자회사를 통해 소프트웨어와 온라인 서비스를 만들고 운영합니다.</p>
-          <ul class="biz">
-            <li>
-              <h3>Levityfi <span class="biz-kind">Windows 하이파이 오디오 플레이어</span></h3>
-              <p>내 PC의 파일, NAS, UPnP/DLNA 기기의 음악을 하나의 신호 경로로 재생하는 Windows용 오디오 플레이어입니다. 재생 경로와 음원 상태를 화면에 그대로 보여 주어, 원본 그대로 DAC에 전달되는지 확인할 수 있습니다.</p>
-              <p class="biz-link"><a href="https://levitfy.com/" target="_blank" rel="noopener">levitfy.com<span class="sr-only"> (새 창)</span></a></p>
-            </li>
-            <li>
-              <h3>Chumsaidee <span class="biz-kind">지역 커뮤니티</span></h3>
-              <p>동네 사람들이 중고 거래, 구인, 부동산(매매·전세·월세) 소식을 나누는 지역 커뮤니티 서비스입니다. 지도 위에서 지역별 산책 영상도 찾아볼 수 있습니다.</p>
-              <p class="biz-link"><a href="https://chumsaidee.com/" target="_blank" rel="noopener">chumsaidee.com<span class="sr-only"> (새 창)</span></a></p>
-            </li>
-            <li>
-              <h3>NativePPT <span class="biz-kind">준비 중</span></h3>
-              <p>엠송삼사의 세 번째 자회사입니다. 서비스를 준비하고 있으며, 문을 열면 이곳에 자세한 내용을 올리겠습니다.</p>
-            </li>
-            <li>
-              <h3>ThaiSweety <span class="biz-kind">준비 중</span></h3>
-              <p>엠송삼사의 네 번째 자회사입니다. 서비스를 준비하고 있으며, 문을 열면 이곳에 자세한 내용을 올리겠습니다.</p>
-            </li>
-          </ul>
+      <div class="wrap">
+        <div class="biz-head reveal-on">
+          <div class="reveal reveal-up">
+            <h1 id="business-title">사업분야</h1>
+            <p class="biz-lead">엠송삼사는 네 자회사를 통해 소프트웨어와 온라인 서비스를 만들고 운영합니다.</p>
+          </div>
         </div>
+        <!-- 네 사업영역 카드: 가로 한 줄, 화면에 들어오면 왼쪽에서 차례로 밀려 들어온다. 카드 윗부분은 로고의 네모와 같은 색 -->
+        <ul class="biz-cards">
+          <li class="reveal-on">
+            <article class="biz-card reveal reveal-left" style="--reveal-delay:0.2s">
+              <div class="biz-card-top">
+                <span class="biz-no">사업분야 01</span>
+                <h2>Levityfi</h2>
+              </div>
+              <div class="biz-card-body">
+                <p class="biz-kind">Windows 하이파이 오디오 플레이어</p>
+                <p>내 PC의 파일, NAS, UPnP/DLNA 기기의 음악을 하나의 신호 경로로 재생하는 Windows용 오디오 플레이어입니다. 재생 경로와 음원 상태를 화면에 그대로 보여 주어, 원본 그대로 DAC에 전달되는지 확인할 수 있습니다.</p>
+              </div>
+              <p class="biz-card-go"><a href="https://levitfy.com/" target="_blank" rel="noopener">levitfy.com<span class="sr-only"> (새 창)</span></a></p>
+            </article>
+          </li>
+          <li class="reveal-on">
+            <article class="biz-card reveal reveal-left" style="--reveal-delay:0.4s">
+              <div class="biz-card-top">
+                <span class="biz-no">사업분야 02</span>
+                <h2>Chumsaidee</h2>
+              </div>
+              <div class="biz-card-body">
+                <p class="biz-kind">지역 커뮤니티</p>
+                <p>동네 사람들이 중고 거래, 구인, 부동산(매매·전세·월세) 소식을 나누는 지역 커뮤니티 서비스입니다. 지도 위에서 지역별 산책 영상도 찾아볼 수 있습니다.</p>
+              </div>
+              <p class="biz-card-go"><a href="https://chumsaidee.com/" target="_blank" rel="noopener">chumsaidee.com<span class="sr-only"> (새 창)</span></a></p>
+            </article>
+          </li>
+          <li class="reveal-on">
+            <article class="biz-card reveal reveal-left" style="--reveal-delay:0.6s">
+              <div class="biz-card-top">
+                <span class="biz-no">사업분야 03</span>
+                <h2>NativePPT</h2>
+              </div>
+              <div class="biz-card-body">
+                <p>엠송삼사의 세 번째 자회사입니다. 서비스를 준비하고 있으며, 문을 열면 이곳에 자세한 내용을 올리겠습니다.</p>
+              </div>
+              <p class="biz-card-go is-soon">준비 중</p>
+            </article>
+          </li>
+          <li class="reveal-on">
+            <article class="biz-card reveal reveal-left" style="--reveal-delay:0.8s">
+              <div class="biz-card-top">
+                <span class="biz-no">사업분야 04</span>
+                <h2>ThaiSweety</h2>
+              </div>
+              <div class="biz-card-body">
+                <p>엠송삼사의 네 번째 자회사입니다. 서비스를 준비하고 있으며, 문을 열면 이곳에 자세한 내용을 올리겠습니다.</p>
+              </div>
+              <p class="biz-card-go is-soon">준비 중</p>
+            </article>
+          </li>
+        </ul>
       </div>
     </section>
   </main>
@@ -107,6 +143,6 @@
     </div>
   </footer>
 
-  <script src="../../assets/main.js?v=20261231n"></script>
+  <script src="../../assets/main.js?v=20261231q"></script>
 </body>
 </html>

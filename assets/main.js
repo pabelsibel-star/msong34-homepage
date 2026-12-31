@@ -53,5 +53,22 @@
   });
 })();
 
+// 화면에 들어오면 밀려 들어오는 효과. 한 번만 한다
+// 움직이는 것(.reveal)은 화면 밖으로 밀려나 있어서, 움직이지 않는 바깥 상자(.reveal-on)가 들어오는지를 본다
+(function () {
+  var items = document.querySelectorAll('.reveal-on');
+  if (!items.length) return;
+  function show(el) { el.classList.add('is-in'); }
+  if (!('IntersectionObserver' in window)) { Array.prototype.forEach.call(items, show); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      show(e.target);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+})();
+
 // 바닥글 연도
 document.getElementById('year').textContent = new Date().getFullYear();

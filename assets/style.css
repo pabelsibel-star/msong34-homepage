@@ -431,26 +431,72 @@ a { color: inherit; }
 .greeting-name { display: block; font-weight: 700; line-height: 1.4; }
 .greeting-role { display: block; font-size: 0.9375rem; color: var(--ink-soft); }
 
-/* 사업분야 */
-.biz { border-top: 2px solid var(--ink); }
-.biz li {
-  padding: 28px 4px;
-  border-bottom: 1px solid var(--line);
+/* 사업분야 — 네 사업영역 카드가 가로 한 줄. 카드 윗부분(이름)은 로고의 네모와 같은 색 */
+.biz-lead { max-width: 44em; margin-top: 16px; }
+.biz-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 40px;
 }
-.biz li p { color: var(--ink-soft); }
-.biz-lead { margin-bottom: 28px; }
-.biz-kind {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--teal);
+.biz-cards > li { display: flex; min-width: 0; }
+.biz-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
 }
-.biz li .biz-link { margin-top: 10px; }
-.biz-link a { font-weight: 600; color: var(--teal-deep); }
+.biz-card-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 20px 22px 22px;
+  color: #fff;
+  background: var(--teal);
+}
+.biz-card-top h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.biz-no {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+.biz-card-body { flex: 1; padding: 22px 22px 8px; }
+.biz-card-body p { font-size: 0.9375rem; color: var(--ink-soft); }
+.biz-card-body .biz-kind { margin-bottom: 10px; font-size: 1rem; font-weight: 700; color: var(--teal); }
+.biz-card-go {
+  margin: 14px 22px 22px;
+  padding-top: 14px;
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+}
+.biz-card-go a { color: var(--teal-deep); text-underline-offset: 4px; }
+.biz-card-go.is-soon { color: var(--ink-soft); }
 
-/* 화면에는 숨기고 화면낭독기에만 읽히는 글자 */
+/*
+ * 화면에 들어올 때 옆에서(.reveal-left) 또는 아래에서(.reveal-up) 밀려 들어온다.
+ * 움직이지 않는 바깥 상자(.reveal-on)가 화면에 들어오면 .is-in 이 붙고, 그 안의 .reveal 이 움직인다.
+ * 스크립트가 꺼졌거나 움직임 줄이기를 켠 사람에게는 처음부터 보인다.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal-on .reveal {
+    opacity: 0;
+    transition: opacity 1s ease, transform 1s ease;
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  .js .reveal-on .reveal-left { transform: translate3d(-100%, 0, 0); }
+  .js .reveal-on .reveal-up { transform: translate3d(0, 60px, 0); }
+  .js .reveal-on.is-in .reveal { opacity: 1; transform: none; }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -716,6 +762,9 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 
 /* 태블릿 폭: 메뉴 여섯 개가 한 줄에 들어가게 간격을 줄인다 */
 @media (min-width: 768px) and (max-width: 1023px) {
+  /* 사업분야 카드: 두 줄(2 × 2) */
+  .biz-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .header-row { gap: 12px; }
   .site-nav ul { gap: 0; }
   .site-nav a { padding-inline: 9px; font-size: 0.9375rem; }
@@ -725,6 +774,11 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 
 @media (max-width: 767px) {
   :root { --pad: 16px; --header-h: 64px; }
+
+  /* 사업분야 카드: 한 열. 카드마다 화면에 들어올 때 따로 움직이므로 차례 기다림은 짧게 */
+  .biz-cards { grid-template-columns: 1fr; gap: 16px; margin-top: 28px; }
+  .biz-card-top { gap: 16px; }
+  .biz-cards .reveal { --reveal-delay: 0.1s !important; }
 
   /* 바닥글 회사 개요: 한 묶음(이름·값)으로 */
   .footer-facts { grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
