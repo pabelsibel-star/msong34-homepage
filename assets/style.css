@@ -702,6 +702,8 @@ a { color: inherit; }
 }
 .greeting-who figcaption { margin-top: 12px; }
 /* 인사말 글: 문장마다 문단을 나누고, 두 줄이 되면 길이를 비슷하게 맞춘다 */
+/* 인사말의 제목(대표이사 인사말, 기술이사 인사말)은 화면에 보이지 않게 했다 (HTML 의 sr-only). 그래서 첫 문단 위의 틈을 없앤다 */
+.greeting-text h3.sr-only + p { margin-top: 0; }
 .greeting-text p { text-wrap: balance; }
 .greeting-text p + p { margin-top: 8px; }
 /* 쉼표로 나뉘는 구절: 줄이 바뀔 때 구절 중간이 아니라 구절 사이에서 바뀐다 */
