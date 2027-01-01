@@ -105,13 +105,15 @@
     strokes += '<rect x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '" style="--j:' + j + '"/>';
   });
 
-  // 그림 띠: 한 칸이 판만 한 크기(624 × 364)이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
+  // 그림 띠: 한 칸이 판만 한 크기(624 × 364)이고 네 앱의 그림이 한 칸씩 들어간다.
+  // 그림의 차례는 마우스를 올릴 때마다 무작위로 섞는다 (아래 shuffleFilm). 그래서 첫 그림도 차례도 매번 다르다.
   // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수나 폭을 바꾸면 style.css 의 netmap-film 도 바꾼다.
   // 그림 주소는 style.css 의 주소에서 만든다 (한국어 페이지는 ../assets/ 로 시작한다)
   var href = css.getAttribute('href');
-  var names = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety', 'levityfi'];
-  var film = names.map(function (name, i) {
-    return '<image href="' + href.replace('style.css', 'art/' + name + '.svg') + '" x="' + (i * W) + '" y="' + n(top) +
+  var names = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'];
+  function art(name) { return href.replace('style.css', 'art/' + name + '.svg'); }
+  var film = names.concat(names[0]).map(function (name, i) {
+    return '<image href="' + art(name) + '" x="' + (i * W) + '" y="' + n(top) +
       '" width="' + W + '" height="' + n(filmH) + '" preserveAspectRatio="xMidYMid slice"/>';
   }).join('');
 
@@ -129,6 +131,24 @@
     '<g class="netmap__fx"><g class="netmap__m">' + strokes + '</g></g>';
   // 판의 맨 위에 둔다
   map.appendChild(g);
+
+  // 네 그림의 차례를 무작위로 섞어 띠에 다시 넣는다. 첫 그림은 바로 앞 번의 첫 그림과 다르게 한다.
+  // 마우스를 올린 뒤 점이 찍히는 동안(0.7초)에는 그림이 보이지 않으므로, 바뀌는 순간은 눈에 띄지 않는다
+  var frames = g.querySelectorAll('.netmap__film image');
+  var firstShown = names[0];
+  function shuffleFilm() {
+    var mixed = names.slice();
+    for (var i = mixed.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = mixed[i]; mixed[i] = mixed[j]; mixed[j] = t;
+    }
+    if (mixed[0] === firstShown) mixed.push(mixed.shift());
+    firstShown = mixed[0];
+    mixed.push(mixed[0]); // 끝 칸은 첫 칸과 같은 그림
+    for (var f = 0; f < frames.length; f++) frames[f].setAttribute('href', art(mixed[f]));
+  }
+  shuffleFilm();
+  map.addEventListener('mouseenter', shuffleFilm);
 })();
 
 // 사업분야 카드: 옆으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
