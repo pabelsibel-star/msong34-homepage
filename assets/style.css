@@ -444,10 +444,11 @@ a { color: inherit; }
   transform-box: fill-box;
   transform-origin: center;
 }
-/* --tone 은 칸의 평소 진하기, --tone-lit 은 물결이 지나갈 때의 진하기다 (netmap-wave) */
-.netmap__cell { --tone: 1; --tone-lit: 0.8; fill-opacity: var(--tone); }
-.netmap__cell--s { --tone: 0.45; --tone-lit: 0.64; }
+.netmap__cell--s { fill-opacity: 0.45; }
 .netmap__cell--x { fill-opacity: 0.72; }
+/* 빈 칸은 창문이다: main.js 가 칸마다 작은 그림을 옆으로 지나가게 한다 (.netmap__peek). 그림은 마우스를 받지 않는다 */
+.netmap__peek { pointer-events: none; }
+.netmap__peek text { font-family: var(--font); }
 .netmap__ripple {
   fill: none;
   stroke: var(--spark);
@@ -503,12 +504,7 @@ a { color: inherit; }
 
   .netmap__hub { animation: netmap-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s both; }
   /* 빈 칸 열 개는 하나씩 빠르게 나타난다 (--i 가 차례). 겹치는 칸은 그 뒤로 진하고 연한 사이를 천천히 오간다 */
-  /* 진한 칸과 연한 칸은 8초마다 한 번 진하기가 조금 바뀐다. 왼쪽 위 칸부터 차례로(--d) 바뀌어서 조용한 물결이 판을 비스듬히 지나간다 */
-  .netmap__cell {
-    animation:
-      netmap-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.15s + var(--i, 0) * 45ms) both,
-      netmap-wave 8s ease-in-out calc(2s + var(--d, 0) * 0.45s) infinite;
-  }
+  .netmap__cell { animation: netmap-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.15s + var(--i, 0) * 45ms) both; }
   .netmap__cell--x {
     animation:
       netmap-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.15s + var(--i, 0) * 45ms) both,
@@ -547,10 +543,6 @@ a { color: inherit; }
 @keyframes netmap-pop {
   from { opacity: 0; transform: scale(0.8); }
   to   { opacity: 1; transform: none; }
-}
-@keyframes netmap-wave {
-  0%, 30%, 100% { fill-opacity: var(--tone); }
-  15%           { fill-opacity: var(--tone-lit); }
 }
 @keyframes netmap-mix {
   0%, 100% { fill-opacity: 1; }

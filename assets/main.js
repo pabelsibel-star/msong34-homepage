@@ -354,3 +354,102 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (media && media.addEventListener) media.addEventListener('change', paint);
   paint();
 })();
+
+// 첫 화면 연결 그림: 글자가 없는 빈 칸 열 개는 창문이다. 작은 그림이 창문 밖을 지나가듯 옆에서 들어와 잠깐 머물다 나간다.
+// 어느 칸에 어느 그림이 나올지, 어느 쪽에서 들어올지는 그때그때 무작위다. 한 번에 넷까지 보인다.
+// 그림은 여기서 직접 그린 것이다 (화면 조각, 도형, 그래프). 한 장이 칸과 같은 104 × 104 이다.
+// 움직임을 줄인 사람에게는 나오지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
+(function () {
+  var map = document.querySelector('.netmap');
+  var cells = map ? map.querySelector('.netmap__cells') : null;
+  if (!map || !cells || !window.matchMedia || !map.animate) return;
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+  var BLUE = '#146ef5', INK = '#080808', GREEN = '#0e9f6e', ORANGE = '#ff6b2c', PINK = '#e5398d', PURPLE = '#7b2fd0', YELLOW = '#ffc93c';
+  function bg(color) { return '<rect width="104" height="104" fill="' + color + '"/>'; }
+  var pictures = [
+    // 화면 짜임: 머리 줄, 큰 칸 하나, 작은 칸 둘
+    bg('#fff') + '<rect x="12" y="12" width="80" height="10" fill="#e4e4e4"/><rect x="12" y="28" width="48" height="64" fill="' + BLUE + '"/><rect x="66" y="28" width="26" height="29" fill="#e4e4e4"/><rect x="66" y="63" width="26" height="29" fill="' + YELLOW + '"/>',
+    // 막대 그래프
+    bg(INK) + '<g fill="#fff"><rect x="14" y="58" width="12" height="32"/><rect x="46" y="44" width="12" height="46"/><rect x="78" y="66" width="12" height="24"/></g><g fill="' + BLUE + '"><rect x="30" y="30" width="12" height="60"/><rect x="62" y="16" width="12" height="74"/></g>',
+    // 고른 상자와 마우스 화살표
+    bg('#f2f2f2') + '<rect x="18" y="22" width="56" height="44" fill="#fff" stroke="' + BLUE + '" stroke-width="2"/><g fill="#fff" stroke="' + BLUE + '" stroke-width="2"><rect x="14" y="18" width="8" height="8"/><rect x="70" y="18" width="8" height="8"/><rect x="14" y="62" width="8" height="8"/><rect x="70" y="62" width="8" height="8"/></g><path d="M62 54l26 10-11 4 8 13-6 4-8-13-8 8z" fill="' + INK + '"/>',
+    // 겹친 원
+    bg(PURPLE) + '<circle cx="42" cy="46" r="28" fill="' + PINK + '"/><circle cx="66" cy="62" r="24" fill="' + YELLOW + '"/>',
+    // 색 네 칸
+    '<rect width="52" height="52" fill="' + BLUE + '"/><rect x="52" width="52" height="52" fill="' + YELLOW + '"/><rect y="52" width="52" height="52" fill="' + PINK + '"/><rect x="52" y="52" width="52" height="52" fill="' + GREEN + '"/>',
+    // 켜고 끄는 단추
+    bg('#fff') + '<rect x="20" y="22" width="64" height="24" rx="12" fill="' + BLUE + '"/><circle cx="72" cy="34" r="8" fill="#fff"/><rect x="20" y="58" width="64" height="24" rx="12" fill="#d8d8d8"/><circle cx="32" cy="70" r="8" fill="#fff"/>',
+    // 글자 견본
+    bg(YELLOW) + '<text x="52" y="70" text-anchor="middle" font-size="52" font-weight="700" fill="' + INK + '">Aa</text>',
+    // 음반
+    bg(ORANGE) + '<circle cx="52" cy="52" r="36" fill="' + INK + '"/><circle cx="52" cy="52" r="26" fill="none" stroke="#3a3a3a" stroke-width="2"/><circle cx="52" cy="52" r="12" fill="' + YELLOW + '"/><circle cx="52" cy="52" r="3" fill="' + INK + '"/>',
+    // 소리 높낮이 막대
+    bg(BLUE) + '<g fill="#fff"><rect x="14" y="44" width="8" height="16"/><rect x="28" y="30" width="8" height="44"/><rect x="42" y="18" width="8" height="68"/><rect x="56" y="36" width="8" height="32"/><rect x="70" y="24" width="8" height="56"/><rect x="84" y="42" width="8" height="20"/></g>',
+    // 말풍선
+    bg('#fff') + '<rect x="12" y="18" width="58" height="30" rx="8" fill="' + BLUE + '"/><path d="M22 46v12l12-12z" fill="' + BLUE + '"/><rect x="34" y="56" width="58" height="30" rx="8" fill="#e4e4e4"/><g fill="#fff"><rect x="22" y="28" width="38" height="4"/><rect x="22" y="36" width="24" height="4"/></g>',
+    // 지도 표시
+    bg(GREEN) + '<g fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2"><path d="M0 30h104M0 74h104M30 0v104M74 0v104"/></g><path d="M52 18c-14 0-24 10-24 23 0 17 24 45 24 45s24-28 24-45c0-13-10-23-24-23z" fill="#fff"/><circle cx="52" cy="42" r="9" fill="' + GREEN + '"/>',
+    // 코드
+    bg(INK) + '<g fill="none" stroke-width="6" stroke-linecap="square"><path d="M36 34L18 52l18 18" stroke="' + GREEN + '"/><path d="M68 34l18 18-18 18" stroke="' + GREEN + '"/><path d="M58 28L46 76" stroke="#fff"/></g>',
+    // 선 그래프
+    bg('#fff') + '<g fill="none" stroke="#e4e4e4" stroke-width="2"><path d="M12 28h80M12 52h80M12 76h80"/></g><path d="M12 78l20-22 18 10 22-36 20 12" fill="none" stroke="' + PINK + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="72" cy="30" r="6" fill="' + PINK + '"/>',
+    // 과녁
+    bg(PINK) + '<circle cx="52" cy="52" r="36" fill="#fff"/><circle cx="52" cy="52" r="24" fill="' + PINK + '"/><circle cx="52" cy="52" r="12" fill="#fff"/>',
+    // 재생 단추
+    bg(INK) + '<circle cx="52" cy="52" r="30" fill="#fff"/><path d="M44 36l26 16-26 16z" fill="' + INK + '"/>',
+    // 쌓인 판
+    bg('#f2f2f2') + '<rect x="16" y="20" width="56" height="40" fill="' + PURPLE + '"/><rect x="26" y="32" width="56" height="40" fill="' + BLUE + '"/><rect x="36" y="44" width="56" height="40" fill="' + YELLOW + '"/>'
+  ];
+
+  // 창문: 빈 칸마다 하나. 안쪽 svg 가 칸 밖으로 나간 그림을 잘라 준다
+  var ns = 'http://www.w3.org/2000/svg';
+  var group = document.createElementNS(ns, 'g');
+  group.setAttribute('class', 'netmap__peek');
+  group.setAttribute('aria-hidden', 'true');
+  var wins = Array.prototype.map.call(cells.querySelectorAll('.netmap__cell'), function (cell) {
+    var win = document.createElementNS(ns, 'svg');
+    win.setAttribute('x', cell.getAttribute('x'));
+    win.setAttribute('y', cell.getAttribute('y'));
+    win.setAttribute('width', '104');
+    win.setAttribute('height', '104');
+    win.setAttribute('viewBox', '0 0 104 104');
+    var inner = document.createElementNS(ns, 'g');
+    win.appendChild(inner);
+    group.appendChild(win);
+    return { inner: inner, busy: false };
+  });
+  // 칸 바로 위, 물결과 선의 아래에 둔다
+  cells.parentNode.insertBefore(group, cells.nextSibling);
+
+  function pick(n) { return Math.floor(Math.random() * n); }
+  var showing = [];   // 지금 보이는 그림의 번호 (같은 그림을 한꺼번에 둘 보이지 않는다)
+  var MAX = 4;
+
+  function pass() {
+    var free = wins.filter(function (w) { return !w.busy; });
+    if (document.hidden || map.matches(':hover') || showing.length >= MAX || !free.length) return;
+    var win = free[pick(free.length)];
+    var n = pick(pictures.length);
+    if (showing.indexOf(n) >= 0) return;
+    var from = Math.random() < 0.5 ? -104 : 104;   // 들어오는 쪽. 반대쪽으로 나간다
+    var stay = 700 + pick(900);                    // 머무는 시간
+    var total = 260 + stay + 260;
+    win.busy = true;
+    showing.push(n);
+    win.inner.innerHTML = pictures[n];
+    var run = win.inner.animate([
+      { transform: 'translateX(' + from + 'px)', easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      { transform: 'translateX(0)', offset: 260 / total },
+      { transform: 'translateX(0)', offset: (260 + stay) / total, easing: 'cubic-bezier(0.8, 0, 0.8, 0.2)' },
+      { transform: 'translateX(' + (-from) + 'px)' }
+    ], { duration: total, fill: 'both' });
+    run.onfinish = run.oncancel = function () {
+      win.inner.innerHTML = '';
+      win.busy = false;
+      showing.splice(showing.indexOf(n), 1);
+    };
+  }
+  // 판의 칸이 다 나타난 뒤(2초)부터 0.32초마다 하나씩 시도한다
+  window.setTimeout(function () { window.setInterval(pass, 320); }, 2000);
+})();
