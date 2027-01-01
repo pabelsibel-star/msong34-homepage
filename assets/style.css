@@ -650,6 +650,46 @@ a { color: inherit; }
 .btn-line { color: var(--ink); background: var(--btn-soft); border-color: var(--btn-soft); }
 .btn-line:hover { background: var(--btn-soft-hover); border-color: var(--btn-soft-hover); }
 
+/* ── 맨 위로 가는 단추 (main.js 가 만든다) ─────────────────────────────── */
+/* 화면 한 장 넘게 내려가면 오른쪽 아래에 나타난다 */
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0s 0.25s;
+}
+.to-top.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.to-top:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
+.to-top svg { width: 18px; height: 18px; }
+@media (max-width: 560px) {
+  .to-top { right: 12px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top { transform: none; transition: none; }
+}
+@media print {
+  .to-top { display: none; }
+}
+
 /* ── 404 페이지 (404.html) ─────────────────────────────── */
 /* 두 언어의 글이 함께 들어 있다. <html lang> 에 맞는 쪽만 보인다 */
 html[lang="ko"] .only-en,
@@ -1375,6 +1415,8 @@ main > .block:first-child { padding-top: var(--page-top); }
 .board-noanswer { margin-top: 16px; font-size: 0.9375rem; color: var(--ink-soft); }
 /* 글 지우기: 카드 아래 오른쪽의 작은 글자 단추 */
 .board-post-actions { display: flex; justify-content: flex-end; margin-top: 8px; font-size: 0.875rem; }
+/* 단추가 둘(링크 복사, 글 지우기)이다. 첫 단추만 오른쪽으로 밀고 둘째는 그 옆에 붙는다 */
+.board-post-actions .board-text-btn + .board-text-btn { margin-left: 6px; }
 .board-actions {
   display: flex;
   flex-wrap: wrap;

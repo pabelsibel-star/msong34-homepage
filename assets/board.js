@@ -50,6 +50,8 @@
         answerTitle: '엠송삼사 답변',
         noAnswer: '아직 답변이 없습니다.',
         del: '글 지우기',
+        copyLink: '링크 복사',
+        copied: '복사했습니다',
         delLead: '지우려면 글을 쓸 때 정한 비밀번호를 입력하세요. 지운 글은 되돌릴 수 없습니다.',
         delConfirm: '지우기',
         deleting: '지우는 중…',
@@ -141,6 +143,8 @@
         answerTitle: 'Answer from MSong34',
         noAnswer: 'Not answered yet.',
         del: 'Delete post',
+        copyLink: 'Copy link',
+        copied: 'Copied',
         delLead: 'To delete, enter the password you set when you wrote the post. A deleted post cannot be restored.',
         delConfirm: 'Delete',
         deleting: 'Deleting…',
@@ -813,10 +817,42 @@
     return form;
   }
 
-  // 글 지우기: 단추를 누르면 비밀번호 칸이 열린다
+  // 글의 주소를 복사하는 단추. 누르면 잠깐 "복사했습니다"로 바뀐다
+  function copyLinkButton() {
+    var button = el('button', { class: 'board-text-btn', type: 'button', text: text.copyLink });
+    var timer = 0;
+    function done() {
+      button.textContent = text.copied;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { button.textContent = text.copyLink; }, 1600);
+    }
+    // 오래된 브라우저, 클립보드를 막아 둔 브라우저: 보이지 않는 칸에 넣고 복사 명령을 쓴다
+    function oldWay() {
+      var box = el('textarea', { class: 'sr-only', readonly: true, 'aria-hidden': 'true', tabindex: '-1' });
+      box.value = window.location.href;
+      document.body.appendChild(box);
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      box.remove();
+      button.focus();
+      if (ok) done();
+    }
+    button.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(done, oldWay);
+      } else {
+        oldWay();
+      }
+    });
+    return button;
+  }
+
+  // 글 아래의 작은 단추 줄: 링크 복사, 글 지우기. 글 지우기를 누르면 이 줄 자리에 비밀번호 칸이 열린다
   function deleteBox(id) {
     var box = el('div', { class: 'board-post-actions' });
     var openButton = el('button', { class: 'board-text-btn', type: 'button', text: text.del });
+    box.appendChild(copyLinkButton());
     box.appendChild(openButton);
 
     openButton.addEventListener('click', function () {

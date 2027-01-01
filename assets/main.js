@@ -342,6 +342,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
     var label = button.querySelector('.theme-toggle-label');
     button.setAttribute('data-mode', now);
     if (label) label.textContent = button.getAttribute(now === 'dark' ? 'data-to-light' : 'data-to-dark');
+    // 휴대폰 브라우저의 주소창 색을 페이지 바탕색에 맞춘다
+    var bar = document.querySelector('meta[name="theme-color"]');
+    if (!bar) {
+      bar = document.createElement('meta');
+      bar.setAttribute('name', 'theme-color');
+      document.head.appendChild(bar);
+    }
+    bar.setAttribute('content', window.getComputedStyle(root).getPropertyValue('--paper').trim() || '#ffffff');
   }
 
   button.addEventListener('click', function () {
@@ -353,6 +361,37 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // 기기 설정이 바뀌면 단추도 따라간다 (고른 값이 없을 때만 화면이 바뀐다)
   if (media && media.addEventListener) media.addEventListener('change', paint);
   paint();
+})();
+
+// 맨 위로 가는 단추: 화면 한 장 넘게 내려가면 오른쪽 아래에 나타난다. 누르면 페이지 맨 위로 간다.
+// 게시판은 끝까지 내리면 글을 이어 불러와서 페이지가 길어진다. 모양은 style.css 의 .to-top 에 있다.
+(function () {
+  var label = document.documentElement.lang === 'ko' ? '맨 위로' : 'Back to top';
+  var button = document.createElement('button');
+  button.className = 'to-top';
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  document.body.appendChild(button);
+
+  var shown = false;
+  function check() {
+    var now = window.scrollY > window.innerHeight;
+    if (now === shown) return;
+    shown = now;
+    button.classList.toggle('is-on', now);
+  }
+  window.addEventListener('scroll', check, { passive: true });
+  check();
+
+  button.addEventListener('click', function () {
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    // 초점을 페이지 맨 위로 옮긴다: 숨은 단추에 초점이 남지 않게
+    var brand = document.querySelector('.brand');
+    if (brand) brand.focus({ preventScroll: true });
+  });
 })();
 
 // 첫 화면 연결 그림: 글자가 없는 빈 칸 열 개는 창문이다. 창문 밖으로 무언가 지나가듯 그림이 비쳤다 사라진다.
