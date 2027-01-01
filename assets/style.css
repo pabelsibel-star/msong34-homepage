@@ -1277,6 +1277,61 @@ a { color: inherit; }
 .board-lock,
 .board-delete { max-width: 26em; }
 
+/* 문의 글의 관리자 답변 쓰기 (board.js 의 answerForm) */
+.board-answer-form { max-width: 40em; }
+.board-answer-form .field textarea { min-height: 9em; }
+
+/* 댓글: 커뮤니티 글 아래에 붙는다 (board.js 의 commentsBox) */
+.board-comments { margin-top: 48px; }
+.board-comments h3 { font-size: 1.0625rem; font-weight: 600; }
+.board-comments-list {
+  margin-top: 12px;
+  border-top: 1px solid var(--ink);
+}
+.board-comments-list[hidden] { display: none; }
+.board-comments-list li {
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.board-comments-list .board-item-meta { margin-top: 0; }
+.board-comment-author { font-weight: 600; color: var(--ink); }
+.board-comment-body {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 댓글 지우기: 글자만 있는 작은 단추. 줄의 오른쪽 끝에 둔다 */
+.board-comment-del {
+  margin-left: auto;
+  min-height: 28px;
+  padding: 2px 8px;
+  font: inherit;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.board-comment-del:hover { color: var(--ink); }
+.board-comment-del[hidden] { display: none; }
+.board-comments-list .board-delete { margin-top: 12px; }
+.board-comments-note { margin-top: 12px; color: var(--ink-soft); }
+.board-comments-note:empty { display: none; }
+.board-comments-note.is-error { font-weight: 600; color: var(--error); }
+.board-comment-form { margin-top: 28px; gap: 16px; }
+.board-comment-form .field textarea { min-height: 6em; }
+/* 이름과 댓글 비밀번호는 넓은 화면에서 한 줄에 나란히 둔다 */
+.board-comment-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+@media (max-width: 560px) {
+  .board-comment-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* 단추: 작은 크기, 조용한 단추, 지우기 단추 */
 button.btn { font-family: inherit; cursor: pointer; }
 button.btn:disabled { opacity: 0.6; cursor: default; }

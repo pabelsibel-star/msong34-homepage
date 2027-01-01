@@ -1,13 +1,14 @@
 // 게시판 (커뮤니티, 문의)
 // 페이지의 <div id="board" data-board="community|inquiry"> 안에 화면을 그린다.
 // 주소로 화면을 고른다:  ./ 목록(검색 포함) · ?id=12 글 보기 · ?write=1 글쓰기
-// DB 쪽 규칙은 supabase/boards.sql 에 있다.
+// 커뮤니티 글 아래에는 댓글이 붙는다. 문의 글에는 관리자가 답변을 단다.
+// DB 쪽 규칙은 supabase/boards.sql 과 supabase/board_replies.sql 에 있다.
 (function () {
   var root = document.getElementById('board');
   if (!root || !window.fetch || !window.URLSearchParams) return;
 
   // 공개용(publishable) 키라서 여기 적어도 된다.
-  // 이 키로는 boards.sql 의 함수(목록·찾기·읽기·쓰기·지우기)만 부를 수 있고 테이블은 직접 읽지 못한다.
+  // 이 키로는 boards.sql 과 board_replies.sql 의 함수(목록·찾기·읽기·쓰기·지우기·댓글·관리자 답변)만 부를 수 있고 테이블은 직접 읽지 못한다.
   // secret 키는 절대 여기 넣지 않는다.
   var API = 'https://rvhdaenuazhlzxylagjg.supabase.co/rest/v1/rpc/';
   var KEY = 'sb_publishable_6i7t_SssnrcZju317e_C3A_3-kczIMW';
@@ -76,7 +77,34 @@
         eBody: '내용을 5자 이상 입력하세요.',
         writeFailed: '글을 올리지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
         rateLimit: '지금은 글이 너무 많이 올라오고 있습니다. 10분쯤 뒤에 다시 올려 주세요.',
-        delFailed: '글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.'
+        delFailed: '글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.',
+        cTitle: function (n) { return n ? '댓글 ' + n + '개' : '댓글'; },
+        cEmpty: '아직 댓글이 없습니다. 첫 댓글을 써 보세요.',
+        cLoadFailed: '댓글을 불러오지 못했습니다. 잠시 뒤 페이지를 새로 고쳐 주세요.',
+        cBody: '댓글',
+        cPassword: '댓글 비밀번호',
+        cNote: '댓글 비밀번호는 4자 이상입니다. 댓글을 지울 때 필요합니다. 댓글은 누구나 볼 수 있습니다.',
+        cSubmit: '댓글 올리기',
+        cDone: '댓글을 올렸습니다.',
+        eComment: '댓글을 2자 이상 입력하세요.',
+        cFailed: '댓글을 올리지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
+        cDel: '지우기',
+        cDelFailed: '댓글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.',
+        aWrite: '관리자 답변',
+        aEdit: '답변 고치기',
+        aLead: '엠송삼사 관리자만 답변을 달 수 있습니다.',
+        aBody: '답변',
+        aPassword: '관리자 비밀번호',
+        aSubmit: '답변 올리기',
+        eAnswer: '답변을 2자 이상 입력하세요.',
+        eAdminPassword: '관리자 비밀번호를 입력하세요.',
+        aWrong: '관리자 비밀번호가 맞지 않습니다.',
+        aLocked: '틀린 비밀번호가 여러 번 들어와 잠겼습니다. 10분 뒤에 다시 해 주세요.',
+        aNoPassword: '관리자 비밀번호가 아직 정해지지 않았습니다.',
+        aFailed: '답변을 올리지 못했습니다. 잠시 뒤 다시 해 주세요.',
+        adminOpen: '관리자로 열기',
+        guestOpen: '글 비밀번호로 열기',
+        adminLockedLead: '비밀글입니다. 관리자 비밀번호를 입력하세요.'
       }
     : {
         loading: 'Loading…',
@@ -136,7 +164,34 @@
         eBody: 'Write a message of at least 5 characters.',
         writeFailed: 'The post was not saved. Check your connection and post it again.',
         rateLimit: 'Too many posts are coming in right now. Try again in about 10 minutes.',
-        delFailed: 'The post was not deleted. Try again in a moment.'
+        delFailed: 'The post was not deleted. Try again in a moment.',
+        cTitle: function (n) { return n ? 'Comments (' + n + ')' : 'Comments'; },
+        cEmpty: 'No comments yet. Write the first one.',
+        cLoadFailed: 'The comments could not be loaded. Reload the page in a moment.',
+        cBody: 'Comment',
+        cPassword: 'Comment password',
+        cNote: 'The comment password needs at least 4 characters. You need it to delete the comment. Anyone can read your comment.',
+        cSubmit: 'Post comment',
+        cDone: 'Your comment is posted.',
+        eComment: 'Write a comment of at least 2 characters.',
+        cFailed: 'The comment was not saved. Check your connection and post it again.',
+        cDel: 'Delete',
+        cDelFailed: 'The comment was not deleted. Try again in a moment.',
+        aWrite: 'Admin answer',
+        aEdit: 'Edit answer',
+        aLead: 'Only an MSong34 administrator can answer.',
+        aBody: 'Answer',
+        aPassword: 'Admin password',
+        aSubmit: 'Post answer',
+        eAnswer: 'Write an answer of at least 2 characters.',
+        eAdminPassword: 'Enter the admin password.',
+        aWrong: 'That admin password does not match.',
+        aLocked: 'Too many wrong passwords came in, so this is locked. Try again in 10 minutes.',
+        aNoPassword: 'The admin password is not set yet.',
+        aFailed: 'The answer was not saved. Try again in a moment.',
+        adminOpen: 'Open as administrator',
+        guestOpen: 'Open with the post password',
+        adminLockedLead: 'This is a secret post. Enter the admin password.'
       };
 
   // ── 도구 ───────────────────────────────
@@ -458,6 +513,10 @@
 
   // ── 글 보기 ───────────────────────────────
 
+  // 관리자 비밀번호. 맞다고 확인되면 이 화면이 떠 있는 동안만 기억한다.
+  // 어디에도 저장하지 않는다: 페이지를 새로 고치거나 다른 글로 가면 사라진다.
+  var adminPass = null;
+
   function showPost(id, password) {
     if (!password) show(statusLine(text.loading));
     return rpc('board_read', { p_id: id, p_password: password || null }).then(function (rows) {
@@ -467,68 +526,201 @@
         return;
       }
       if (post.locked) {
-        showLocked(id, !!password);
+        // 관리자 비밀번호를 이미 확인했으면 그것으로 연다 (비밀글에 답변을 단 뒤 다시 그릴 때)
+        if (!password && adminPass) return showPostAsAdmin(id, adminPass);
+        showLocked(id, password ? text.wrongPassword : '', false);
         return;
       }
-
-      var article = el('article', { class: 'board-post' }, [
-        el('h2', { text: shownTitle(post.title) }),
-        el('p', { class: 'board-item-meta' }, [
-          el('span', { text: post.author }),
-          el('span', { text: formatDate(post.created_at) }),
-          post.is_secret ? el('span', { text: text.secretMark }) : null,
-          isInquiry ? badge(!!post.answer) : null
-        ]),
-        el('p', { class: 'board-body', text: post.body })
-      ]);
-
-      var answer = null;
-      if (isInquiry) {
-        answer = post.answer
-          ? el('section', { class: 'board-answer' }, [
-              el('h3', { text: text.answerTitle }),
-              el('p', { class: 'board-item-meta' }, [el('span', { text: formatDate(post.answered_at) })]),
-              el('p', { class: 'board-body', text: post.answer })
-            ])
-          : el('p', { class: 'board-noanswer', text: text.noAnswer });
-      }
-
-      show(backLink(), article, answer, deleteBox(id));
+      drawPost(id, post);
     }).catch(function () {
       show(backLink(), statusLine(text.loadFailed, true));
     });
   }
 
-  // 비밀글: 비밀번호를 받아 다시 읽는다
-  function showLocked(id, wasWrong) {
-    var pw = field({ name: 'open-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
+  // 관리자 비밀번호로 글을 읽는다 (비밀글도 열린다)
+  function showPostAsAdmin(id, password) {
+    return rpc('board_read_admin', { p_id: id, p_admin_password: password }).then(function (data) {
+      if (data.status === 'OK') {
+        adminPass = password;
+        drawPost(id, data.post);
+        return;
+      }
+      adminPass = null;
+      if (data.status === 'NOT_FOUND') {
+        show(backLink(), statusLine(text.notFound, true));
+        return;
+      }
+      showLocked(id, adminMessage(data.status), true);
+    }).catch(function () {
+      show(backLink(), statusLine(text.loadFailed, true));
+    });
+  }
+
+  // DB 가 돌려준 관리자 확인 결과를 화면의 말로 바꾼다
+  function adminMessage(status) {
+    if (status === 'WRONG') return text.aWrong;
+    if (status === 'LOCKED') return text.aLocked;
+    if (status === 'NO_PASSWORD') return text.aNoPassword;
+    return text.aFailed;
+  }
+
+  // 읽어 온 글을 그린다. 문의 글에는 답변, 커뮤니티 글에는 댓글이 붙는다
+  function drawPost(id, post) {
+    var inquiryPost = post.board === 'inquiry';
+    var article = el('article', { class: 'board-post' }, [
+      el('h2', { text: shownTitle(post.title) }),
+      el('p', { class: 'board-item-meta' }, [
+        el('span', { text: post.author }),
+        el('span', { text: formatDate(post.created_at) }),
+        post.is_secret ? el('span', { text: text.secretMark }) : null,
+        inquiryPost ? badge(!!post.answer) : null
+      ]),
+      el('p', { class: 'board-body', text: post.body })
+    ]);
+
+    var answer = null;
+    if (inquiryPost) {
+      answer = post.answer
+        ? el('section', { class: 'board-answer' }, [
+            el('h3', { text: text.answerTitle }),
+            el('p', { class: 'board-item-meta' }, [el('span', { text: formatDate(post.answered_at) })]),
+            el('p', { class: 'board-body', text: post.answer })
+          ])
+        : el('p', { class: 'board-noanswer', text: text.noAnswer });
+    }
+
+    show(backLink(), article, answer, deleteBox(id, post), inquiryPost ? null : commentsBox(id));
+  }
+
+  // 비밀글: 비밀번호를 받아 다시 읽는다.
+  // message 는 비밀번호 칸 아래에 보일 말 (틀렸을 때 등). asAdmin 이 true 면 관리자 비밀번호로 연다
+  function showLocked(id, message, asAdmin) {
+    var pw = field({
+      name: 'open-password',
+      label: asAdmin ? text.aPassword : text.password,
+      type: 'password',
+      max: 72,
+      autocomplete: asAdmin ? 'current-password' : 'off'
+    });
     var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.open });
+    // 글 비밀번호로 여는 화면과 관리자 비밀번호로 여는 화면을 오가는 단추
+    var swap = el('button', {
+      class: 'btn btn-quiet btn-small',
+      type: 'button',
+      text: asAdmin ? text.guestOpen : text.adminOpen
+    });
     var form = el('form', { class: 'form-grid board-lock', novalidate: true }, [
-      el('p', { text: text.lockedLead }),
+      el('p', { text: asAdmin ? text.adminLockedLead : text.lockedLead }),
       pw.wrap,
-      button
+      el('div', { class: 'board-actions' }, [button, swap])
     ]);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (button.disabled) return;
       if (!pw.input.value) {
-        setError(pw.input, text.ePassword);
+        setError(pw.input, asAdmin ? text.eAdminPassword : text.ePassword);
         pw.input.focus();
         return;
       }
       button.disabled = true;
-      showPost(id, pw.input.value);
+      if (asAdmin) showPostAsAdmin(id, pw.input.value);
+      else showPost(id, pw.input.value);
     });
+    swap.addEventListener('click', function () { showLocked(id, '', !asAdmin); });
     show(backLink(), form);
-    if (wasWrong) setError(pw.input, text.wrongPassword);
+    if (message) setError(pw.input, message);
     pw.input.focus();
   }
 
-  // 글 지우기: 단추를 누르면 비밀번호 칸이 열린다
-  function deleteBox(id) {
+  // 관리자 답변 쓰기·고치기 (문의 글). 답변과 관리자 비밀번호를 받아 올린다.
+  // 비밀번호는 DB 함수 board_answer_admin 이 확인한다. onCancel 은 취소를 눌렀을 때 할 일
+  function answerForm(id, post, onCancel) {
+    var body = field({ name: 'answer', label: text.aBody, rows: 8, max: 5000 });
+    body.input.value = post.answer || '';
+    var pw = field({ name: 'admin-password', label: text.aPassword, type: 'password', max: 72, autocomplete: 'current-password' });
+    if (adminPass) pw.input.value = adminPass;
+    var submit = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.aSubmit });
+    var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+    var status = statusLine('');
+    var form = el('form', { class: 'form-grid board-answer-form', novalidate: true }, [
+      el('p', { text: text.aLead }),
+      body.wrap,
+      pw.wrap,
+      el('div', { class: 'board-actions' }, [submit, cancel]),
+      status
+    ]);
+
+    cancel.addEventListener('click', onCancel);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (submit.disabled) return;
+      var answer = body.input.value.trim();
+      var pass = pw.input.value;
+      var checks = [
+        [body.input, answer.length >= 2, text.eAnswer],
+        [pw.input, pass.length >= 1, text.eAdminPassword]
+      ];
+      var firstBad = null;
+      checks.forEach(function (check) {
+        setError(check[0], check[1] ? '' : check[2]);
+        if (!check[1] && !firstBad) firstBad = check[0];
+      });
+      status.textContent = '';
+      status.classList.remove('is-error');
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
+
+      function failed(message) {
+        status.textContent = message;
+        status.classList.add('is-error');
+      }
+      submit.disabled = true;
+      submit.textContent = text.submitting;
+      rpc('board_answer_admin', { p_id: id, p_answer: answer, p_admin_password: pass }).then(function (result) {
+        if (result === 'OK') {
+          adminPass = pass;
+          showPost(id);   // 글을 다시 읽어 답변과 답변 시각을 보여 준다
+          return;
+        }
+        if (result === 'WRONG') {
+          adminPass = null;
+          setError(pw.input, text.aWrong);
+          pw.input.focus();
+        } else {
+          failed(adminMessage(result));
+        }
+        submit.disabled = false;
+        submit.textContent = text.aSubmit;
+      }).catch(function () {
+        failed(text.aFailed);
+        submit.disabled = false;
+        submit.textContent = text.aSubmit;
+      });
+    });
+    return form;
+  }
+
+  // 글 아래의 단추. 글 지우기: 누르면 비밀번호 칸이 열린다. 문의 글에는 관리자 답변 단추도 있다
+  function deleteBox(id, post) {
     var box = el('div', { class: 'board-actions' });
     var openButton = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.del });
     box.appendChild(openButton);
+
+    if (post.board === 'inquiry') {
+      var answerButton = el('button', {
+        class: 'btn btn-quiet btn-small',
+        type: 'button',
+        text: post.answer ? text.aEdit : text.aWrite
+      });
+      box.appendChild(answerButton);
+      answerButton.addEventListener('click', function () {
+        var form = answerForm(id, post, function () { form.replaceWith(deleteBox(id, post)); });
+        box.replaceWith(form);
+        form.querySelector('textarea').focus();
+      });
+    }
 
     openButton.addEventListener('click', function () {
       var pw = field({ name: 'delete-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
@@ -545,7 +737,7 @@
       pw.input.focus();
 
       cancel.addEventListener('click', function () {
-        form.replaceWith(deleteBox(id));
+        form.replaceWith(deleteBox(id, post));
       });
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -574,6 +766,182 @@
       });
     });
     return box;
+  }
+
+  // ── 댓글 (커뮤니티) ───────────────────────────────
+
+  // 커뮤니티 글 아래에 붙는다. 누구나 로그인 없이 쓴다: 이름과 댓글 비밀번호를 적고, 지울 때 그 비밀번호를 쓴다.
+  // 문의 글에는 댓글이 없다 (답변은 관리자만 단다).
+  function commentsBox(postId) {
+    var title = el('h3', { text: text.cTitle(0) });
+    var list = el('ul', { class: 'board-comments-list', hidden: true });
+    // 댓글이 없을 때와 불러오지 못했을 때의 말
+    var note = el('p', { class: 'board-comments-note', role: 'status', text: text.loading });
+    var count = 0;
+
+    function setCount(n) {
+      count = n;
+      title.textContent = text.cTitle(n);
+      list.hidden = !n;
+      note.classList.remove('is-error');
+      note.textContent = n ? '' : text.cEmpty;
+    }
+
+    function commentItem(row) {
+      var delButton = el('button', { class: 'board-comment-del', type: 'button', text: text.cDel });
+      var item = el('li', {}, [
+        el('p', { class: 'board-item-meta' }, [
+          el('span', { class: 'board-comment-author', text: row.author }),
+          el('span', { text: formatDate(row.created_at) }),
+          delButton
+        ]),
+        el('p', { class: 'board-comment-body', text: row.body })
+      ]);
+
+      // 지우기: 누르면 그 댓글 아래에 비밀번호 칸이 열린다
+      delButton.addEventListener('click', function () {
+        var pw = field({ name: 'cdel-' + row.id, label: text.cPassword, type: 'password', max: 72, autocomplete: 'off' });
+        var confirm = el('button', { class: 'btn btn-danger btn-small', type: 'submit', text: text.delConfirm });
+        var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+        var status = statusLine('');
+        var form = el('form', { class: 'form-grid board-delete', novalidate: true }, [
+          pw.wrap,
+          el('div', { class: 'board-actions' }, [confirm, cancel]),
+          status
+        ]);
+        item.appendChild(form);
+        delButton.hidden = true;
+        pw.input.focus();
+
+        cancel.addEventListener('click', function () {
+          form.remove();
+          delButton.hidden = false;
+          delButton.focus();
+        });
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (confirm.disabled) return;
+          if (!pw.input.value) {
+            setError(pw.input, text.ePassword);
+            pw.input.focus();
+            return;
+          }
+          confirm.disabled = true;
+          confirm.textContent = text.deleting;
+          status.textContent = '';
+          status.classList.remove('is-error');
+          rpc('board_comment_delete', { p_comment_id: row.id, p_password: pw.input.value }).then(function (deleted) {
+            if (deleted) {
+              item.remove();
+              setCount(count - 1);
+              return;
+            }
+            setError(pw.input, text.wrongPassword);
+            pw.input.focus();
+          }).catch(function () {
+            status.textContent = text.cDelFailed;
+            status.classList.add('is-error');
+          }).then(function () {
+            confirm.disabled = false;
+            confirm.textContent = text.delConfirm;
+          });
+        });
+      });
+      return item;
+    }
+
+    // 댓글을 (다시) 불러와 그린다. 오래된 댓글이 위다
+    function load() {
+      return rpc('board_comment_list', { p_id: postId }).then(function (rows) {
+        list.textContent = '';
+        rows.forEach(function (row) { list.appendChild(commentItem(row)); });
+        setCount(rows.length);
+      }).catch(function () {
+        note.textContent = text.cLoadFailed;
+        note.classList.add('is-error');
+      });
+    }
+
+    var author = field({ name: 'c-author', label: text.fAuthor, max: 30, autocomplete: 'nickname' });
+    var password = field({ name: 'c-password', label: text.cPassword, type: 'password', max: 72, autocomplete: 'new-password' });
+    var body = field({ name: 'c-body', label: text.cBody, rows: 4, max: 2000 });
+
+    // 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 올리지 않는다.
+    var trap = el('input', { id: 'bf-c-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    var trapWrap = el('div', { class: 'field-trap', 'aria-hidden': 'true' }, [
+      el('label', { for: 'bf-c-website', text: 'Leave this field empty' }),
+      trap
+    ]);
+
+    var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.cSubmit });
+    var status = statusLine('');
+    var form = el('form', { class: 'form-grid board-comment-form', novalidate: true }, [
+      body.wrap,
+      el('div', { class: 'board-comment-pair' }, [author.wrap, password.wrap]),
+      trapWrap,
+      el('p', { class: 'field-hint', text: text.cNote }),
+      el('div', { class: 'board-actions' }, [button]),
+      status
+    ]);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (button.disabled) return;   // 올리는 중에는 다시 올리지 않는다
+
+      var values = {
+        author: author.input.value.trim(),
+        password: password.input.value,
+        body: body.input.value.trim()
+      };
+      // board_replies.sql 의 길이 제한과 같은 기준
+      var checks = [
+        [body.input, values.body.length >= 2, text.eComment],
+        [author.input, values.author.length >= 1, text.eAuthor],
+        [password.input, values.password.length >= 4, text.ePassword]
+      ];
+      var firstBad = null;
+      checks.forEach(function (check) {
+        setError(check[0], check[1] ? '' : check[2]);
+        if (!check[1] && !firstBad) firstBad = check[0];
+      });
+      status.textContent = '';
+      status.classList.remove('is-error');
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
+
+      // 숨긴 칸이 채워져 있으면 자동 프로그램이다. 올리지 않고 칸만 비운다.
+      if (trap.value) {
+        body.input.value = '';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = text.submitting;
+      rpc('board_comment_write', {
+        p_id: postId,
+        p_author: values.author,
+        p_body: values.body,
+        p_password: values.password,
+        p_lang: lang
+      }).then(function () {
+        // 이름은 남겨 둔다: 댓글을 이어서 쓰기 쉽다
+        body.input.value = '';
+        password.input.value = '';
+        status.textContent = text.cDone;
+        return load();
+      }, function (error) {
+        status.textContent = error.message === 'RATE_LIMIT' ? text.rateLimit : text.cFailed;
+        status.classList.add('is-error');
+      }).then(function () {
+        button.disabled = false;
+        button.textContent = text.cSubmit;
+      });
+    });
+
+    load();
+    return el('section', { class: 'board-comments' }, [title, list, note, form]);
   }
 
   // ── 글쓰기 ───────────────────────────────
