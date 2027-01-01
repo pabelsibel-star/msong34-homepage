@@ -229,8 +229,6 @@
     for (var i = 0; i < arguments.length; i++) {
       if (arguments[i]) root.appendChild(arguments[i]);
     }
-    // 문의 게시판의 목록과 글 화면 아래에는 관리자 줄이 붙는다 (글쓰기 화면에는 없다)
-    if (isInquiry && !params.get('write')) root.appendChild(adminLine());
   }
 
   function rpc(name, args) {
@@ -525,7 +523,7 @@
 
   // ── 글 보기 ───────────────────────────────
 
-  // 관리자 로그인. 문의 게시판 아래의 "관리자"를 눌러 관리자 비밀번호로 한 번 로그인하면 DB 가 표(token)를 내준다.
+  // 관리자 로그인. 문의 글 하나의 답변 자리에 있는 "관리자"를 눌러 관리자 비밀번호로 한 번 로그인하면 DB 가 표(token)를 내준다.
   // 이 탭이 열려 있는 동안 그 표만 기억한다 (sessionStorage). 비밀번호는 기억하지 않는다. 표는 12시간 뒤에 끝난다.
   // 로그인해 있는 동안에는 문의 글 아래에 답변 칸이 바로 보이고, 비밀글도 비밀번호 없이 열린다.
   // DB 쪽 규칙은 supabase/board_replies.sql 의 "관리자 로그인"에 있다.
@@ -703,6 +701,7 @@
       deleteBox(id),
       answer,
       inquiryPost && adminToken ? answerForm(id, post) : null,
+      inquiryPost ? adminLine() : null,   // 관리자 줄은 목록에 없고, 글 하나의 답변 자리에만 있다
       inquiryPost ? null : commentsBox(id)
     );
   }
@@ -727,7 +726,7 @@
       button.disabled = true;
       showPost(id, pw.input.value);
     });
-    show(backLink(), form);
+    show(backLink(), form, isInquiry ? adminLine() : null);
     if (wasWrong) setError(pw.input, text.wrongPassword);
     pw.input.focus();
   }
@@ -1169,14 +1168,4 @@
     else showList();
   }
   start();
-
-  // 목록 화면: 기억해 둔 관리자 표가 이미 끝났으면 로그인을 푼다 (글 화면은 글을 읽을 때 알게 된다)
-  if (isInquiry && adminToken && !(postId > 0) && !params.get('write')) {
-    rpc('board_admin_session_ok', { p_token: adminToken }).then(function (ok) {
-      if (ok !== false) return;
-      setAdminToken(null);
-      adminNote = text.adminExpired;
-      start();
-    }).catch(function () {});
-  }
 })();

@@ -1334,14 +1334,14 @@ a { color: inherit; }
 .board-answer-row .btn { flex: none; }
 .board-answer-form .form-status { margin: 8px 0 0 48px; }
 
-/* 문의 게시판 아래의 관리자 줄 (board.js 의 adminLine). 손님 눈에는 작은 글자 "관리자" 하나만 보인다 */
+/* 문의 글 하나의 답변 자리 아래에 붙는 관리자 줄 (board.js 의 adminLine). 목록에는 없다. 손님 눈에는 작은 글자 "관리자" 하나만 보인다 */
 .board-admin {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: flex-start;
   gap: 8px;
-  margin-top: 40px;
+  margin-top: 8px;
   font-size: 0.8125rem;
   color: var(--ink-soft);
 }
