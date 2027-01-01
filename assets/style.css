@@ -446,8 +446,15 @@ a { color: inherit; }
 }
 .netmap__cell--s { fill-opacity: 0.45; }
 .netmap__cell--x { fill-opacity: 0.72; }
-/* 빈 칸은 창문이다: main.js 가 칸마다 작은 그림을 옆으로 지나가게 한다 (.netmap__peek). 그림은 마우스를 받지 않는다 */
-.netmap__peek { pointer-events: none; }
+/*
+ * 빈 칸은 창문이다: main.js 가 칸마다 작은 그림을 옆으로 지나가게 한다 (.netmap__peek). 그림은 마우스를 받지 않는다.
+ * 그림은 또렷하지 않다: 유리창 너머로 비치듯 흐리고 색이 옅으며, 아래 칸의 파란색이 비쳐 보인다.
+ * 흐림은 창문 안쪽 묶음에 건다 (창문 svg 가 칸 밖으로 번진 것을 잘라 준다)
+ */
+.netmap__peek { pointer-events: none; opacity: 0.5; }
+.netmap__peek svg > g { filter: blur(2.2px) saturate(0.55); transform-box: fill-box; transform-origin: center; }
+/* 모든 창문에 걸쳐 지나가는 큰 그림. 크게 키운 만큼 더 흐리다 */
+.netmap__peek-wide > g > g { filter: blur(5px) saturate(0.55); }
 .netmap__peek text { font-family: var(--font); }
 .netmap__ripple {
   fill: none;
@@ -472,20 +479,15 @@ a { color: inherit; }
 }
 /*
  * 글자가 든 칸 다섯 개(앱 넷, 회사 하나): 진한 칸에 흰 글자.
- * 앱 칸은 타일이다: 왼쪽 위에 작은 번호, 왼쪽 아래에 이름과 짧은 설명.
- * 회사 칸은 가운데 맞춤이고, 이름 아래에 자간을 벌린 작은 영문이 온다.
+ * 앱 칸은 타일이다: 왼쪽 위에 앱의 그림 표시, 오른쪽 위 귀퉁이에 옅은 둥근 무늬, 왼쪽 아래에 이름과 짧은 설명.
+ * 회사 칸은 가운데 맞춤이다: 작은 회사 표시, 이름, 자간을 벌린 작은 영문.
  */
 .netmap__box { fill: var(--card-cell); }
-.netmap__no {
-  fill: rgba(255, 255, 255, 0.66);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-}
-.netmap__label { fill: #fff; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
-.netmap__sub { fill: rgba(255, 255, 255, 0.8); font-size: 10.5px; }
-.netmap__hub .netmap__label { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.netmap__rings { fill: none; stroke: #fff; stroke-opacity: 0.16; stroke-width: 1.5; }
+.netmap__icon { fill: #fff; }
+.netmap__label { fill: #fff; font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+.netmap__sub { fill: rgba(255, 255, 255, 0.82); font-size: 10.5px; font-weight: 500; }
+.netmap__hub .netmap__label { font-size: 19px; letter-spacing: -0.02em; }
 .netmap__hub .netmap__sub { fill: rgba(255, 255, 255, 0.86); font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; }
 .netmap__found {
   fill: var(--aqua);
@@ -1876,7 +1878,6 @@ a.footer-social-item:hover { color: var(--ink); }
   /* 좁은 화면에서는 앱의 설명 글자를 빼고 이름을 그 자리로 내린다. 회사 칸은 그대로 둔다 */
   .netmap__node .netmap__sub { display: none; }
   .netmap__node .netmap__label { transform: translateY(14px); }
-  .netmap__no { font-size: 12px; }
   .hero-actions .btn { flex: 1 1 100%; }
   .board-bar .btn { flex: none; }
   /* 검색 칸이 한 줄을 다 쓰고, 글쓰기 단추는 그 아래 오른쪽 */
