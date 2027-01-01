@@ -1,7 +1,7 @@
 // 게시판 (커뮤니티, 문의)
 // 페이지의 <div id="board" data-board="community|inquiry"> 안에 화면을 그린다.
 // 주소로 화면을 고른다:  ./ 목록(검색 포함) · ?id=12 글 보기 · ?write=1 글쓰기
-// 커뮤니티 글 아래에는 댓글이 붙는다. 문의 글에는 관리자가 답변을 단다.
+// 커뮤니티 글 아래에는 댓글이 붙는다. 문의 글에는 관리자가 답변을 단다 (문의 게시판 아래의 "관리자"로 로그인).
 // DB 쪽 규칙은 supabase/boards.sql 과 supabase/board_replies.sql 에 있다.
 (function () {
   var root = document.getElementById('board');
@@ -17,6 +17,7 @@
   var lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var isInquiry = board === 'inquiry';
   var PAGE_SIZE = 10;
+  var params = new URLSearchParams(window.location.search);
 
   var text = lang === 'ko'
     ? {
@@ -91,10 +92,9 @@
         cFailed: '댓글을 올리지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
         cDel: '지우기',
         cDelFailed: '댓글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.',
-        aWrite: '관리자 답변',
         aEdit: '답변 고치기',
-        aLead: '엠송삼사 관리자만 답변을 달 수 있습니다.',
         aBody: '답변',
+        aPlaceholder: '답변을 써 주세요',
         aPassword: '관리자 비밀번호',
         aSubmit: '답변 올리기',
         eAnswer: '답변을 2자 이상 입력하세요.',
@@ -103,9 +103,12 @@
         aLocked: '틀린 비밀번호가 여러 번 들어와 잠겼습니다. 10분 뒤에 다시 해 주세요.',
         aNoPassword: '관리자 비밀번호가 아직 정해지지 않았습니다.',
         aFailed: '답변을 올리지 못했습니다. 잠시 뒤 다시 해 주세요.',
-        adminOpen: '관리자로 열기',
-        guestOpen: '글 비밀번호로 열기',
-        adminLockedLead: '비밀글입니다. 관리자 비밀번호를 입력하세요.'
+        adminIn: '관리자',
+        adminOn: '관리자 모드',
+        adminOut: '로그아웃',
+        adminConfirm: '로그인',
+        adminExpired: '관리자 로그인이 끝났습니다. 다시 로그인해 주세요.',
+        adminFailed: '로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.'
       }
     : {
         loading: 'Loading…',
@@ -179,10 +182,9 @@
         cFailed: 'The comment was not saved. Check your connection and post it again.',
         cDel: 'Delete',
         cDelFailed: 'The comment was not deleted. Try again in a moment.',
-        aWrite: 'Admin answer',
         aEdit: 'Edit answer',
-        aLead: 'Only an MSong34 administrator can answer.',
         aBody: 'Answer',
+        aPlaceholder: 'Write the answer',
         aPassword: 'Admin password',
         aSubmit: 'Post answer',
         eAnswer: 'Write an answer of at least 2 characters.',
@@ -191,9 +193,12 @@
         aLocked: 'Too many wrong passwords came in, so this is locked. Try again in 10 minutes.',
         aNoPassword: 'The admin password is not set yet.',
         aFailed: 'The answer was not saved. Try again in a moment.',
-        adminOpen: 'Open as administrator',
-        guestOpen: 'Open with the post password',
-        adminLockedLead: 'This is a secret post. Enter the admin password.'
+        adminIn: 'Admin',
+        adminOn: 'Admin mode',
+        adminOut: 'Sign out',
+        adminConfirm: 'Sign in',
+        adminExpired: 'The admin sign-in has ended. Sign in again.',
+        adminFailed: 'The sign-in did not work. Try again in a moment.'
       };
 
   // ── 도구 ───────────────────────────────
@@ -224,6 +229,8 @@
     for (var i = 0; i < arguments.length; i++) {
       if (arguments[i]) root.appendChild(arguments[i]);
     }
+    // 문의 게시판의 목록과 글 화면 아래에는 관리자 줄이 붙는다 (글쓰기 화면에는 없다)
+    if (isInquiry && !params.get('write')) root.appendChild(adminLine());
   }
 
   function rpc(name, args) {
@@ -515,12 +522,118 @@
 
   // ── 글 보기 ───────────────────────────────
 
-  // 관리자 비밀번호. 맞다고 확인되면 이 화면이 떠 있는 동안만 기억한다.
-  // 어디에도 저장하지 않는다: 페이지를 새로 고치거나 다른 글로 가면 사라진다.
-  var adminPass = null;
+  // 관리자 로그인. 문의 게시판 아래의 "관리자"를 눌러 관리자 비밀번호로 한 번 로그인하면 DB 가 표(token)를 내준다.
+  // 이 탭이 열려 있는 동안 그 표만 기억한다 (sessionStorage). 비밀번호는 기억하지 않는다. 표는 12시간 뒤에 끝난다.
+  // 로그인해 있는 동안에는 문의 글 아래에 답변 칸이 바로 보이고, 비밀글도 비밀번호 없이 열린다.
+  // DB 쪽 규칙은 supabase/board_replies.sql 의 "관리자 로그인"에 있다.
+  var ADMIN_KEY = 'msong34.boardAdmin';
+  var adminToken = null;
+  var adminNote = '';   // 관리자 줄에 보일 말 (로그인이 끝났을 때)
+  try { adminToken = window.sessionStorage.getItem(ADMIN_KEY) || null; } catch (e) { adminToken = null; }
+  function setAdminToken(token) {
+    adminToken = token || null;
+    try {
+      if (adminToken) window.sessionStorage.setItem(ADMIN_KEY, adminToken);
+      else window.sessionStorage.removeItem(ADMIN_KEY);
+    } catch (e) { /* 저장하지 못하면 이 화면에서만 로그인해 있다 */ }
+  }
+
+  // 문의 게시판 아래의 작은 줄: 로그인 전에는 "관리자", 로그인한 뒤에는 "관리자 모드"와 "로그아웃"
+  function adminLine() {
+    var line = el('div', { class: 'board-admin' });
+    if (adminNote) line.appendChild(el('span', { class: 'board-admin-note', role: 'status', text: adminNote }));
+    if (adminToken) {
+      var out = el('button', { class: 'board-admin-link', type: 'button', text: text.adminOut });
+      out.addEventListener('click', function () {
+        var token = adminToken;
+        setAdminToken(null);
+        adminNote = '';
+        rpc('board_admin_logout', { p_token: token }).catch(function () {});   // DB 에서도 표를 못 쓰게 한다
+        start();
+      });
+      line.appendChild(el('span', { class: 'badge badge-done', text: text.adminOn }));
+      line.appendChild(out);
+    } else {
+      var open = el('button', { class: 'board-admin-link', type: 'button', text: text.adminIn });
+      open.addEventListener('click', function () {
+        adminNote = '';
+        var form = adminLoginForm();
+        line.replaceWith(form);
+        form.querySelector('input').focus();
+      });
+      line.appendChild(open);
+    }
+    return line;
+  }
+
+  // 관리자 로그인 칸: 작은 비밀번호 칸 하나와 단추. 비밀번호는 DB 함수 board_admin_login 이 확인한다
+  function adminLoginForm() {
+    var pw = field({ name: 'admin-password', label: text.aPassword, type: 'password', max: 72, autocomplete: 'current-password' });
+    pw.wrap.querySelector('label').className = 'sr-only';
+    pw.input.setAttribute('placeholder', text.aPassword);
+    var ok = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.adminConfirm });
+    var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+    var form = el('form', { class: 'board-admin board-admin-form', novalidate: true }, [pw.wrap, ok, cancel]);
+
+    cancel.addEventListener('click', function () { form.replaceWith(adminLine()); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (ok.disabled) return;
+      if (!pw.input.value) {
+        setError(pw.input, text.eAdminPassword);
+        pw.input.focus();
+        return;
+      }
+      ok.disabled = true;
+      rpc('board_admin_login', { p_admin_password: pw.input.value }).then(function (data) {
+        if (data.status === 'OK' && data.token) {
+          setAdminToken(data.token);
+          start();   // 화면을 다시 그린다: 답변 칸이 보이고 비밀글이 열린다
+          return;
+        }
+        ok.disabled = false;
+        setError(pw.input, adminMessage(data.status));
+        pw.input.focus();
+      }).catch(function () {
+        ok.disabled = false;
+        setError(pw.input, text.adminFailed);
+      });
+    });
+    return form;
+  }
+
+  // DB 가 돌려준 관리자 확인 결과를 화면의 말로 바꾼다
+  function adminMessage(status) {
+    if (status === 'WRONG') return text.aWrong;
+    if (status === 'LOCKED') return text.aLocked;
+    if (status === 'NO_PASSWORD') return text.aNoPassword;
+    return text.adminFailed;
+  }
+
+  // 관리자 로그인이 끝났을 때: 로그인을 풀고, 관리자 줄에 그 말을 보인다
+  function adminExpired() {
+    setAdminToken(null);
+    adminNote = text.adminExpired;
+  }
 
   function showPost(id, password) {
     if (!password) show(statusLine(text.loading));
+    // 로그인한 관리자는 표로 읽는다 (비밀글도 열린다)
+    if (isInquiry && adminToken && !password) {
+      return rpc('board_read_session', { p_id: id, p_token: adminToken }).then(function (data) {
+        if (data.status === 'OK') {
+          drawPost(id, data.post);
+          return;
+        }
+        if (data.status === 'EXPIRED') {
+          adminExpired();
+          return showPost(id);   // 손님으로 다시 읽는다
+        }
+        show(backLink(), statusLine(text.notFound, true));
+      }).catch(function () {
+        show(backLink(), statusLine(text.loadFailed, true));
+      });
+    }
     return rpc('board_read', { p_id: id, p_password: password || null }).then(function (rows) {
       var post = rows[0];
       if (!post) {
@@ -528,9 +641,7 @@
         return;
       }
       if (post.locked) {
-        // 관리자 비밀번호를 이미 확인했으면 그것으로 연다 (비밀글에 답변을 단 뒤 다시 그릴 때)
-        if (!password && adminPass) return showPostAsAdmin(id, adminPass);
-        showLocked(id, password ? text.wrongPassword : '', false);
+        showLocked(id, !!password);
         return;
       }
       drawPost(id, post);
@@ -539,34 +650,8 @@
     });
   }
 
-  // 관리자 비밀번호로 글을 읽는다 (비밀글도 열린다)
-  function showPostAsAdmin(id, password) {
-    return rpc('board_read_admin', { p_id: id, p_admin_password: password }).then(function (data) {
-      if (data.status === 'OK') {
-        adminPass = password;
-        drawPost(id, data.post);
-        return;
-      }
-      adminPass = null;
-      if (data.status === 'NOT_FOUND') {
-        show(backLink(), statusLine(text.notFound, true));
-        return;
-      }
-      showLocked(id, adminMessage(data.status), true);
-    }).catch(function () {
-      show(backLink(), statusLine(text.loadFailed, true));
-    });
-  }
-
-  // DB 가 돌려준 관리자 확인 결과를 화면의 말로 바꾼다
-  function adminMessage(status) {
-    if (status === 'WRONG') return text.aWrong;
-    if (status === 'LOCKED') return text.aLocked;
-    if (status === 'NO_PASSWORD') return text.aNoPassword;
-    return text.aFailed;
-  }
-
-  // 읽어 온 글을 그린다. 문의 글에는 답변, 커뮤니티 글에는 댓글이 붙는다
+  // 읽어 온 글을 그린다. 문의 글에는 답변, 커뮤니티 글에는 댓글이 붙는다.
+  // 관리자가 로그인해 있으면 문의 글의 답변 아래에 답변 쓰는 칸이 보인다
   function drawPost(id, post) {
     var inquiryPost = post.board === 'inquiry';
     var article = el('article', { class: 'board-post' }, [
@@ -591,138 +676,107 @@
         : el('p', { class: 'board-noanswer', text: text.noAnswer });
     }
 
-    show(backLink(), article, answer, deleteBox(id, post), inquiryPost ? null : commentsBox(id));
+    show(
+      backLink(),
+      article,
+      answer,
+      inquiryPost && adminToken ? answerForm(id, post) : null,
+      deleteBox(id),
+      inquiryPost ? null : commentsBox(id)
+    );
   }
 
-  // 비밀글: 비밀번호를 받아 다시 읽는다.
-  // message 는 비밀번호 칸 아래에 보일 말 (틀렸을 때 등). asAdmin 이 true 면 관리자 비밀번호로 연다
-  function showLocked(id, message, asAdmin) {
-    var pw = field({
-      name: 'open-password',
-      label: asAdmin ? text.aPassword : text.password,
-      type: 'password',
-      max: 72,
-      autocomplete: asAdmin ? 'current-password' : 'off'
-    });
+  // 비밀글: 비밀번호를 받아 다시 읽는다
+  function showLocked(id, wasWrong) {
+    var pw = field({ name: 'open-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
     var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.open });
-    // 글 비밀번호로 여는 화면과 관리자 비밀번호로 여는 화면을 오가는 단추
-    var swap = el('button', {
-      class: 'btn btn-quiet btn-small',
-      type: 'button',
-      text: asAdmin ? text.guestOpen : text.adminOpen
-    });
     var form = el('form', { class: 'form-grid board-lock', novalidate: true }, [
-      el('p', { text: asAdmin ? text.adminLockedLead : text.lockedLead }),
+      el('p', { text: text.lockedLead }),
       pw.wrap,
-      el('div', { class: 'board-actions' }, [button, swap])
+      button
     ]);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (button.disabled) return;
       if (!pw.input.value) {
-        setError(pw.input, asAdmin ? text.eAdminPassword : text.ePassword);
+        setError(pw.input, text.ePassword);
         pw.input.focus();
         return;
       }
       button.disabled = true;
-      if (asAdmin) showPostAsAdmin(id, pw.input.value);
-      else showPost(id, pw.input.value);
+      showPost(id, pw.input.value);
     });
-    swap.addEventListener('click', function () { showLocked(id, '', !asAdmin); });
     show(backLink(), form);
-    if (message) setError(pw.input, message);
+    if (wasWrong) setError(pw.input, text.wrongPassword);
     pw.input.focus();
   }
 
-  // 관리자 답변 쓰기·고치기 (문의 글). 답변과 관리자 비밀번호를 받아 올린다.
-  // 비밀번호는 DB 함수 board_answer_admin 이 확인한다. onCancel 은 취소를 눌렀을 때 할 일
-  function answerForm(id, post, onCancel) {
-    var body = field({ name: 'answer', label: text.aBody, rows: 8, max: 5000 });
+  // 관리자 답변 쓰기·고치기 (문의 글). 로그인한 관리자에게만 보인다. 비밀번호는 여기서 묻지 않는다.
+  // 모양은 댓글 쓰는 칸과 같다: 둥근 M 표시 옆에 테두리 없는 연한 칸, 그 아래에 단추 하나
+  function answerForm(id, post) {
+    var body = field({ name: 'answer', label: text.aBody, rows: 3, max: 5000 });
     body.input.value = post.answer || '';
-    var pw = field({ name: 'admin-password', label: text.aPassword, type: 'password', max: 72, autocomplete: 'current-password' });
-    if (adminPass) pw.input.value = adminPass;
-    var submit = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.aSubmit });
-    var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+    body.wrap.querySelector('label').className = 'sr-only';
+    body.input.setAttribute('placeholder', text.aPlaceholder);
+    var label = post.answer ? text.aEdit : text.aSubmit;
+    var submit = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: label });
     var status = statusLine('');
-    var form = el('form', { class: 'form-grid board-answer-form', novalidate: true }, [
-      el('p', { text: text.aLead }),
-      body.wrap,
-      pw.wrap,
-      el('div', { class: 'board-actions' }, [submit, cancel]),
+    // 답변 칸 왼쪽의 둥근 표시: 엠송삼사의 M
+    var mark = el('span', { class: 'board-comment-face', 'aria-hidden': 'true', text: 'M' });
+    var form = el('form', { class: 'board-answer-form', novalidate: true }, [
+      el('div', { class: 'board-comment-bar' }, [mark, body.wrap]),
+      el('div', { class: 'board-answer-row' }, [submit]),
       status
     ]);
 
-    cancel.addEventListener('click', onCancel);
+    // 답변 칸의 높이를 글의 줄 수에 맞춘다 (가장 작은·큰 높이는 style.css 에 있다)
+    function fitBody() {
+      body.input.style.height = 'auto';
+      body.input.style.height = (body.input.scrollHeight + 2) + 'px';
+    }
+    body.input.addEventListener('input', fitBody);
+    // 고칠 답변이 이미 들어 있으면 화면에 붙은 뒤에 높이를 맞춘다
+    window.setTimeout(fitBody, 0);
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (submit.disabled) return;
       var answer = body.input.value.trim();
-      var pass = pw.input.value;
-      var checks = [
-        [body.input, answer.length >= 2, text.eAnswer],
-        [pw.input, pass.length >= 1, text.eAdminPassword]
-      ];
-      var firstBad = null;
-      checks.forEach(function (check) {
-        setError(check[0], check[1] ? '' : check[2]);
-        if (!check[1] && !firstBad) firstBad = check[0];
-      });
       status.textContent = '';
       status.classList.remove('is-error');
-      if (firstBad) {
-        firstBad.focus();
+      setError(body.input, answer.length >= 2 ? '' : text.eAnswer);
+      if (answer.length < 2) {
+        body.input.focus();
         return;
       }
 
-      function failed(message) {
-        status.textContent = message;
+      function failed() {
+        status.textContent = text.aFailed;
         status.classList.add('is-error');
+        submit.disabled = false;
+        submit.textContent = label;
       }
       submit.disabled = true;
       submit.textContent = text.submitting;
-      rpc('board_answer_admin', { p_id: id, p_answer: answer, p_admin_password: pass }).then(function (result) {
+      rpc('board_answer_session', { p_id: id, p_answer: answer, p_token: adminToken }).then(function (result) {
         if (result === 'OK') {
-          adminPass = pass;
           showPost(id);   // 글을 다시 읽어 답변과 답변 시각을 보여 준다
-          return;
-        }
-        if (result === 'WRONG') {
-          adminPass = null;
-          setError(pw.input, text.aWrong);
-          pw.input.focus();
+        } else if (result === 'EXPIRED') {
+          adminExpired();
+          showPost(id);
         } else {
-          failed(adminMessage(result));
+          failed();
         }
-        submit.disabled = false;
-        submit.textContent = text.aSubmit;
-      }).catch(function () {
-        failed(text.aFailed);
-        submit.disabled = false;
-        submit.textContent = text.aSubmit;
-      });
+      }).catch(failed);
     });
     return form;
   }
 
-  // 글 아래의 단추. 글 지우기: 누르면 비밀번호 칸이 열린다. 문의 글에는 관리자 답변 단추도 있다
-  function deleteBox(id, post) {
+  // 글 지우기: 단추를 누르면 비밀번호 칸이 열린다
+  function deleteBox(id) {
     var box = el('div', { class: 'board-actions' });
     var openButton = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.del });
     box.appendChild(openButton);
-
-    if (post.board === 'inquiry') {
-      var answerButton = el('button', {
-        class: 'btn btn-quiet btn-small',
-        type: 'button',
-        text: post.answer ? text.aEdit : text.aWrite
-      });
-      box.appendChild(answerButton);
-      answerButton.addEventListener('click', function () {
-        var form = answerForm(id, post, function () { form.replaceWith(deleteBox(id, post)); });
-        box.replaceWith(form);
-        form.querySelector('textarea').focus();
-      });
-    }
 
     openButton.addEventListener('click', function () {
       var pw = field({ name: 'delete-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
@@ -739,7 +793,7 @@
       pw.input.focus();
 
       cancel.addEventListener('click', function () {
-        form.replaceWith(deleteBox(id, post));
+        form.replaceWith(deleteBox(id));
       });
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1082,9 +1136,22 @@
 
   // ── 시작 ───────────────────────────────
 
-  var params = new URLSearchParams(window.location.search);
   var postId = parseInt(params.get('id'), 10);
-  if (params.get('write')) showWrite();
-  else if (postId > 0) showPost(postId);
-  else showList();
+  // 주소에 맞는 화면을 그린다. 관리자가 로그인하거나 로그아웃하면 다시 부른다
+  function start() {
+    if (params.get('write')) showWrite();
+    else if (postId > 0) showPost(postId);
+    else showList();
+  }
+  start();
+
+  // 목록 화면: 기억해 둔 관리자 표가 이미 끝났으면 로그인을 푼다 (글 화면은 글을 읽을 때 알게 된다)
+  if (isInquiry && adminToken && !(postId > 0) && !params.get('write')) {
+    rpc('board_admin_session_ok', { p_token: adminToken }).then(function (ok) {
+      if (ok !== false) return;
+      setAdminToken(null);
+      adminNote = text.adminExpired;
+      start();
+    }).catch(function () {});
+  }
 })();

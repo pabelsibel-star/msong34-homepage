@@ -960,12 +960,15 @@ a { color: inherit; }
 }
 
 /* 연혁 — 첫 화면의 마지막 구획 (#history) */
-.timeline { border-left: 1px solid var(--line); }
+/* 세로 줄은 칸(li)마다 왼쪽에 긋는다. 지금까지는 실선, 앞으로 갈 길은 점선이다 */
 .timeline li {
   --reveal-delay: calc(var(--n, 0) * 0.12s + 0.1s); /* --n 은 HTML 에 적힌 차례 */
   position: relative;
   padding: 0 0 32px 28px;
+  border-left: 1px solid var(--line);
 }
+.timeline li.is-plan,
+.timeline li:has(+ .is-plan) { border-left: 1px dashed var(--ink-soft); }
 .timeline-item {
   display: grid;
   grid-template-columns: 6.5em minmax(0, 1fr);
@@ -1012,21 +1015,21 @@ a { color: inherit; }
   .js .timeline-wrap.reveal-on.reveal-reset li::before { transition: none; }
 }
 /*
- * 넓은 화면: 연혁을 손으로 그린 길 위에 찍는다. 길은 왼쪽 아래에서 시작해 이리저리 굽이치고 되돌아가며
- * 오른쪽 위에서 끝난다 (길 모양은 HTML 의 svg 에 있다. 대표가 그려 준 선을 따서 만들었다).
+ * 넓은 화면: 로드맵을 굽은 길 위에 찍는다. 길은 왼쪽 아래에서 시작해 완만하게 굽이치며 오른쪽 위에서 끝난다
+ * (길 모양은 HTML 의 svg 에 있다). 지금까지 온 길은 실선, 앞으로 갈 길은 점선이다.
  * 그림 칸(.timeline-wrap)은 길 그림과 같은 비율이고, 점은 그 칸의 % 자리(--x, --y)에 놓인다.
  * 칸 하나(li)가 글 상자다. 글 상자를 점의 옆(is-e, is-w …)으로 밀어 놓고, 점은 그 반대쪽 바깥에 찍는다.
  * 글이 선에 겹칠 때 읽히도록 글 상자에 바탕색을 깐다.
  */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   #history .block-row { grid-template-columns: 1fr; gap: 16px; }
   #history .block-body { max-width: none; }
   .timeline-wrap {
     position: relative;
     max-width: 920px;
     margin-inline: auto;
-    --draw: 12s; /* 선을 처음부터 끝까지 그리는 시간. 아주 천천히 그린다 */
-    aspect-ratio: 1000 / 511;
+    --draw: 9s; /* 선을 처음부터 끝까지 그리는 시간. 천천히 그린다 */
+    aspect-ratio: 1000 / 300;
   }
   .timeline-road {
     display: block;
@@ -1036,11 +1039,11 @@ a { color: inherit; }
     height: 100%;
     overflow: visible;
   }
-  .timeline-road path { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
-  /* 길바닥: 굵고 옅은 선. 그 위에 펜으로 그은 듯한 가는 선 */
-  .timeline-road__bed { stroke-width: 11; opacity: 0.13; }
-  .timeline-road__line { stroke-width: 2.6; }
-  .timeline { position: absolute; inset: 0; border-left: 0; }
+  .timeline-road path { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  /* 앞으로 갈 길: 점선 */
+  .timeline-road__plan { stroke-dasharray: 1 9; }
+  /* 붓: 마스크 안의 흰 선. 이 선이 지나간 자리만 길이 보인다 */
+  .timeline-road .timeline-road__pen { stroke: #fff; stroke-width: 16; }
   .timeline li {
     --reveal-delay: calc(var(--f, 0) * var(--draw) + 0.1s); /* 그려지는 선이 이 점에 닿는 때 */
     --gap: 10px;
@@ -1050,8 +1053,12 @@ a { color: inherit; }
     width: max-content;
     max-width: var(--w, 124px); /* --w: HTML 에서 이 글 상자만 더 좁게 할 때 적는다 */
     padding: 0;
+    border-left: 0;
     transform: translate(var(--tx), var(--ty));
   }
+  .timeline { position: absolute; inset: 0; }
+  .timeline li.is-plan,
+  .timeline li:has(+ .is-plan) { border-left: 0; }
   .timeline li:last-child { padding-bottom: 0; }
   /* 글 상자가 놓이는 쪽: 동(e)·서(w)·북(n)·남(s)과 그 사이 */
   .timeline .is-e { --tx: var(--gap); --ty: -50%; --dot-x: calc(-1 * var(--gap)); --dot-y: 50%; }
@@ -1083,21 +1090,16 @@ a { color: inherit; }
   .timeline p { font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); word-break: keep-all; }
   .timeline-legend { margin-top: 12px; }
 }
-/* 그림 칸이 좁을 때는 글 상자를 좁혀 긴 글을 두 줄로 꺾는다. 글 상자가 옆의 선을 가리지 않게 하려는 것이다 */
-@media (min-width: 768px) and (max-width: 820px) {
-  .timeline li { max-width: var(--w, 104px); }
-  .timeline-legend { margin-top: 24px; }
-}
-/* 길은 처음부터 끝까지 손으로 긋듯 천천히 그려진다 (pathLength="1" 이라 선 길이를 1 로 본다) */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .js .timeline-wrap.reveal-on .timeline-road path {
+/* 길은 처음부터 끝까지 손으로 긋듯 천천히 드러난다: 붓(마스크의 선)이 그려지는 만큼 보인다 (pathLength="1" 이라 선 길이를 1 로 본다) */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .js .timeline-wrap.reveal-on .timeline-road__pen {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     visibility: hidden;
     transition: stroke-dashoffset var(--draw) linear 0.1s, visibility 0s 0.1s;
   }
-  .js .timeline-wrap.reveal-on.is-in .timeline-road path { stroke-dashoffset: 0; visibility: visible; }
-  .js .timeline-wrap.reveal-on.reveal-reset .timeline-road path { transition: none; }
+  .js .timeline-wrap.reveal-on.is-in .timeline-road__pen { stroke-dashoffset: 0; visibility: visible; }
+  .js .timeline-wrap.reveal-on.reveal-reset .timeline-road__pen { transition: none; }
 }
 
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
@@ -1277,9 +1279,52 @@ a { color: inherit; }
 .board-lock,
 .board-delete { max-width: 26em; }
 
-/* 문의 글의 관리자 답변 쓰기 (board.js 의 answerForm) */
-.board-answer-form { max-width: 40em; }
-.board-answer-form .field textarea { min-height: 9em; }
+/* 문의 글의 관리자 답변 쓰기 (board.js 의 answerForm). 칸의 모양은 아래 댓글 쓰는 칸과 같다 */
+.board-answer-form { margin-top: 24px; }
+.board-answer-form .field textarea {
+  height: 90px;
+  min-height: 90px;
+  max-height: 320px;
+  resize: none;
+}
+/* 답변 칸 아래 한 줄: 올리기 단추 */
+.board-answer-row {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0 48px;
+}
+.board-answer-form .board-comment-bar .board-comment-face { color: #fff; background: var(--accent); }
+.board-answer-row .btn { flex: none; min-height: 42px; }
+.board-answer-form .form-status { margin: 8px 0 0 48px; }
+
+/* 문의 게시판 아래의 관리자 줄 (board.js 의 adminLine). 손님 눈에는 작은 글자 "관리자" 하나만 보인다 */
+.board-admin {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 40px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.board-admin .badge { align-self: center; }
+.board-admin-note { align-self: center; font-weight: 600; color: var(--error); }
+.board-admin-link {
+  min-height: 28px;
+  padding: 2px 4px;
+  font: inherit;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.board-admin-link:hover { color: var(--ink); }
+/* 관리자 로그인 칸 (board.js 의 adminLoginForm): 작은 비밀번호 칸과 단추 둘 */
+.board-admin-form .field { flex: 0 1 200px; min-width: 0; font-size: 1rem; }
+.board-admin-form .btn { flex: none; min-height: 42px; }
 
 /* 댓글: 커뮤니티 글 아래에 붙는다 (board.js 의 commentsBox) */
 .board-comments { margin-top: 48px; }
@@ -1345,7 +1390,9 @@ a { color: inherit; }
 .board-comment-bar .field { flex: 1; min-width: 0; }
 .board-comment-form .field input[type="text"],
 .board-comment-form .field input[type="password"],
-.board-comment-form .field textarea {
+.board-comment-form .field textarea,
+.board-admin-form .field input[type="password"],
+.board-answer-form .field textarea {
   margin-top: 0;
   padding: 8px 14px;
   line-height: 1.5;
@@ -1354,7 +1401,9 @@ a { color: inherit; }
   border-radius: 8px;
 }
 .board-comment-form .field input[aria-invalid="true"],
-.board-comment-form .field textarea[aria-invalid="true"] { border-color: var(--error); }
+.board-comment-form .field textarea[aria-invalid="true"],
+.board-admin-form .field input[aria-invalid="true"],
+.board-answer-form .field textarea[aria-invalid="true"] { border-color: var(--error); }
 /* 글 칸은 한 줄 높이로 시작한다. 글이 길어지면 board.js 가 높이를 늘린다 */
 .board-comment-form .field textarea {
   height: 42px;
@@ -1380,6 +1429,8 @@ a { color: inherit; }
 }
 .board-comment-form .form-status { margin: 8px 0 0 48px; }
 @media (max-width: 560px) {
+  .board-answer-row,
+  .board-answer-form .form-status,
   .board-comment-form.is-open .board-comment-more,
   .board-comment-form.is-open .field-hint,
   .board-comment-form .form-status { margin-left: 0; }

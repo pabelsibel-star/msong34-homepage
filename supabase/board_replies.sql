@@ -8,8 +8,9 @@
 --   문의:     글은 누구나 쓴다. 답변은 관리자만 단다. 댓글은 없다.
 --
 -- 관리자 비밀번호
---   홈페이지에는 로그인 화면이 없다. 그래서 관리자는 "관리자 비밀번호" 하나로 확인한다.
---   관리자는 이 비밀번호로 문의 글에 답변을 달고, 비밀글을 연다.
+--   홈페이지에는 회원 로그인 화면이 없다. 그래서 관리자는 "관리자 비밀번호" 하나로 확인한다.
+--   관리자는 문의 게시판 아래의 "관리자"를 눌러 이 비밀번호로 한 번 로그인한다 (12시간).
+--   로그인해 있는 동안 문의 글에 답변을 달고, 비밀글을 연다. 자세한 것은 아래 "관리자 로그인"에 있다.
 --   비밀번호는 암호화해서 board_admin_secret 에 한 줄로 저장한다. 함수 밖으로 내보내지 않는다.
 --   정하기·바꾸기 (대시보드 > SQL Editor 에서만 된다. 홈페이지에서는 부를 수 없다):
 --     select public.board_admin_set_password('여기에 10자 이상의 비밀번호');
@@ -287,6 +288,178 @@ grant execute on function public.board_comment_delete(bigint, text) to anon, aut
 grant execute on function public.board_answer_admin(bigint, text, text) to anon, authenticated;
 grant execute on function public.board_read_admin(bigint, text) to anon, authenticated;
 -- board_admin_set_password 와 board_admin_try 는 방문자에게 주지 않는다.
+
+-- ── 관리자 로그인 ───────────────────────────────
+-- 관리자는 문의 게시판에서 관리자 비밀번호로 한 번 로그인한다. 그러면 12시간 동안 쓰는 표(token)를 받는다.
+-- 그 뒤로는 비밀번호 대신 표를 보내서 답변을 달고 비밀글을 연다. 브라우저는 표만 기억하고 비밀번호는 기억하지 않는다.
+-- 표는 길고 무작위라서 맞혀 볼 수 없다. DB 에는 표를 그대로 두지 않고 지문(sha256)만 둔다.
+-- 관리자 비밀번호를 바꾸면 나가 있는 표는 모두 못 쓰게 된다.
+
+create table if not exists public.board_admin_sessions (
+  token_hash text primary key,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+
+comment on table public.board_admin_sessions is '관리자 로그인 표의 지문과 끝나는 시각. 표 자체는 저장하지 않는다';
+
+alter table public.board_admin_sessions enable row level security;
+revoke all on table public.board_admin_sessions from anon, authenticated;
+
+-- 관리자 비밀번호를 정하거나 바꾼다. SQL Editor 에서만 부를 수 있다. 바꾸면 모든 로그인이 풀린다.
+create or replace function public.board_admin_set_password(p_password text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_password is null or char_length(p_password) < 10 or char_length(p_password) > 72 then
+    raise exception 'The admin password must be 10 to 72 characters long.';
+  end if;
+  insert into public.board_admin_secret (id, pw_hash)
+  values (true, extensions.crypt(p_password, extensions.gen_salt('bf', 10)))
+  on conflict (id) do update set pw_hash = excluded.pw_hash, updated_at = now();
+  delete from public.board_admin_tries;
+  delete from public.board_admin_sessions;
+end;
+$$;
+
+-- 로그인. 돌려주는 값: {"status": "OK", "token": "…"} 또는 {"status": "WRONG" | "LOCKED" | "NO_PASSWORD"}
+create or replace function public.board_admin_login(p_admin_password text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_status text;
+  v_token text;
+begin
+  v_status := public.board_admin_try(p_admin_password);
+  if v_status <> 'OK' then
+    return jsonb_build_object('status', v_status);
+  end if;
+  delete from public.board_admin_sessions s where s.expires_at < now();
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
+  insert into public.board_admin_sessions (token_hash, expires_at)
+  values (encode(extensions.digest(v_token, 'sha256'), 'hex'), now() + interval '12 hours');
+  return jsonb_build_object('status', 'OK', 'token', v_token);
+end;
+$$;
+
+-- 표가 아직 살아 있는가
+create or replace function public.board_admin_session_ok(p_token text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_token is not null
+     and char_length(p_token) = 64
+     and exists (
+       select 1 from public.board_admin_sessions s
+        where s.token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
+          and s.expires_at > now()
+     );
+$$;
+
+-- 로그아웃: 그 표를 못 쓰게 한다
+create or replace function public.board_admin_logout(p_token text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from public.board_admin_sessions s
+   where p_token is not null
+     and char_length(p_token) = 64
+     and s.token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex');
+$$;
+
+-- 로그인한 관리자가 답변을 달거나 고친다 (문의 글만).
+-- 돌려주는 값: OK · EXPIRED(로그인이 끝남) · BAD_ANSWER(2자보다 짧거나 5000자보다 김) · NOT_FOUND(없는 문의 글)
+create or replace function public.board_answer_session(p_id bigint, p_answer text, p_token text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.board_admin_session_ok(p_token) then
+    return 'EXPIRED';
+  end if;
+  if p_answer is null or char_length(btrim(p_answer)) < 2 or char_length(p_answer) > 5000 then
+    return 'BAD_ANSWER';
+  end if;
+  -- 답변 시각은 board_posts_touch_answer 가 맞춘다
+  update public.board_posts bp
+     set answer = btrim(p_answer)
+   where bp.id = p_id
+     and bp.board = 'inquiry';
+  if not found then
+    return 'NOT_FOUND';
+  end if;
+  return 'OK';
+end;
+$$;
+
+-- 로그인한 관리자가 글을 읽는다 (비밀글 포함).
+-- 돌려주는 값: {"status": "OK", "post": {…board_read 와 같은 칸…}} 또는 {"status": "EXPIRED" | "NOT_FOUND"}
+create or replace function public.board_read_session(p_id bigint, p_token text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  r public.board_posts%rowtype;
+begin
+  if not public.board_admin_session_ok(p_token) then
+    return jsonb_build_object('status', 'EXPIRED');
+  end if;
+  select bp.* into r from public.board_posts bp where bp.id = p_id;
+  if not found then
+    return jsonb_build_object('status', 'NOT_FOUND');
+  end if;
+  return jsonb_build_object(
+    'status', 'OK',
+    'post', jsonb_build_object(
+      'id', r.id,
+      'board', r.board,
+      'title', r.title,
+      'author', r.author,
+      'body', r.body,
+      'created_at', r.created_at,
+      'is_secret', r.is_secret,
+      'answer', r.answer,
+      'answered_at', r.answered_at,
+      'locked', false,
+      'can_manage', true,
+      'has_password', r.pw_hash is not null
+    )
+  );
+end;
+$$;
+
+revoke all on function public.board_admin_set_password(text) from public, anon, authenticated;
+revoke all on function public.board_admin_login(text) from public, anon, authenticated;
+revoke all on function public.board_admin_session_ok(text) from public, anon, authenticated;
+revoke all on function public.board_admin_logout(text) from public, anon, authenticated;
+revoke all on function public.board_answer_session(bigint, text, text) from public, anon, authenticated;
+revoke all on function public.board_read_session(bigint, text) from public, anon, authenticated;
+
+grant execute on function public.board_admin_login(text) to anon, authenticated;
+grant execute on function public.board_admin_session_ok(text) to anon, authenticated;
+grant execute on function public.board_admin_logout(text) to anon, authenticated;
+grant execute on function public.board_answer_session(bigint, text, text) to anon, authenticated;
+grant execute on function public.board_read_session(bigint, text) to anon, authenticated;
+
+-- 글마다 관리자 비밀번호를 보내던 옛 함수는 홈페이지에서 더 쓰지 않는다. 지우지 않고 방문자의 실행 권한만 뺀다.
+revoke all on function public.board_answer_admin(bigint, text, text) from public, anon, authenticated;
+revoke all on function public.board_read_admin(bigint, text) from public, anon, authenticated;
 
 -- API 가 새 함수를 바로 알아보게 한다
 notify pgrst, 'reload schema';
