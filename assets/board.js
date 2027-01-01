@@ -82,6 +82,7 @@
         cEmpty: '아직 댓글이 없습니다. 첫 댓글을 써 보세요.',
         cLoadFailed: '댓글을 불러오지 못했습니다. 잠시 뒤 페이지를 새로 고쳐 주세요.',
         cBody: '댓글',
+        cPlaceholder: '댓글을 써 보세요',
         cPassword: '댓글 비밀번호',
         cNote: '댓글 비밀번호는 4자 이상입니다. 댓글을 지울 때 필요합니다. 댓글은 누구나 볼 수 있습니다.',
         cSubmit: '댓글 올리기',
@@ -169,6 +170,7 @@
         cEmpty: 'No comments yet. Write the first one.',
         cLoadFailed: 'The comments could not be loaded. Reload the page in a moment.',
         cBody: 'Comment',
+        cPlaceholder: 'Write a comment',
         cPassword: 'Comment password',
         cNote: 'The comment password needs at least 4 characters. You need it to delete the comment. Anyone can read your comment.',
         cSubmit: 'Post comment',
@@ -773,6 +775,19 @@
   // 커뮤니티 글 아래에 붙는다. 누구나 로그인 없이 쓴다: 이름과 댓글 비밀번호를 적고, 지울 때 그 비밀번호를 쓴다.
   // 문의 글에는 댓글이 없다 (답변은 관리자만 단다).
   function commentsBox(postId) {
+    // 글쓴이 옆의 둥근 표시. 이름의 첫 글자를 넣는다. 이름이 없으면 사람 모양을 넣는다
+    var PERSON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
+      '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+    function setFace(face, name) {
+      var first = Array.from ? Array.from(String(name || '').trim())[0] : String(name || '').trim().charAt(0);
+      if (first) face.textContent = first.toUpperCase();
+      else face.innerHTML = PERSON;   // 정해 둔 그림이다. 사용자가 쓴 글은 여기 넣지 않는다
+    }
+    function face(name) {
+      var node = el('span', { class: 'board-comment-face', 'aria-hidden': 'true' });
+      setFace(node, name);
+      return node;
+    }
     var title = el('h3', { text: text.cTitle(0) });
     var list = el('ul', { class: 'board-comments-list', hidden: true });
     // 댓글이 없을 때와 불러오지 못했을 때의 말
@@ -789,7 +804,7 @@
 
     function commentItem(row) {
       var delButton = el('button', { class: 'board-comment-del', type: 'button', text: text.cDel });
-      var item = el('li', {}, [
+      var main = el('div', { class: 'board-comment-main' }, [
         el('p', { class: 'board-item-meta' }, [
           el('span', { class: 'board-comment-author', text: row.author }),
           el('span', { text: formatDate(row.created_at) }),
@@ -797,6 +812,7 @@
         ]),
         el('p', { class: 'board-comment-body', text: row.body })
       ]);
+      var item = el('li', {}, [face(row.author), main]);
 
       // 지우기: 누르면 그 댓글 아래에 비밀번호 칸이 열린다
       delButton.addEventListener('click', function () {
@@ -809,7 +825,7 @@
           el('div', { class: 'board-actions' }, [confirm, cancel]),
           status
         ]);
-        item.appendChild(form);
+        main.appendChild(form);
         delButton.hidden = true;
         pw.input.focus();
 
@@ -862,9 +878,16 @@
       });
     }
 
+    // 댓글 쓰는 칸: 둥근 표시 옆에 한 줄짜리 글 칸 하나만 보인다. 글이 길어지면 칸이 따라 커진다.
+    // 그 칸에 들어가면 아래에 이름, 댓글 비밀번호, 올리기 단추가 펼쳐진다.
+    // 이름표는 화면에서 숨기고(화면 낭독기는 읽는다) 칸 안의 흐린 글로 보여 준다
     var author = field({ name: 'c-author', label: text.fAuthor, max: 30, autocomplete: 'nickname' });
     var password = field({ name: 'c-password', label: text.cPassword, type: 'password', max: 72, autocomplete: 'new-password' });
-    var body = field({ name: 'c-body', label: text.cBody, rows: 4, max: 2000 });
+    var body = field({ name: 'c-body', label: text.cBody, rows: 1, max: 2000 });
+    [[author, text.fAuthor], [password, text.cPassword], [body, text.cPlaceholder]].forEach(function (pair) {
+      pair[0].wrap.querySelector('label').className = 'sr-only';
+      pair[0].input.setAttribute('placeholder', pair[1]);
+    });
 
     // 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 올리지 않는다.
     var trap = el('input', { id: 'bf-c-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
@@ -873,16 +896,28 @@
       trap
     ]);
 
+    var myFace = face('');
     var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.cSubmit });
     var status = statusLine('');
-    var form = el('form', { class: 'form-grid board-comment-form', novalidate: true }, [
-      body.wrap,
-      el('div', { class: 'board-comment-pair' }, [author.wrap, password.wrap]),
+    var form = el('form', { class: 'board-comment-form', novalidate: true }, [
+      el('div', { class: 'board-comment-bar' }, [myFace, body.wrap]),
+      el('div', { class: 'board-comment-more' }, [author.wrap, password.wrap, button]),
       trapWrap,
       el('p', { class: 'field-hint', text: text.cNote }),
-      el('div', { class: 'board-actions' }, [button]),
       status
     ]);
+
+    // 글 칸의 높이를 글의 줄 수에 맞춘다 (가장 큰 높이는 style.css 에 있다)
+    function fitBody() {
+      body.input.style.height = 'auto';
+      body.input.style.height = (body.input.scrollHeight + 2) + 'px';
+    }
+    body.input.addEventListener('input', fitBody);
+    author.input.addEventListener('input', function () { setFace(myFace, author.input.value); });
+    // 칸에 들어가면 나머지 칸을 펼친다. 한번 펼치면 그대로 둔다
+    ['focusin', 'click', 'input'].forEach(function (type) {
+      form.addEventListener(type, function () { form.classList.add('is-open'); });
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -928,6 +963,7 @@
       }).then(function () {
         // 이름은 남겨 둔다: 댓글을 이어서 쓰기 쉽다
         body.input.value = '';
+        fitBody();
         password.input.value = '';
         status.textContent = text.cDone;
         return load();
