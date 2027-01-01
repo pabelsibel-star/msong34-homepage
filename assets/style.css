@@ -402,22 +402,57 @@ a { color: inherit; }
   perspective: 1000px;
 }
 .netmap {
-  --aqua: #5b9bff;
-  --spark: #ffffff;
+  /* 판의 색. 밝은 화면에서는 흰 바탕에 검은 글자다. 어두운 화면의 색은 아래 두 묶음에 있다 (값이 같아야 한다) */
+  --card-bg: #fff;
+  --card-shadow: 0 0 0 1px var(--line), 0 28px 48px -28px rgba(0, 0, 0, 0.28);
+  --card-dot: rgba(8, 8, 8, 0.3);
+  --card-ink: #080808;
+  --card-ink-soft: rgba(8, 8, 8, 0.62);
+  --card-box: #fff;
+  --card-box-line: rgba(8, 8, 8, 0.18);
+  --card-hit: #e3edff;      /* 빛이 닿을 때 상자의 바탕 */
+  --aqua: #146ef5;
+  --spark: #146ef5;         /* 물결, 흐르는 빛 */
   display: block;
   width: 100%;
   height: auto;
   border-radius: var(--radius-card);
-  background: #080808;
-  /* 테두리 선은 없다. 아래로 지는 그림자만 둔다 */
-  box-shadow: 0 28px 48px -28px rgba(0, 0, 0, 0.45);
+  background: var(--card-bg);
+  /* 흰 판은 옅은 선 한 줄과 아래로 지는 그림자로 자리를 보인다 */
+  box-shadow: var(--card-shadow);
   font-family: var(--font);
   /* --tilt-x, --tilt-y 는 main.js 가 마우스 위치에 맞춰 넣는다 */
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 0.3s ease-out;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .netmap {
+    --card-bg: #080808;
+    --card-shadow: 0 28px 48px -28px rgba(0, 0, 0, 0.45);
+    --card-dot: rgba(255, 255, 255, 0.16);
+    --card-ink: #fff;
+    --card-ink-soft: rgba(255, 255, 255, 0.72);
+    --card-box: #1a1a1a;
+    --card-box-line: rgba(255, 255, 255, 0.28);
+    --card-hit: #16346b;
+    --aqua: #5b9bff;
+    --spark: #ffffff;
+  }
+}
+:root[data-theme="dark"] .netmap {
+  --card-bg: #080808;
+  --card-shadow: 0 28px 48px -28px rgba(0, 0, 0, 0.45);
+  --card-dot: rgba(255, 255, 255, 0.16);
+  --card-ink: #fff;
+  --card-ink-soft: rgba(255, 255, 255, 0.72);
+  --card-box: #1a1a1a;
+  --card-box-line: rgba(255, 255, 255, 0.28);
+  --card-hit: #16346b;
+  --aqua: #5b9bff;
+  --spark: #ffffff;
+}
 /* 판 뒤의 점 무늬: 천천히 나타났다 사라지기를 되풀이한다 (dot-breathe 는 솔루션스 카드와 함께 쓴다) */
-.netmap__dot { fill: rgba(255, 255, 255, 0.16); }
+.netmap__dot { fill: var(--card-dot); }
 .netmap__grid { opacity: 0.45; }
 @media (prefers-reduced-motion: no-preference) {
   .netmap__grid { opacity: 0; animation: dot-breathe 5s ease-in-out infinite; }
@@ -441,8 +476,8 @@ a { color: inherit; }
   filter: drop-shadow(0 0 6px var(--spark));
 }
 .netmap__box {
-  fill: #1a1a1a;
-  stroke: rgba(255, 255, 255, 0.28);
+  fill: var(--card-box);
+  stroke: var(--card-box-line);
   stroke-width: 1;
 }
 .netmap__hub .netmap__box {
@@ -450,9 +485,9 @@ a { color: inherit; }
   stroke: #146ef5;
   stroke-width: 1.5;
 }
-.netmap__label { fill: #fff; font-size: 19px; font-weight: 600; }
-.netmap__hub .netmap__label { fill: var(--spark); }
-.netmap__sub { fill: rgba(255, 255, 255, 0.72); font-size: 12.5px; }
+.netmap__label { fill: var(--card-ink); font-size: 19px; font-weight: 600; }
+.netmap__hub .netmap__label { fill: #fff; }
+.netmap__sub { fill: var(--card-ink-soft); font-size: 12.5px; }
 .netmap__hub .netmap__sub { fill: rgba(255, 255, 255, 0.92); }
 .netmap__found {
   fill: var(--aqua);
@@ -572,10 +607,10 @@ a { color: inherit; }
   100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
 }
 @keyframes netmap-hit {
-  0%   { stroke: rgba(255, 255, 255, 0.28); fill: #1a1a1a; }
-  10%  { stroke: var(--spark); fill: #16346b; }
-  45%  { stroke: rgba(255, 255, 255, 0.28); fill: #1a1a1a; }
-  100% { stroke: rgba(255, 255, 255, 0.28); fill: #1a1a1a; }
+  0%   { stroke: var(--card-box-line); fill: var(--card-box); }
+  10%  { stroke: var(--spark); fill: var(--card-hit); }
+  45%  { stroke: var(--card-box-line); fill: var(--card-box); }
+  100% { stroke: var(--card-box-line); fill: var(--card-box); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
