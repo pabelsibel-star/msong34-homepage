@@ -463,3 +463,55 @@ revoke all on function public.board_read_admin(bigint, text) from public, anon, 
 
 -- API 가 새 함수를 바로 알아보게 한다
 notify pgrst, 'reload schema';
+
+-- ── 관리자 지우기 ───────────────────────────────
+-- 로그인한 관리자는 글 비밀번호 없이 어느 글과 댓글이든 지운다 (광고 글, 욕설 등). 표(token)로 확인한다.
+-- 글을 지우면 그 글의 댓글도 같이 지워진다 (board_comments 의 on delete cascade).
+-- 돌려주는 말: OK 지움, EXPIRED 로그인이 끝남, NOT_FOUND 그런 글·댓글이 없음
+
+create or replace function public.board_delete_session(p_id bigint, p_token text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.board_admin_session_ok(p_token) then
+    return 'EXPIRED';
+  end if;
+  delete from public.board_posts bp
+   where bp.id = p_id;
+  if not found then
+    return 'NOT_FOUND';
+  end if;
+  return 'OK';
+end;
+$$;
+
+create or replace function public.board_comment_delete_session(p_comment_id bigint, p_token text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.board_admin_session_ok(p_token) then
+    return 'EXPIRED';
+  end if;
+  delete from public.board_comments bc
+   where bc.id = p_comment_id;
+  if not found then
+    return 'NOT_FOUND';
+  end if;
+  return 'OK';
+end;
+$$;
+
+revoke all on function public.board_delete_session(bigint, text) from public, anon, authenticated;
+revoke all on function public.board_comment_delete_session(bigint, text) from public, anon, authenticated;
+
+grant execute on function public.board_delete_session(bigint, text) to anon, authenticated;
+grant execute on function public.board_comment_delete_session(bigint, text) to anon, authenticated;
+
+-- API 가 새 함수를 바로 알아보게 한다
+notify pgrst, 'reload schema';

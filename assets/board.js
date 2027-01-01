@@ -51,9 +51,11 @@
         noAnswer: '아직 답변이 없습니다.',
         del: '글 지우기',
         copyLink: '링크 복사',
+        privacy: '개인정보 처리방침 보기',
         copied: '복사했습니다',
         delLead: '지우려면 글을 쓸 때 정한 비밀번호를 입력하세요. 지운 글은 되돌릴 수 없습니다.',
         delConfirm: '지우기',
+        delLeadAdmin: '관리자로 지웁니다. 지운 글은 되돌릴 수 없습니다.',
         deleting: '지우는 중…',
         cancel: '취소',
         writeTitle: '글쓰기',
@@ -144,9 +146,11 @@
         noAnswer: 'Not answered yet.',
         del: 'Delete post',
         copyLink: 'Copy link',
+        privacy: 'Read the privacy policy',
         copied: 'Copied',
         delLead: 'To delete, enter the password you set when you wrote the post. A deleted post cannot be restored.',
         delConfirm: 'Delete',
+        delLeadAdmin: 'You delete this post as the admin. A deleted post cannot be restored.',
         deleting: 'Deleting…',
         cancel: 'Cancel',
         writeTitle: 'Write a post',
@@ -546,7 +550,8 @@
     } catch (e) { /* 저장하지 못하면 이 화면에서만 로그인해 있다 */ }
   }
 
-  // 문의 게시판 아래의 작은 줄: 로그인 전에는 "관리자", 로그인한 뒤에는 "관리자 모드"와 "로그아웃"
+  // 글 하나의 화면 아래에 있는 작은 줄: 로그인 전에는 "관리자", 로그인한 뒤에는 "관리자 모드"와 "로그아웃".
+  // 문의 글에서는 답변 자리에, 커뮤니티 글에서는 댓글 아래에 있다. 로그인은 두 게시판이 함께 쓴다 (같은 탭의 sessionStorage)
   function adminLine() {
     var line = el('div', { class: 'board-admin' });
     if (adminNote) line.appendChild(el('span', { class: 'board-admin-note', role: 'status', text: adminNote }));
@@ -587,6 +592,10 @@
   function miniClosed(close) {
     if (closeMini === close) closeMini = null;
   }
+  // Esc 를 누르면 열려 있는 작은 칸이 닫힌다
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && closeMini) closeMini();
+  });
 
   // shown 은 칸 안에 보이는 짧은 말이다. 없으면 이름표(label)를 그대로 보인다
   function smallPassword(name, label, autocomplete, shown) {
@@ -687,6 +696,8 @@
   // 관리자가 로그인해 있으면 문의 글의 답변 아래에 답변 쓰는 칸이 보인다
   function drawPost(id, post) {
     var inquiryPost = post.board === 'inquiry';
+    // 브라우저 탭과 방문 기록에 글 제목이 보이게 한다 (예: 글 제목 | 커뮤니티 | (주)엠송삼사)
+    document.title = shownTitle(post.title) + ' | ' + pageTitle;
     // 짜임: 머리(둥근 표시, 글쓴이, 날짜) → 제목 → 글. 테두리 있는 카드 하나에 담는다
     var article = el('article', { class: 'board-post' }, [
       el('div', { class: 'board-post-head' }, [
@@ -726,8 +737,9 @@
       deleteBox(id),
       answer,
       inquiryPost && adminToken ? answerForm(id, post) : null,
-      inquiryPost ? adminLine() : null,   // 관리자 줄은 목록에 없고, 글 하나의 답변 자리에만 있다
-      inquiryPost ? null : commentsBox(id)
+      inquiryPost ? adminLine() : null,   // 관리자 줄은 목록에 없다. 문의 글에서는 답변 자리에 있다
+      inquiryPost ? null : commentsBox(id),
+      inquiryPost ? null : adminLine()    // 커뮤니티 글에서는 댓글 아래에 있다 (관리자가 광고 글과 댓글을 지울 때 쓴다)
     );
   }
 
@@ -856,15 +868,17 @@
     box.appendChild(openButton);
 
     openButton.addEventListener('click', function () {
-      var pw = smallPassword('delete-password', text.password);
+      // 로그인한 관리자는 비밀번호 없이 지운다 (DB 함수 board_delete_session 이 로그인 표를 확인한다)
+      var asAdmin = !!adminToken;
+      var pw = asAdmin ? null : smallPassword('delete-password', text.password);
       var confirm = el('button', { class: 'board-mini-btn is-danger', type: 'submit', text: text.delConfirm });
       var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
       var status = statusLine('');
       var form = el('form', { class: 'board-delete board-inline board-mini', novalidate: true }, [
-        pw.wrap,
+        pw ? pw.wrap : null,
         confirm,
         cancel,
-        el('p', { class: 'field-hint', text: text.delLead }),
+        el('p', { class: 'field-hint', text: asAdmin ? text.delLeadAdmin : text.delLead }),
         status
       ]);
       function close() {
@@ -873,20 +887,31 @@
       }
       openMini(close);
       box.replaceWith(form);
-      pw.input.focus();
+      (pw ? pw.input : confirm).focus();
 
       cancel.addEventListener('click', close);
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (confirm.disabled) return;
-        if (!pw.input.value) {
+        if (pw && !pw.input.value) {
           setError(pw.input, text.ePassword);
           pw.input.focus();
           return;
         }
         confirm.disabled = true;
         confirm.textContent = text.deleting;
-        rpc('board_delete', { p_id: id, p_password: pw.input.value }).then(function (deleted) {
+        // 관리자: 로그인이 끝났으면(EXPIRED) 로그인을 풀고 글을 다시 그린다. 이미 없는 글(NOT_FOUND)은 지운 것으로 본다
+        var call = asAdmin
+          ? rpc('board_delete_session', { p_id: id, p_token: adminToken }).then(function (result) {
+              if (result !== 'EXPIRED') return true;
+              adminExpired();
+              miniClosed(close);
+              showPost(id);
+              return null;
+            })
+          : rpc('board_delete', { p_id: id, p_password: pw.input.value });
+        call.then(function (deleted) {
+          if (deleted === null) return;
           if (deleted) {
             window.location.href = './';
             return;
@@ -952,14 +977,16 @@
       ]);
       var item = el('li', {}, [face(row.author), main]);
 
-      // 지우기: 누르면 지우기 글자가 있던 자리(이름·날짜 줄의 오른쪽 끝)에 작은 비밀번호 칸이 열린다
+      // 지우기: 누르면 지우기 글자가 있던 자리(이름·날짜 줄의 오른쪽 끝)에 작은 비밀번호 칸이 열린다.
+      // 로그인한 관리자에게는 비밀번호 칸 없이 지우기·취소만 나온다 (DB 함수 board_comment_delete_session)
       delButton.addEventListener('click', function () {
-        var pw = smallPassword('cdel-' + row.id, text.cPassword, null, text.password);
+        var asAdmin = !!adminToken;
+        var pw = asAdmin ? null : smallPassword('cdel-' + row.id, text.cPassword, null, text.password);
         var confirm = el('button', { class: 'board-mini-btn is-danger', type: 'submit', text: text.delConfirm });
         var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
         var status = statusLine('');
         var form = el('form', { class: 'board-comment-delete board-inline board-mini', novalidate: true }, [
-          pw.wrap,
+          pw ? pw.wrap : null,
           confirm,
           cancel,
           status
@@ -972,7 +999,7 @@
         openMini(close);
         meta.appendChild(form);
         delButton.hidden = true;
-        pw.input.focus();
+        (pw ? pw.input : confirm).focus();
 
         cancel.addEventListener('click', function () {
           close();
@@ -981,7 +1008,7 @@
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           if (confirm.disabled) return;
-          if (!pw.input.value) {
+          if (pw && !pw.input.value) {
             setError(pw.input, text.ePassword);
             pw.input.focus();
             return;
@@ -990,7 +1017,17 @@
           confirm.textContent = text.deleting;
           status.textContent = '';
           status.classList.remove('is-error');
-          rpc('board_comment_delete', { p_comment_id: row.id, p_password: pw.input.value }).then(function (deleted) {
+          var call = asAdmin
+            ? rpc('board_comment_delete_session', { p_comment_id: row.id, p_token: adminToken }).then(function (result) {
+                if (result !== 'EXPIRED') return true;
+                adminExpired();
+                miniClosed(close);
+                showPost(postId);
+                return null;
+              })
+            : rpc('board_comment_delete', { p_comment_id: row.id, p_password: pw.input.value });
+          call.then(function (deleted) {
+            if (deleted === null) return;
             if (deleted) {
               miniClosed(close);
               item.remove();
@@ -1172,13 +1209,26 @@
       body.wrap,
       secretWrap,
       trapWrap,
-      el('ul', { class: 'form-note' }, text.notes.map(function (note) { return el('li', { text: note }); })),
+      el('ul', { class: 'form-note' }, text.notes.map(function (note) { return el('li', { text: note }); }).concat([
+        el('li', {}, [el('a', { href: '../privacy/', text: text.privacy })])
+      ])),
       el('div', { class: 'board-actions' }, [
         button,
         el('a', { class: 'btn btn-quiet', href: './', text: text.cancel })
       ]),
       status
     ]);
+
+    // 제목이나 내용을 쓰다가 페이지를 떠나려 하면 브라우저가 한 번 물어본다 (새로 고침, 탭 닫기, 다른 링크).
+    // 글을 올렸을 때와 취소를 눌렀을 때는 묻지 않는다
+    var leaving = false;
+    window.addEventListener('beforeunload', function (e) {
+      if (leaving || !form.isConnected) return;
+      if (!title.input.value.trim() && !body.input.value.trim()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+    form.querySelector('.board-actions a').addEventListener('click', function () { leaving = true; });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1211,6 +1261,7 @@
 
       // 숨긴 칸이 채워져 있으면 자동 프로그램이다. 올리지 않고 목록으로 보낸다.
       if (trap.value) {
+        leaving = true;
         window.location.href = './';
         return;
       }
@@ -1226,6 +1277,7 @@
         p_secret: !!(secret && secret.checked),
         p_lang: lang
       }).then(function (newId) {
+        leaving = true;
         window.location.href = '?id=' + newId;
       }).catch(function (error) {
         status.textContent = error.message === 'RATE_LIMIT' ? text.rateLimit : text.writeFailed;
@@ -1242,6 +1294,9 @@
 
   var postId = parseInt(params.get('id'), 10);
   // 주소에 맞는 화면을 그린다. 관리자가 로그인하거나 로그아웃하면 다시 부른다
+  // 페이지의 원래 제목 (예: 커뮤니티 | (주)엠송삼사). 글 하나를 볼 때 그 앞에 글 제목을 붙인다
+  var pageTitle = document.title;
+
   function start() {
     if (params.get('write')) showWrite();
     else if (postId > 0) showPost(postId);
