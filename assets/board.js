@@ -582,16 +582,17 @@
     if (closeMini === close) closeMini = null;
   }
 
-  function smallPassword(name, label, autocomplete) {
+  // shown 은 칸 안에 보이는 짧은 말이다. 없으면 이름표(label)를 그대로 보인다
+  function smallPassword(name, label, autocomplete, shown) {
     var pw = field({ name: name, label: label, type: 'password', max: 72, autocomplete: autocomplete || 'off' });
     pw.wrap.querySelector('label').className = 'sr-only';
-    pw.input.setAttribute('placeholder', label);
+    pw.input.setAttribute('placeholder', shown || label);
     return pw;
   }
 
   // 관리자 로그인 칸: 작은 비밀번호 칸 하나와 단추. 비밀번호는 DB 함수 board_admin_login 이 확인한다
   function adminLoginForm() {
-    var pw = smallPassword('admin-password', text.aPassword, 'current-password');
+    var pw = smallPassword('admin-password', text.aPassword, 'current-password', text.password);
     var ok = el('button', { class: 'board-mini-btn is-primary', type: 'submit', text: text.adminConfirm });
     var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
     var form = el('form', { class: 'board-admin board-inline board-mini', novalidate: true }, [pw.wrap, ok, cancel]);
@@ -915,7 +916,7 @@
 
       // 지우기: 누르면 지우기 글자가 있던 자리(이름·날짜 줄의 오른쪽 끝)에 작은 비밀번호 칸이 열린다
       delButton.addEventListener('click', function () {
-        var pw = smallPassword('cdel-' + row.id, text.cPassword);
+        var pw = smallPassword('cdel-' + row.id, text.cPassword, null, text.password);
         var confirm = el('button', { class: 'board-mini-btn is-danger', type: 'submit', text: text.delConfirm });
         var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
         var status = statusLine('');
