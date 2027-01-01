@@ -1108,8 +1108,9 @@ main > .block:first-child { padding-top: var(--page-top); }
 }
 
 /* ── 게시판 (커뮤니티, 문의) ─────────────────────────────── */
-/* 게시판 페이지는 한 단으로, 읽기 좋은 폭까지만 쓴다 */
-.board-page .wrap { max-width: 880px; }
+/* 게시판 페이지는 한 단으로, 읽기 좋은 폭까지만 쓴다. 왼쪽 끝은 다른 쪽의 제목과 같은 자리에서 시작한다 */
+.board-page .board-head,
+.board-page #board { max-width: 880px; }
 /* 제목 옆에 안내 글을 작게 둔다. 안내 글의 마지막 줄을 제목 글자 밑선에 맞춘다. 좁은 화면에서는 제목 아래로 내려간다 */
 .board-head {
   display: flex;
