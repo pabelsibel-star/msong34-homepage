@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
+  <script src="../assets/lang.js?v=20261231dd" data-ko="../ko/notice/"></script>
+  <title>Notices | MSong34 Inc.</title>
+  <meta name="description" content="News from MSong34 Inc.: app releases, service changes and maintenance times.">
+  <link rel="canonical" href="https://msong34.com/notice/">
+  <link rel="alternate" hreflang="en" href="https://msong34.com/notice/">
+  <link rel="alternate" hreflang="ko" href="https://msong34.com/ko/notice/">
+  <link rel="alternate" hreflang="x-default" href="https://msong34.com/notice/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MSong34 Inc.">
+  <meta property="og:title" content="Notices | MSong34 Inc.">
+  <meta property="og:description" content="News from MSong34 Inc.: app releases, service changes and maintenance times.">
+  <meta property="og:url" content="https://msong34.com/notice/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <!-- 링크를 공유할 때 보이는 그림 (1200 × 630). 메신저와 SNS 가 읽는다 -->
+  <meta property="og:image" content="https://msong34.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MSong34 Inc. mark and the names of its four apps">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/mark.svg?v=20261231dd" type="image/svg+xml">
+  <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261231dd">
+</head>
+<body>
+  <!--
+    게시판 페이지(영어). 한국어판은 ../ko/notice/index.html — 내용을 고치면 두 파일을 함께 고친다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다. 화면은 assets/board.js 가 그린다.
+  -->
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231dd" data-part="header" data-page="notice"></script>
+
+  <main id="main">
+    <section class="block board-page" aria-labelledby="board-title">
+      <div class="wrap">
+        <!-- 제목과 안내 글은 APP 쪽의 제목처럼 아래에서 올라오며 나타난다 -->
+        <div class="reveal-on">
+          <div class="board-head reveal reveal-up">
+            <h1 id="board-title">Notices</h1>
+            <p class="board-lead">News from MSong34. App releases, service changes and maintenance times appear here.</p>
+          </div>
+        </div>
+        <div id="board" data-board="notice"></div>
+        <noscript><p class="form-status is-error">This board needs JavaScript.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231dd" data-part="footer" data-page="notice"></script>
+
+  <script src="../assets/main.js?v=20261231dd"></script>
+  <script src="../assets/board.js?v=20261231dd"></script>
+</body>
+</html>

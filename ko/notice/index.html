@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공지사항 | (주)엠송삼사</title>
+  <meta name="description" content="(주)엠송삼사의 앱 출시, 서비스 변경, 점검 소식을 전하는 공지사항 게시판">
+  <link rel="canonical" href="https://msong34.com/ko/notice/">
+  <link rel="alternate" hreflang="en" href="https://msong34.com/notice/">
+  <link rel="alternate" hreflang="ko" href="https://msong34.com/ko/notice/">
+  <link rel="alternate" hreflang="x-default" href="https://msong34.com/notice/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="(주)엠송삼사">
+  <meta property="og:title" content="공지사항 | (주)엠송삼사">
+  <meta property="og:description" content="(주)엠송삼사의 앱 출시, 서비스 변경, 점검 소식을 전하는 공지사항 게시판">
+  <meta property="og:url" content="https://msong34.com/ko/notice/">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <!-- 링크를 공유할 때 보이는 그림 (1200 × 630). 메신저와 SNS 가 읽는다 -->
+  <meta property="og:image" content="https://msong34.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="(주)엠송삼사의 회사 표시와 네 앱의 이름">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/mark.svg?v=20261231dd" type="image/svg+xml">
+  <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
+  <link rel="apple-touch-icon" href="../../assets/icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=20261231dd">
+</head>
+<body>
+  <!--
+    게시판 페이지(한국어). 영어판은 ../../notice/index.html — 내용을 고치면 두 파일을 함께 고친다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다. 화면은 assets/board.js 가 그린다.
+  -->
+  <a class="skip" href="#main">본문 바로가기</a>
+
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../../assets/layout.js?v=20261231dd" data-part="header" data-page="notice"></script>
+
+  <main id="main">
+    <section class="block board-page" aria-labelledby="board-title">
+      <div class="wrap">
+        <!-- 제목과 안내 글은 APP 쪽의 제목처럼 아래에서 올라오며 나타난다 -->
+        <div class="reveal-on">
+          <div class="board-head reveal reveal-up">
+            <h1 id="board-title">공지사항</h1>
+            <p class="board-lead">엠송삼사가 전하는 소식입니다. 앱 출시, 서비스 변경, 점검 일정을 이곳에 올립니다.</p>
+          </div>
+        </div>
+        <div id="board" data-board="notice"></div>
+        <noscript><p class="form-status is-error">이 게시판은 자바스크립트가 켜져 있어야 볼 수 있습니다.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../../assets/layout.js?v=20261231dd" data-part="footer" data-page="notice"></script>
+
+  <script src="../../assets/main.js?v=20261231dd"></script>
+  <script src="../../assets/board.js?v=20261231dd"></script>
+</body>
+</html>

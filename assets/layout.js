@@ -4,7 +4,7 @@
 // 페이지에서 쓰는 법: 머리글·바닥글이 들어갈 자리에 아래 줄을 그대로 넣는다.
 //   <script src="…/assets/layout.js" data-part="header" data-page="home"></script>
 //   <script src="…/assets/layout.js" data-part="footer" data-page="home"></script>
-//   data-page 는 지금 페이지 이름: home | business | community | inquiry | privacy | notfound (404.html)
+//   data-page 는 지금 페이지 이름: home | business | notice | community | inquiry | privacy | notfound (404.html)
 //   (메뉴에서 현재 위치를 표시하고 링크 경로를 정하는 데 쓴다. 머리글과 바닥글에 같은 값을 넣는다)
 // 언어는 <html lang> 을 따른다 (ko 또는 en).
 //
@@ -33,6 +33,7 @@
       menuLabel: '주 메뉴',
       about: '회사소개',
       business: 'APP', // 전에는 솔루션스라 불렀다
+      notice: '공지사항',
       community: '커뮤니티',
       inquiry: '문의 게시판',
       otherName: 'English',
@@ -48,6 +49,7 @@
       menuLabel: 'Main menu',
       about: 'About',
       business: 'Apps', // 전에는 Solutions 라 불렀다
+      notice: 'Notices',
       community: 'Community',
       inquiry: 'Inquiries',
       otherName: '한국어',
@@ -172,6 +174,7 @@
         outside('ThaiSweety', 'https://thaisweety.com/')
       ]),
       column(t.boards, [
+        '<a href="' + home + 'notice/">' + h.notice + '</a>',
         '<a href="' + home + 'community/">' + h.community + '</a>',
         '<a href="' + home + 'inquiry/">' + h.inquiry + '</a>'
       ]),
@@ -296,6 +299,7 @@
         <ul>
           <li><a href="${home}#about">${t.about}</a></li>
           ${item('business')}
+          ${item('notice')}
           ${item('community')}
           ${item('inquiry')}
           <li><a class="lang-switch" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>

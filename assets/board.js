@@ -1,8 +1,9 @@
-// 게시판 (커뮤니티, 문의)
-// 페이지의 <div id="board" data-board="community|inquiry"> 안에 화면을 그린다.
+// 게시판 (커뮤니티, 문의, 공지사항)
+// 페이지의 <div id="board" data-board="community|inquiry|notice"> 안에 화면을 그린다.
 // 주소로 화면을 고른다:  ./ 목록(검색 포함) · ?id=12 글 보기 · ?write=1 글쓰기
 // 커뮤니티 글 아래에는 댓글이 붙는다. 문의 글에는 관리자가 답변을 단다 (문의 게시판 아래의 "관리자"로 로그인).
-// DB 쪽 규칙은 supabase/boards.sql 과 supabase/board_replies.sql 에 있다.
+// 공지사항은 로그인한 관리자만 쓰고 고치고 지운다. 손님은 자기 글을 글 비밀번호로 고친다.
+// DB 쪽 규칙은 supabase/boards.sql, supabase/board_replies.sql, supabase/board_edit_notice.sql 에 있다.
 (function () {
   var root = document.getElementById('board');
   if (!root || !window.fetch || !window.URLSearchParams) return;
@@ -16,6 +17,7 @@
   var board = root.getAttribute('data-board');
   var lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var isInquiry = board === 'inquiry';
+  var isNotice = board === 'notice';
   var PAGE_SIZE = 10;
   var params = new URLSearchParams(window.location.search);
 
@@ -24,8 +26,8 @@
         loading: '불러오는 중…',
         loadFailed: '글을 불러오지 못했습니다. 잠시 뒤 페이지를 새로 고쳐 주세요.',
         count: function (n) { return '전체 ' + n + '건'; },
-        write: '글쓰기',
-        empty: '아직 글이 없습니다. 첫 글을 써 보세요.',
+        write: isNotice ? '공지 쓰기' : '글쓰기',
+        empty: isNotice ? '아직 공지가 없습니다.' : '아직 글이 없습니다. 첫 글을 써 보세요.',
         secretTitle: '비밀글입니다',
         notice: '안내',
         secretMark: '비밀글',
@@ -58,7 +60,16 @@
         delLeadAdmin: '관리자로 지웁니다. 지운 글은 되돌릴 수 없습니다.',
         deleting: '지우는 중…',
         cancel: '취소',
-        writeTitle: '글쓰기',
+        writeTitle: isNotice ? '공지 쓰기' : '글쓰기',
+        edit: '글 고치기',
+        edited: '고침',
+        editSave: '고친 글 올리기',
+        editSaving: '올리는 중…',
+        fEditPassword: '글 비밀번호',
+        fEditPasswordHint: '글을 쓸 때 정한 비밀번호를 입력하세요.',
+        editAnswered: '답변이 달린 글은 고칠 수 없습니다.',
+        editFailed: '글을 고치지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
+        noticeOnly: '공지는 엠송삼사만 쓸 수 있습니다.',
         fTitle: '제목',
         fAuthor: '이름',
         fAuthorHint: '글쓴이로 표시됩니다. 별명을 써도 됩니다.',
@@ -119,8 +130,8 @@
         loading: 'Loading…',
         loadFailed: 'The posts could not be loaded. Reload the page in a moment.',
         count: function (n) { return n === 1 ? '1 post' : n + ' posts'; },
-        write: 'Write a post',
-        empty: 'No posts yet. Write the first one.',
+        write: isNotice ? 'Write a notice' : 'Write a post',
+        empty: isNotice ? 'No notices yet.' : 'No posts yet. Write the first one.',
         secretTitle: 'Secret post',
         notice: 'Notice',
         secretMark: 'Secret',
@@ -153,7 +164,16 @@
         delLeadAdmin: 'You delete this post as the admin. A deleted post cannot be restored.',
         deleting: 'Deleting…',
         cancel: 'Cancel',
-        writeTitle: 'Write a post',
+        writeTitle: isNotice ? 'Write a notice' : 'Write a post',
+        edit: 'Edit post',
+        edited: 'Edited',
+        editSave: 'Save changes',
+        editSaving: 'Saving…',
+        fEditPassword: 'Post password',
+        fEditPasswordHint: 'Enter the password you set when you wrote the post.',
+        editAnswered: 'A post that has an answer cannot be edited.',
+        editFailed: 'The post could not be saved. Check your connection and try again.',
+        noticeOnly: 'Only MSong34 can write notices.',
         fTitle: 'Title',
         fAuthor: 'Name',
         fAuthorHint: 'Shown as the author. A nickname is fine.',
@@ -525,9 +545,11 @@
     show(
       el('div', { class: 'board-bar' }, [
         form,
-        el('a', { class: 'btn btn-primary btn-small', href: '?write=1', text: text.write })
+        // 공지 쓰기 단추는 로그인한 관리자에게만 보인다
+        isNotice && !adminToken ? null : el('a', { class: 'btn btn-primary btn-small', href: '?write=1', text: text.write })
       ]),
-      area
+      area,
+      isNotice ? adminLine() : null   // 공지사항은 목록 아래에도 관리자 줄이 있다 (공지를 쓰려고 로그인하는 자리)
     );
     draw('');
   }
@@ -692,10 +714,11 @@
     });
   }
 
-  // 읽어 온 글을 그린다. 문의 글에는 답변, 커뮤니티 글에는 댓글이 붙는다.
+  // 읽어 온 글을 그린다. 문의 글에는 답변, 커뮤니티 글에는 댓글이 붙는다. 공지에는 둘 다 없다.
   // 관리자가 로그인해 있으면 문의 글의 답변 아래에 답변 쓰는 칸이 보인다
   function drawPost(id, post) {
     var inquiryPost = post.board === 'inquiry';
+    var noticePost = post.board === 'notice';
     // 브라우저 탭과 방문 기록에 글 제목이 보이게 한다 (예: 글 제목 | 커뮤니티 | (주)엠송삼사)
     document.title = shownTitle(post.title) + ' | ' + pageTitle;
     // 짜임: 머리(둥근 표시, 글쓴이, 날짜) → 제목 → 글. 테두리 있는 카드 하나에 담는다
@@ -706,6 +729,7 @@
           el('p', { class: 'board-post-author', text: post.author }),
           el('p', { class: 'board-item-meta' }, [
             el('span', { text: formatDate(post.created_at) }),
+            post.edited_at ? el('span', { text: text.edited, title: formatDate(post.edited_at) }) : null,
             post.is_secret ? el('span', { text: text.secretMark }) : null,
             inquiryPost ? badge(!!post.answer) : null
           ])
@@ -734,12 +758,12 @@
     show(
       backLink(),
       article,
-      deleteBox(id),
+      deleteBox(id, post),
       answer,
       inquiryPost && adminToken ? answerForm(id, post) : null,
       inquiryPost ? adminLine() : null,   // 관리자 줄은 목록에 없다. 문의 글에서는 답변 자리에 있다
-      inquiryPost ? null : commentsBox(id),
-      inquiryPost ? null : adminLine()    // 커뮤니티 글에서는 댓글 아래에 있다 (관리자가 광고 글과 댓글을 지울 때 쓴다)
+      inquiryPost || noticePost ? null : commentsBox(id),
+      inquiryPost ? null : adminLine()    // 커뮤니티 글에서는 댓글 아래에, 공지에서는 글 아래에 있다
     );
   }
 
@@ -861,10 +885,20 @@
   }
 
   // 글 아래의 작은 단추 줄: 링크 복사, 글 지우기. 글 지우기를 누르면 이 줄 자리에 비밀번호 칸이 열린다
-  function deleteBox(id) {
+  // 글 아래 오른쪽의 단추 줄: 링크 복사 · 글 고치기 · 글 지우기
+  //   글 고치기: 손님 글은 글 비밀번호가 있고 답변이 아직 없을 때, 공지는 관리자가 로그인해 있을 때 보인다
+  //   글 지우기: 공지는 관리자가 로그인해 있을 때만 보인다
+  function deleteBox(id, post) {
+    var noticePost = post.board === 'notice';
     var box = el('div', { class: 'board-post-actions' });
     var openButton = el('button', { class: 'board-text-btn', type: 'button', text: text.del });
     box.appendChild(copyLinkButton());
+    if (noticePost ? !!adminToken : (post.has_password && !post.answer)) {
+      var editButton = el('button', { class: 'board-text-btn', type: 'button', text: text.edit });
+      editButton.addEventListener('click', function () { showWrite({ id: id, post: post }); });
+      box.appendChild(editButton);
+    }
+    if (noticePost && !adminToken) return box;
     box.appendChild(openButton);
 
     openButton.addEventListener('click', function () {
@@ -882,7 +916,7 @@
         status
       ]);
       function close() {
-        form.replaceWith(deleteBox(id));
+        form.replaceWith(deleteBox(id, post));
         miniClosed(close);
       }
       openMini(close);
@@ -1177,15 +1211,37 @@
 
   // ── 글쓰기 ───────────────────────────────
 
-  function showWrite() {
+  // 글쓰기와 글 고치기가 한 화면을 쓴다. editing 이 { id, post } 이면 그 글을 고친다.
+  //   손님 글쓰기: 제목 · 이름 · 글 비밀번호 · 내용 (문의는 비밀글 여부도)   → board_write
+  //   손님 글 고치기: 제목 · 내용 · 글 비밀번호(확인용)                      → board_edit
+  //   공지 쓰기·고치기: 제목 · 내용. 로그인한 관리자만 한다                  → board_notice_write, board_edit_session
+  function showWrite(editing) {
+    var old = editing ? editing.post : null;
+    // 관리자 표로 하는 일: 공지 쓰기, 공지 고치기
+    var asAdmin = editing ? old.board === 'notice' : isNotice;
+    if (asAdmin && !adminToken) {
+      show(backLink(), statusLine(text.noticeOnly, true), adminLine());
+      return;
+    }
+
     var title = field({ name: 'title', label: text.fTitle, max: 120 });
-    var author = field({ name: 'author', label: text.fAuthor, hint: text.fAuthorHint, max: 30, autocomplete: 'nickname' });
-    var password = field({ name: 'password', label: text.fPassword, hint: text.fPasswordHint, type: 'password', max: 72, autocomplete: 'new-password' });
+    var author = editing || asAdmin ? null
+      : field({ name: 'author', label: text.fAuthor, hint: text.fAuthorHint, max: 30, autocomplete: 'nickname' });
+    var password = asAdmin ? null
+      : editing
+        ? field({ name: 'password', label: text.fEditPassword, hint: text.fEditPasswordHint, type: 'password', max: 72, autocomplete: 'off' })
+        : field({ name: 'password', label: text.fPassword, hint: text.fPasswordHint, type: 'password', max: 72, autocomplete: 'new-password' });
     var body = field({ name: 'body', label: text.fBody, rows: 10, max: 5000 });
+    if (editing) {
+      title.input.value = old.title || '';
+      body.input.value = old.body || '';
+    }
+    var firstTitle = title.input.value;
+    var firstBody = body.input.value;
 
     var secret = null;
     var secretWrap = null;
-    if (isInquiry) {
+    if (isInquiry && !editing) {
       secret = el('input', { id: 'bf-secret', name: 'secret', type: 'checkbox' });
       secretWrap = el('div', { class: 'field field-check' }, [
         secret,
@@ -1200,35 +1256,54 @@
       trap
     ]);
 
-    var button = el('button', { class: 'btn btn-primary', type: 'submit', text: text.submit });
+    var submitText = editing ? text.editSave : text.submit;
+    var button = el('button', { class: 'btn btn-primary', type: 'submit', text: submitText });
+    var cancel = el('a', { class: 'btn btn-quiet', href: editing ? '?id=' + editing.id : './', text: text.cancel });
     var status = statusLine('');
     var form = el('form', { class: 'form-grid', novalidate: true }, [
       title.wrap,
-      author.wrap,
-      password.wrap,
+      author ? author.wrap : null,
+      editing || !password ? null : password.wrap,
       body.wrap,
+      editing && password ? password.wrap : null,   // 고칠 때는 비밀번호를 맨 끝에서 묻는다
       secretWrap,
       trapWrap,
-      el('ul', { class: 'form-note' }, text.notes.map(function (note) { return el('li', { text: note }); }).concat([
+      // 공지에는 손님 글에 붙는 안내(개인정보, 저장 위치)가 없다
+      asAdmin ? null : el('ul', { class: 'form-note' }, text.notes.map(function (note) { return el('li', { text: note }); }).concat([
         el('li', {}, [el('a', { href: '../privacy/', text: text.privacy })])
       ])),
-      el('div', { class: 'board-actions' }, [
-        button,
-        el('a', { class: 'btn btn-quiet', href: './', text: text.cancel })
-      ]),
+      el('div', { class: 'board-actions' }, [button, cancel]),
       status
     ]);
 
-    // 제목이나 내용을 쓰다가 페이지를 떠나려 하면 브라우저가 한 번 물어본다 (새로 고침, 탭 닫기, 다른 링크).
+    // 제목이나 내용을 쓰다가(고칠 때는 바꾸다가) 페이지를 떠나려 하면 브라우저가 한 번 물어본다 (새로 고침, 탭 닫기, 다른 링크).
     // 글을 올렸을 때와 취소를 눌렀을 때는 묻지 않는다
     var leaving = false;
     window.addEventListener('beforeunload', function (e) {
       if (leaving || !form.isConnected) return;
-      if (!title.input.value.trim() && !body.input.value.trim()) return;
+      if (title.input.value.trim() === firstTitle.trim() && body.input.value.trim() === firstBody.trim()) return;
       e.preventDefault();
       e.returnValue = '';
     });
-    form.querySelector('.board-actions a').addEventListener('click', function () { leaving = true; });
+    cancel.addEventListener('click', function (e) {
+      leaving = true;
+      if (!editing) return;
+      // 고치기를 그만두면 페이지를 다시 읽지 않고 보던 글로 돌아간다 (비밀글의 비밀번호를 다시 묻지 않는다)
+      e.preventDefault();
+      drawPost(editing.id, old);
+    });
+
+    function fail(message) {
+      status.textContent = message;
+      status.classList.add('is-error');
+      button.disabled = false;
+      button.textContent = submitText;
+    }
+    // 관리자 로그인이 끝났을 때: 로그인을 풀고, 쓰던 글은 그대로 둔 채 알린다
+    function expired() {
+      adminExpired();
+      fail(text.adminExpired);
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1236,17 +1311,16 @@
 
       var values = {
         title: title.input.value.trim(),
-        author: author.input.value.trim(),
-        password: password.input.value,
+        author: author ? author.input.value.trim() : '',
+        password: password ? password.input.value : '',
         body: body.input.value.trim()
       };
-      // boards.sql 의 길이 제한과 같은 기준
-      var checks = [
-        [title.input, values.title.length >= 2, text.eTitle],
-        [author.input, values.author.length >= 1, text.eAuthor],
-        [password.input, values.password.length >= 4, text.ePassword],
-        [body.input, values.body.length >= 5, text.eBody]
-      ];
+      // boards.sql 의 길이 제한과 같은 기준. 칸이 화면에 놓인 순서대로 본다
+      var checks = [[title.input, values.title.length >= 2, text.eTitle]];
+      if (author) checks.push([author.input, values.author.length >= 1, text.eAuthor]);
+      if (password && !editing) checks.push([password.input, values.password.length >= 4, text.ePassword]);
+      checks.push([body.input, values.body.length >= 5, text.eBody]);
+      if (password && editing) checks.push([password.input, values.password.length >= 1, text.ePassword]);
       var firstBad = null;
       checks.forEach(function (check) {
         setError(check[0], check[1] ? '' : check[2]);
@@ -1267,7 +1341,50 @@
       }
 
       button.disabled = true;
-      button.textContent = text.submitting;
+      button.textContent = editing ? text.editSaving : text.submitting;
+
+      if (editing) {
+        var call = asAdmin
+          ? rpc('board_edit_session', { p_id: editing.id, p_token: adminToken, p_title: values.title, p_body: values.body })
+          : rpc('board_edit', { p_id: editing.id, p_password: values.password, p_title: values.title, p_body: values.body });
+        call.then(function (result) {
+          if (result === 'OK') {
+            leaving = true;
+            window.scrollTo(0, 0);
+            // 고친 글을 다시 읽는다. 비밀글은 방금 넣은 비밀번호로 연다
+            showPost(editing.id, asAdmin ? null : values.password);
+            return;
+          }
+          if (result === 'EXPIRED') { expired(); return; }
+          if (result === 'WRONG') {
+            button.disabled = false;
+            button.textContent = submitText;
+            setError(password.input, text.wrongPassword);
+            password.input.focus();
+            return;
+          }
+          fail(result === 'ANSWERED' ? text.editAnswered : result === 'NOT_FOUND' ? text.notFound : text.editFailed);
+        }).catch(function () {
+          fail(text.editFailed);
+        });
+        return;
+      }
+
+      if (asAdmin) {
+        rpc('board_notice_write', { p_token: adminToken, p_title: values.title, p_body: values.body, p_lang: lang }).then(function (data) {
+          if (data.status === 'OK') {
+            leaving = true;
+            window.location.href = '?id=' + data.id;
+            return;
+          }
+          if (data.status === 'EXPIRED') { expired(); return; }
+          fail(text.writeFailed);
+        }).catch(function () {
+          fail(text.writeFailed);
+        });
+        return;
+      }
+
       rpc('board_write', {
         p_board: board,
         p_title: values.title,
@@ -1280,23 +1397,25 @@
         leaving = true;
         window.location.href = '?id=' + newId;
       }).catch(function (error) {
-        status.textContent = error.message === 'RATE_LIMIT' ? text.rateLimit : text.writeFailed;
-        status.classList.add('is-error');
-        button.disabled = false;
-        button.textContent = text.submit;
+        fail(error.message === 'RATE_LIMIT' ? text.rateLimit : text.writeFailed);
       });
     });
 
-    show(backLink(), el('h2', { class: 'board-form-title', text: text.writeTitle }), form);
+    show(backLink(), el('h2', { class: 'board-form-title', text: editing ? text.edit : text.writeTitle }), form);
+    if (editing) {
+      document.title = text.edit + ' | ' + pageTitle;
+      window.scrollTo(0, 0);
+      title.input.focus();
+    }
   }
 
   // ── 시작 ───────────────────────────────
 
   var postId = parseInt(params.get('id'), 10);
-  // 주소에 맞는 화면을 그린다. 관리자가 로그인하거나 로그아웃하면 다시 부른다
   // 페이지의 원래 제목 (예: 커뮤니티 | (주)엠송삼사). 글 하나를 볼 때 그 앞에 글 제목을 붙인다
   var pageTitle = document.title;
 
+  // 주소에 맞는 화면을 그린다. 관리자가 로그인하거나 로그아웃하면 다시 부른다
   function start() {
     if (params.get('write')) showWrite();
     else if (postId > 0) showPost(postId);
