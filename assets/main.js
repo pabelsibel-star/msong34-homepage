@@ -482,7 +482,12 @@ document.getElementById('year').textContent = new Date().getFullYear();
     win.setAttribute('viewBox', '0 0 104 104');
     var inner = document.createElementNS(ns, 'g');
     win.appendChild(inner);
-    group.appendChild(win);
+    // 창문을 묶음 하나로 싼다. 칸이 기둥처럼 솟을 때 아래의 묶음이 이 묶음을 같이 올린다 (data-at 은 '가로 번호,세로 번호')
+    var wrap = document.createElementNS(ns, 'g');
+    wrap.setAttribute('class', 'netmap__peek-win');
+    wrap.setAttribute('data-at', Math.round(x / 130) + ',' + Math.round(y / 130));
+    wrap.appendChild(win);
+    group.appendChild(wrap);
     holes += '<rect x="' + x + '" y="' + y + '" width="104" height="104"/>';
     return { inner: inner, busy: false };
   });
@@ -725,7 +730,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
   var busy = false;
   function tick() {
     var wait = 600;   // 쉬는 동안에는 0.6초 뒤에 다시 본다
-    if (!busy && !document.hidden && !map.matches(':hover')) {
+    // 글자 칸이 기둥처럼 솟아 있는 동안(is-up, 아래의 묶음이 붙인다)에는 기다린다
+    if (!busy && !document.hidden && !map.matches(':hover') && !map.querySelector('.netmap__mover.is-up')) {
       busy = true;
       var run = move();
       run.onfinish = run.oncancel = function () { busy = false; };
@@ -764,4 +770,156 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
     window.setTimeout(tick, 2000);
   }, 2000);
+})();
+
+// 홈 카드의 칸 열다섯 개가 기둥처럼 솟았다 꺼진다. 칸의 윗면(지금의 칸 그대로)이 왼쪽 위로 조금 올라가고,
+// 그 오른쪽과 아래쪽에 어두운 옆면 둘이 생겨서 위에서 비스듬히 내려다본 기둥으로 보인다. 평소의 판은 전과 같이 평평하다.
+//   하나씩: 0.9~1.8초마다 아무 칸 하나가 솟았다가 꺼진다
+//   물결: 가끔(네 번에 한 번) 가로줄 하나나 세로줄 하나가 차례로 솟았다가 꺼진다
+// 빈 칸은 그 위의 창문 그림도 같이 올라간다. 글자 칸은 자리를 바꾸는 중에는 솟지 않고, 솟아 있는 동안에는 자리를 바꾸지 않는다
+// (.netmap__mover 의 is-up 을 위의 자리 바꾸기가 본다). 큰 그림이나 한 줄 그림이 지나가는 동안에는 새로 솟지 않는다.
+// 옆면은 폭(또는 높이)이 1 인 네모를 45도로 기울이고 솟은 높이만큼 늘인 것이다 (style.css 의 .netmap__side).
+// 움직임을 줄인 사람에게는 하지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
+(function () {
+  var map = document.querySelector('.netmap');
+  var cells = map ? map.querySelector('.netmap__cells') : null;
+  if (!map || !cells || !map.animate || !window.matchMedia) return;
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+  var ns = 'http://www.w3.org/2000/svg';
+  var SIZE = 104, STEP = 130;
+  function make(tag, attrs) {
+    var node = document.createElementNS(ns, tag);
+    Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    return node;
+  }
+  // 옆면 하나: 칸의 파란색(칸과 같은 진하기) 위에 어두운 색을 덮는다. 네모는 윗면 밑으로 조금 더 들어가서 틈이 보이지 않는다
+  function side(kind, opacity) {
+    var g = make('g', { class: 'netmap__side netmap__side--' + kind });
+    var size = kind === 'right' ? { width: 1.12, height: SIZE } : { width: SIZE, height: 1.12 };
+    var blue = make('rect', size), shade = make('rect', size);
+    blue.setAttribute('class', 'netmap__side-blue');
+    blue.setAttribute('fill-opacity', opacity);
+    shade.setAttribute('class', 'netmap__side-shade');
+    g.appendChild(blue);
+    g.appendChild(shade);
+    return g;
+  }
+  // 솟은 높이 h 일 때의 옆면 모양. x, y 는 칸의 왼쪽 위 귀퉁이
+  function rightAt(x, y, h) { return 'translate(' + (x + SIZE) + 'px, ' + y + 'px) skewY(45deg) scaleX(' + (-h) + ')'; }
+  function bottomAt(x, y, h) { return 'translate(' + x + 'px, ' + (y + SIZE) + 'px) skewX(45deg) scaleY(' + (-h) + ')'; }
+  function topAt(h) { return 'translate(' + (-h) + 'px, ' + (-h) + 'px)'; }
+
+  var spots = {};   // 자리 열다섯 곳. 이름은 '가로 번호,세로 번호' (0,0 이 왼쪽 위)
+  function key(x, y) { return Math.round(x / STEP) + ',' + Math.round(y / STEP); }
+
+  // 빈 칸 열 개: 옆면과 받침을 칸들 밑에 넣는다. 받침은 윗면과 같이 움직이는 바탕색 네모로, 연한 칸 밑으로 옆면이 비치지 않게 한다
+  var under = document.createDocumentFragment();
+  Array.prototype.forEach.call(cells.querySelectorAll('.netmap__cell'), function (cell) {
+    var x = parseFloat(cell.getAttribute('x')), y = parseFloat(cell.getAttribute('y'));
+    var opacity = cell.classList.contains('netmap__cell--s') ? 0.45 : cell.classList.contains('netmap__cell--x') ? 0.72 : 1;
+    var right = side('right', opacity), bottom = side('bottom', opacity);
+    var pad = make('rect', { x: x, y: y, width: SIZE, height: SIZE, class: 'netmap__pad' });
+    under.appendChild(bottom);
+    under.appendChild(right);
+    under.appendChild(pad);
+    spots[key(x, y)] = { x: x, y: y, right: right, bottom: bottom, tops: [pad, cell], up: false };
+  });
+  cells.insertBefore(under, cells.firstChild);
+  // 창문(그림이 지나가는 자리)은 위의 창문 그림 묶음이 만든다. 칸과 같이 올라가게 한다
+  Array.prototype.forEach.call(map.querySelectorAll('.netmap__peek-win'), function (win) {
+    var spot = spots[win.getAttribute('data-at')];
+    if (spot) spot.tops.push(win);
+  });
+  Object.keys(spots).forEach(function (name) {
+    var s = spots[name];
+    s.right.style.transform = rightAt(s.x, s.y, 0);
+    s.bottom.style.transform = bottomAt(s.x, s.y, 0);
+  });
+
+  // 글자 칸 다섯 개: 옮기는 묶음(.netmap__mover) 안, 칸 밑에 옆면을 넣는다. 묶음은 자리 바꾸기가 만든 뒤에야 있다
+  var movers = null;
+  function findMovers() {
+    var found = map.querySelectorAll('.netmap__mover');
+    if (found.length !== 5) return;
+    movers = Array.prototype.map.call(found, function (mover) {
+      var box = mover.querySelector('.netmap__box');
+      var x = parseFloat(box.getAttribute('x')), y = parseFloat(box.getAttribute('y'));
+      var right = side('right', 1), bottom = side('bottom', 1);
+      right.style.transform = rightAt(x, y, 0);
+      bottom.style.transform = bottomAt(x, y, 0);
+      mover.insertBefore(right, mover.firstChild);
+      mover.insertBefore(bottom, mover.firstChild);
+      return { x: x, y: y, right: right, bottom: bottom, tops: [mover.lastChild], up: false, mover: mover };
+    });
+  }
+  function moving() {
+    return movers.some(function (m) { return m.mover.getAnimations().length > 0; });
+  }
+  // 그 자리에 지금 앉아 있는 것: 빈 칸이거나, 그 자리의 글자 칸. 솟을 수 없으면 null
+  var SEATS = ['0,0', '4,0', '0,2', '4,2', '2,1'];   // 자리 바꾸기의 자리 번호(data-seat)와 같은 차례
+  function spotAt(name) {
+    if (spots[name]) return spots[name].up ? null : spots[name];
+    var seat = SEATS.indexOf(name);
+    if (seat < 0 || !movers || moving()) return null;
+    for (var i = 0; i < movers.length; i++) {
+      if (movers[i].mover.getAttribute('data-seat') === String(seat)) return movers[i].up ? null : movers[i];
+    }
+    return null;
+  }
+
+  var POP = 'cubic-bezier(0.2, 1.4, 0.4, 1)', DROP = 'cubic-bezier(0.5, 0, 0.8, 0.5)';
+  var upCount = 0;
+  // 한 칸이 솟았다가 꺼진다. h 는 높이, hold 는 솟아 있는 시간, delay 는 기다렸다 솟는 시간
+  function rise(spot, h, hold, delay) {
+    var total = 320 + hold + 420, a = 320 / total, b = (320 + hold) / total;
+    function keys(at) {
+      return [
+        { transform: at(0), easing: POP },
+        { transform: at(h), offset: a },
+        { transform: at(h), offset: b, easing: DROP },
+        { transform: at(0) }
+      ];
+    }
+    var timing = { duration: total, delay: delay || 0 };
+    spot.up = true;
+    upCount++;
+    if (spot.mover) spot.mover.classList.add('is-up');
+    spot.tops.forEach(function (top) { top.animate(keys(topAt), timing); });
+    spot.right.animate(keys(function (v) { return rightAt(spot.x, spot.y, v); }), timing);
+    var run = spot.bottom.animate(keys(function (v) { return bottomAt(spot.x, spot.y, v); }), timing);
+    run.onfinish = run.oncancel = function () {
+      spot.up = false;
+      upCount--;
+      if (spot.mover) spot.mover.classList.remove('is-up');
+    };
+  }
+
+  function pick(n) { return Math.floor(Math.random() * n); }
+  function passing() {   // 큰 그림이나 한 줄 그림이 지나가는 중
+    return !!map.querySelector('.netmap__peek-big > *, .netmap__peek-line > *');
+  }
+  var count = 0;
+  function tick() {
+    window.setTimeout(tick, 900 + pick(900));
+    if (document.hidden || map.matches(':hover') || passing() || upCount > 3) return;
+    if (!movers) findMovers();
+    count++;
+    if (count % 4 === 0) {
+      // 물결: 가로줄(다섯 칸)이나 세로줄(세 칸) 하나. 어느 끝에서 시작할지도 무작위다
+      var names = [];
+      if (Math.random() < 0.6) { var r = pick(3); for (var c = 0; c < 5; c++) names.push(c + ',' + r); }
+      else { var col = pick(5); for (var row = 0; row < 3; row++) names.push(col + ',' + row); }
+      if (Math.random() < 0.5) names.reverse();
+      names.forEach(function (name, i) {
+        var spot = spotAt(name);
+        if (spot) rise(spot, 14, 260, i * 90);
+      });
+      return;
+    }
+    var one = spotAt(pick(5) + ',' + pick(3));
+    if (one) rise(one, 12 + pick(5), 300 + pick(700), 0);
+  }
+  // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
+  window.setTimeout(tick, 3200);
 })();

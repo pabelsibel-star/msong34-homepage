@@ -415,6 +415,8 @@ a { color: inherit; }
   display: block;
   width: 100%;
   height: auto;
+  /* 맨 윗줄과 맨 왼쪽 줄의 칸이 기둥처럼 솟을 때 판 밖으로 조금 나간다 */
+  overflow: visible;
   font-family: var(--font);
   /* --tilt-x, --tilt-y 는 main.js 가 마우스 위치에 맞춰 넣는다 */
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
@@ -504,6 +506,13 @@ a { color: inherit; }
 /* 글자 칸 다섯 개는 서로 자리를 바꾼다 (main.js). .netmap__mover 는 칸을 옮기는 묶음이고,
    .netmap__seat 는 칸이 떠난 동안 그 자리에 보이는 빈 칸이다 */
 .netmap__seat { fill: var(--card-cell); }
+/* 칸이 기둥처럼 솟을 때의 옆면 (main.js). 칸과 같은 파란색 위에 어두운 색을 덮는다: 오른쪽 면은 조금, 아래쪽 면은 더 어둡다.
+   .netmap__pad 는 윗면 밑에 깔리는 바탕색 네모다 (연한 칸 밑으로 옆면이 비치지 않게) */
+.netmap__side { pointer-events: none; }
+.netmap__side-blue { fill: var(--card-cell); }
+.netmap__side-shade { fill: #04204f; opacity: 0.3; }
+.netmap__side--bottom .netmap__side-shade { opacity: 0.52; }
+.netmap__pad { fill: var(--paper); }
 
 @media (prefers-reduced-motion: no-preference) {
   .netmap__ripple { animation: netmap-ripple 3.2s ease-out infinite; }
