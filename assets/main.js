@@ -356,11 +356,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
 })();
 
 // 첫 화면 연결 그림: 글자가 없는 빈 칸 열 개는 창문이다. 창문 밖으로 무언가 지나가듯 그림이 비쳤다 사라진다.
-// 그림은 또렷하지 않다 (style.css 의 .netmap__peek 가 흐리고 옅게 한다). 지나가는 방식은 넷이고 그때그때 무작위로 고른다:
+// 그림은 또렷하지 않다 (style.css 의 .netmap__peek 가 흐리고 옅게 한다). 지나가는 방식은 다섯이고 그때그때 무작위로 고른다:
 //   머묾: 옆에서 들어와 잠깐 머물다 반대쪽으로 나간다
 //   스침: 멈추지 않고 빠르게 휙 지나간다
 //   번짐: 제자리에서 서서히 떠올랐다가 서서히 꺼진다
-//   큰 그림: 판만 한 크기로 키운 그림 한 장이 모든 창문에 걸쳐 옆으로 길게 지나간다 (가끔 한 번. 그동안 작은 그림은 쉰다)
+//   큰 그림: 판만 한 크기로 키운 그림 한 장이 모든 창문에 걸쳐 길게 지나간다 (가끔 한 번. 그동안 작은 그림은 쉰다).
+//            가는 쪽은 여덟 가지다: 오른쪽, 왼쪽, 아래, 위, 그리고 대각선 넷
+//   한 줄: 작은 그림 한 장이 가로줄 하나를 왼쪽에서 오른쪽으로(또는 반대로), 세로줄 하나를 위에서 아래로(또는 반대로)
+//          창문에서 창문으로 이어 지나간다 (3~7초마다 한 번)
 // 어느 칸에 어느 그림이 나올지도 무작위다. 작은 그림은 한 번에 넷까지 보인다.
 // 그림은 여기서 직접 그린 것이다 (화면 조각, 도형, 그래프). 한 장이 칸과 같은 104 × 104 이다.
 // 움직임을 줄인 사람에게는 나오지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
@@ -430,9 +433,12 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // 큰 그림의 자리: 모든 창문에 걸친다. 창문 밖(칸 사이, 글자 칸)은 clipPath 가 가린다
   var wide = document.createElementNS(ns, 'g');
   wide.setAttribute('class', 'netmap__peek-wide');
-  wide.innerHTML = '<defs><clipPath id="netmap-peek-holes">' + holes + '</clipPath></defs><g clip-path="url(#netmap-peek-holes)"><g></g></g>';
+  // 안쪽 묶음은 둘이다: 큰 그림의 것, 한 줄을 지나가는 작은 그림의 것
+  wide.innerHTML = '<defs><clipPath id="netmap-peek-holes">' + holes + '</clipPath></defs>' +
+    '<g clip-path="url(#netmap-peek-holes)"><g class="netmap__peek-big"></g><g class="netmap__peek-line"></g></g>';
   group.appendChild(wide);
   var wideInner = wide.lastChild.firstChild;
+  var lineInner = wide.lastChild.lastChild;
   // 칸 바로 위, 물결과 선의 아래에 둔다
   cells.parentNode.insertBefore(group, cells.nextSibling);
 
@@ -441,6 +447,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
   var MAX = 4;
   var wideOn = false;     // 큰 그림이 지나가는 중
   var wideAt = 0;         // 다음 큰 그림을 보일 때 (ms, performance.now 기준)
+  var lineOn = false;     // 작은 그림이 한 줄을 지나가는 중
+  var lineAt = 0;         // 다음에 한 줄을 지나가게 할 때
   var SLIDE = 'cubic-bezier(0.2, 0.8, 0.2, 1)', LEAVE = 'cubic-bezier(0.8, 0, 0.8, 0.2)';
 
   // 작은 그림 한 장이 지나가는 방식. 머묾 45%, 스침 25%, 번짐 30%
@@ -471,15 +479,28 @@ document.getElementById('year').textContent = new Date().getFullYear();
     ] };
   }
 
-  // 큰 그림: 104 짜리 그림을 3.5배(판의 높이 364)로 키워 판 왼쪽 밖에서 오른쪽 밖으로(또는 반대로) 보낸다
+  // 큰 그림: 104 짜리 그림을 3.5배(364, 판의 높이)로 키워 판의 한쪽 밖에서 맞은쪽 밖으로 보낸다.
+  // 가는 쪽은 여덟 가지 가운데 무작위로 고른다. 바로 앞 번과 같은 쪽은 고르지 않는다
+  var lastWay = -1;
   function passWide() {
-    var left = -364, right = 624, back = Math.random() < 0.5;
+    var L = -364, R = 624, T = -364, B = 364;   // 그림의 왼쪽 위 귀퉁이가 판 밖에 있는 자리 (왼쪽, 오른쪽, 위, 아래)
+    var mid = pick(261);                        // 위아래로 갈 때의 가로 자리 (0 ~ 624 - 364)
+    var ways = [
+      [L, 0, R, 0], [R, 0, L, 0],               // 오른쪽으로, 왼쪽으로
+      [mid, T, mid, B], [mid, B, mid, T],       // 아래로, 위로
+      [L, T, R, B], [R, T, L, B],               // 왼쪽 위에서 오른쪽 아래로, 오른쪽 위에서 왼쪽 아래로
+      [L, B, R, T], [R, B, L, T]                // 왼쪽 아래에서 오른쪽 위로, 오른쪽 아래에서 왼쪽 위로
+    ];
+    var w = pick(ways.length);
+    if (w === lastWay) w = (w + 1 + pick(ways.length - 1)) % ways.length;
+    lastWay = w;
+    var way = ways[w];
     wideOn = true;
     wideInner.innerHTML = pictures[pick(pictures.length)];
     var run = wideInner.animate([
-      { transform: 'translateX(' + (back ? right : left) + 'px) scale(3.5)' },
-      { transform: 'translateX(' + (back ? left : right) + 'px) scale(3.5)' }
-    ], { duration: 2400 + pick(800), easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'both' });
+      { transform: 'translate(' + way[0] + 'px, ' + way[1] + 'px) scale(3.5)' },
+      { transform: 'translate(' + way[2] + 'px, ' + way[3] + 'px) scale(3.5)' }
+    ], { duration: 2400 + pick(800), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' });
     run.onfinish = run.oncancel = function () {
       wideInner.innerHTML = '';
       wideOn = false;
@@ -487,13 +508,42 @@ document.getElementById('year').textContent = new Date().getFullYear();
     };
   }
 
+  // 한 줄: 작은 그림(104) 한 장이 가로줄이나 세로줄 하나를 끝에서 끝까지 지나간다. 창문(빈 칸)을 지날 때만 보인다.
+  // 세로줄은 빈 칸이 둘 넘게 있는 가운데 세 줄만 쓴다 (맨 왼쪽과 맨 오른쪽 줄에는 빈 칸이 하나뿐이다)
+  function passLine() {
+    var back = Math.random() < 0.5, from, to, time;
+    if (Math.random() < 0.5) {
+      var y = pick(3) * 130;                    // 가로줄 셋 가운데 하나
+      from = [back ? 624 : -104, y];
+      to = [back ? -104 : 624, y];
+      time = 1500 + pick(700);
+    } else {
+      var x = (1 + pick(3)) * 130;              // 세로줄 가운데 셋 가운데 하나
+      from = [x, back ? 364 : -104];
+      to = [x, back ? -104 : 364];
+      time = 1100 + pick(500);
+    }
+    lineOn = true;
+    lineInner.innerHTML = pictures[pick(pictures.length)];
+    var run = lineInner.animate([
+      { transform: 'translate(' + from[0] + 'px, ' + from[1] + 'px)' },
+      { transform: 'translate(' + to[0] + 'px, ' + to[1] + 'px)' }
+    ], { duration: time, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' });
+    run.onfinish = run.oncancel = function () {
+      lineInner.innerHTML = '';
+      lineOn = false;
+      lineAt = performance.now() + 3000 + pick(4000);   // 다음 것은 3~7초 뒤
+    };
+  }
+
   function pass() {
     if (document.hidden || map.matches(':hover') || wideOn) return;
     // 큰 그림을 보일 때가 되면 작은 그림을 더 내지 않고, 다 나간 뒤에 큰 그림을 보낸다
     if (performance.now() > wideAt) {
-      if (!showing.length) passWide();
+      if (!showing.length && !lineOn) passWide();
       return;
     }
+    if (!lineOn && performance.now() > lineAt) passLine();
     var free = wins.filter(function (w) { return !w.busy; });
     if (showing.length >= MAX || !free.length) return;
     var win = free[pick(free.length)];
@@ -503,16 +553,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
     win.busy = true;
     showing.push(n);
     win.inner.innerHTML = pictures[n];
-    var run = win.inner.animate(how.keys, { duration: how.total, fill: 'both' });
+    var run = win.inner.animate(how.keys, { duration: how.total });
     run.onfinish = run.oncancel = function () {
       win.inner.innerHTML = '';
       win.busy = false;
       showing.splice(showing.indexOf(n), 1);
     };
   }
-  // 판의 칸이 다 나타난 뒤(2초)부터 0.28초마다 하나씩 시도한다. 첫 큰 그림은 그로부터 5초 뒤다
+  // 판의 칸이 다 나타난 뒤(2초)부터 0.28초마다 하나씩 시도한다. 첫 한 줄은 그로부터 2.5초 뒤, 첫 큰 그림은 6초 뒤다
   window.setTimeout(function () {
-    wideAt = performance.now() + 5000;
+    lineAt = performance.now() + 2500;
+    wideAt = performance.now() + 6000;
     window.setInterval(pass, 280);
   }, 2000);
 })();

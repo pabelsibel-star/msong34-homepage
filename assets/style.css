@@ -453,8 +453,9 @@ a { color: inherit; }
  */
 .netmap__peek { pointer-events: none; opacity: 0.5; }
 .netmap__peek svg > g { filter: blur(2.2px) saturate(0.55); transform-box: fill-box; transform-origin: center; }
-/* 모든 창문에 걸쳐 지나가는 큰 그림. 크게 키운 만큼 더 흐리다 */
-.netmap__peek-wide > g > g { filter: blur(5px) saturate(0.55); }
+/* 모든 창문에 걸쳐 지나가는 큰 그림. 크게 키운 만큼 더 흐리다. 한 줄을 지나가는 작은 그림은 창문의 작은 그림만큼만 흐리다 */
+.netmap__peek-big { filter: blur(5px) saturate(0.55); }
+.netmap__peek-line { filter: blur(2.2px) saturate(0.55); }
 .netmap__peek text { font-family: var(--font); }
 .netmap__ripple {
   fill: none;
