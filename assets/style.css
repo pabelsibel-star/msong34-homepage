@@ -513,6 +513,10 @@ a { color: inherit; }
 .netmap__side-shade { fill: #04204f; opacity: 0.3; }
 .netmap__side--bottom .netmap__side-shade { opacity: 0.52; }
 .netmap__pad { fill: var(--paper); }
+/* 마우스를 올렸을 때의 점이 솟을 때: 막 안의 옆면(--hole)은 그 자리에 그림이 보이게 하고, 그 위의 옆면(--shade)은 어둡게 덮는다 */
+.netmap__mark-sides--hole rect { fill: #fff; }
+.netmap__mark-sides--shade rect { fill: #000; opacity: 0.3; }
+.netmap__mark-sides--shade .netmap__side--bottom rect { opacity: 0.52; }
 
 @media (prefers-reduced-motion: no-preference) {
   .netmap__ripple { animation: netmap-ripple 3.2s ease-out infinite; }
@@ -587,6 +591,7 @@ a { color: inherit; }
  *      (왼쪽 기둥 아래에서 위로, 가운데 꺾임, 오른쪽 기둥 위에서 아래로. --j 가 차례). 그림은 가리지 않고 비친다.
  *   2. 그림이 머리글의 회사 표시처럼 옆으로 싹 밀려 다음 앱 그림으로 바뀐다. 점이 꺼지거나 다른 색으로 덮이지 않는다.
  * 표시(.netmap__mark)는 main.js 가 그려 넣는다. 흐리게 덮는 것이 없어서 그림이 선명하다.
+ * 그동안 점들은 기둥처럼 물결치며 솟았다 꺼진다 (main.js 의 기둥 묶음. 옆면은 .netmap__side).
  * 판이 마우스를 따라 기울어지는 것은 그대로다. 마우스가 없는 기기와 움직임을 줄인 사람에게는 나오지 않는다.
  */
 .netmap__mark { visibility: hidden; }

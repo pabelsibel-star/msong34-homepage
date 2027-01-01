@@ -96,12 +96,13 @@
   var cols = 5;
   cells.forEach(function (c, i) {
     var at = ' x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '"';
-    stamps += '<rect' + at + ' style="--i:' + i + '"/>';
+    // 점마다 묶음(.netmap__lift)으로 싼다. 점이 기둥처럼 솟을 때 아래의 기둥 묶음이 이 묶음을 올린다 (data-at 은 '가로 번호,세로 번호')
+    stamps += '<g class="netmap__lift" data-at="' + (i % cols) + ',' + Math.floor(i / cols) + '"><rect' + at + ' style="--i:' + i + '"/></g>';
   });
   order.forEach(function (rc, j) {
     var c = cells[rc[0] * cols + rc[1]];
     if (!c || c.faint) return; // M 의 점이 아니면 그리지 않는다
-    strokes += '<rect x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '" style="--j:' + j + '"/>';
+    strokes += '<g class="netmap__lift" data-at="' + rc[1] + ',' + rc[0] + '"><rect x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '" style="--j:' + j + '"/></g>';
   });
 
   // 그림 띠: 한 칸이 판만 한 크기(624 × 364)이고 네 앱의 그림이 한 칸씩 들어간다.
@@ -125,8 +126,11 @@
     '<rect width="' + W + '" height="' + H + '" class="netmap__mark-back"/>' +
     // 그림을 가리는 막: 흰 네모(점)가 찍힌 자리만 그림이 보인다. 그래서 점이 찍힐 때 색 바탕 없이 그림이 바로 나온다
     '<mask id="netmap-mark-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '">' +
-    '<g class="netmap__stamps">' + stamps + '</g></mask>' +
+    // 점이 기둥처럼 솟을 때의 옆면이 들어갈 자리 둘 (아래의 기둥 묶음이 채운다):
+    // 막 안의 것(--hole)은 옆면 자리에도 그림이 보이게 하고, 그림 위의 것(--shade)은 그 자리를 어둡게 덮는다
+    '<g class="netmap__stamps">' + stamps + '</g><g class="netmap__mark-sides netmap__mark-sides--hole"></g></mask>' +
     '<g class="netmap__show" mask="url(#netmap-mark-holes)"><g class="netmap__film">' + film + '</g></g>' +
+    '<g class="netmap__mark-sides netmap__mark-sides--shade"></g>' +
     // 그림 위를 지나가는 M
     '<g class="netmap__fx"><g class="netmap__m">' + strokes + '</g></g>';
   // 판의 맨 위에 둔다
@@ -488,7 +492,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
     wrap.setAttribute('data-at', Math.round(x / 130) + ',' + Math.round(y / 130));
     wrap.appendChild(win);
     group.appendChild(wrap);
-    holes += '<rect x="' + x + '" y="' + y + '" width="104" height="104"/>';
+    // data-at 은 위의 창문 묶음과 같다: 칸이 솟으면 큰 그림의 창도 같이 올라간다
+    holes += '<rect data-at="' + Math.round(x / 130) + ',' + Math.round(y / 130) + '" x="' + x + '" y="' + y + '" width="104" height="104"/>';
     return { inner: inner, busy: false };
   });
   // 큰 그림의 자리: 모든 창문에 걸친다. 창문 밖(칸 사이, 글자 칸)은 clipPath 가 가린다
@@ -774,12 +779,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 // 홈 카드의 칸 열다섯 개가 기둥처럼 솟았다 꺼진다. 칸의 윗면(지금의 칸 그대로)이 왼쪽 위로 조금 올라가고,
 // 그 오른쪽과 아래쪽에 어두운 옆면 둘이 생겨서 위에서 비스듬히 내려다본 기둥으로 보인다. 평소의 판은 전과 같이 평평하다.
-//   하나씩: 0.9~1.8초마다 아무 칸 하나가 솟았다가 꺼진다
-//   물결: 가끔(네 번에 한 번) 가로줄 하나나 세로줄 하나가 차례로 솟았다가 꺼진다
-// 빈 칸은 그 위의 창문 그림도 같이 올라간다. 글자 칸은 자리를 바꾸는 중에는 솟지 않고, 솟아 있는 동안에는 자리를 바꾸지 않는다
-// (.netmap__mover 의 is-up 을 위의 자리 바꾸기가 본다). 큰 그림이나 한 줄 그림이 지나가는 동안에는 새로 솟지 않는다.
+//   하나씩: 1.2~2.2초마다 아무 칸 하나가 솟았다가 꺼진다
+//   물결: 아래 셋이 차례로 되풀이된다. 하나가 끝나고 0.4~1초 뒤에 다음 것이 나온다
+//     1. 가로줄 하나가 칸에서 칸으로 차례로 솟았다가 꺼진다
+//     2. 세로줄 하나가 그렇게 한다
+//     3. 파도: 판 전체(열다섯 칸)를 한 방향으로 쓸고 간다. 방향은 여덟 가지(좌우, 위아래, 대각선 넷)이고 바로 앞 번과 다르게 고른다
+// 솟을 때도 꺼질 때도 천천히 시작해서 천천히 멈춘다 (튀어 오르지 않는다).
+// 빈 칸은 그 위의 창문 그림과 큰 그림의 창도 같이 올라간다. 글자 칸은 자리를 바꾸는 중에는 솟지 않고, 솟아 있는 동안에는 자리를 바꾸지 않는다
+// (.netmap__mover 의 is-up 을 위의 자리 바꾸기가 본다).
+// 마우스를 올려 판이 사라지고 점 열다섯 개에 앱 그림이 보이는 동안에는, 그 점들이 같은 물결(파도, 가로줄, 세로줄)로 솟았다 꺼진다.
 // 옆면은 폭(또는 높이)이 1 인 네모를 45도로 기울이고 솟은 높이만큼 늘인 것이다 (style.css 의 .netmap__side).
-// 움직임을 줄인 사람에게는 하지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
+// 움직임을 줄인 사람에게는 하지 않는다. 탭이 가려진 동안에는 쉰다.
 (function () {
   var map = document.querySelector('.netmap');
   var cells = map ? map.querySelector('.netmap__cells') : null;
@@ -794,9 +804,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
     return node;
   }
   // 옆면 하나: 칸의 파란색(칸과 같은 진하기) 위에 어두운 색을 덮는다. 네모는 윗면 밑으로 조금 더 들어가서 틈이 보이지 않는다
+  // opacity 를 주지 않으면 네모 하나만 넣는다 (마우스를 올렸을 때의 옆면. 색은 style.css 가 정한다)
   function side(kind, opacity) {
     var g = make('g', { class: 'netmap__side netmap__side--' + kind });
     var size = kind === 'right' ? { width: 1.12, height: SIZE } : { width: SIZE, height: 1.12 };
+    if (opacity === undefined) {
+      g.appendChild(make('rect', size));
+      return g;
+    }
     var blue = make('rect', size), shade = make('rect', size);
     blue.setAttribute('class', 'netmap__side-blue');
     blue.setAttribute('fill-opacity', opacity);
@@ -830,6 +845,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
   Array.prototype.forEach.call(map.querySelectorAll('.netmap__peek-win'), function (win) {
     var spot = spots[win.getAttribute('data-at')];
     if (spot) spot.tops.push(win);
+  });
+  // 큰 그림과 한 줄 그림을 가리는 창(clipPath 의 네모)도 같이 올라간다
+  Array.prototype.forEach.call(map.querySelectorAll('#netmap-peek-holes rect'), function (hole) {
+    var spot = spots[hole.getAttribute('data-at')];
+    if (spot) spot.tops.push(hole);
   });
   Object.keys(spots).forEach(function (name) {
     var s = spots[name];
@@ -868,16 +888,16 @@ document.getElementById('year').textContent = new Date().getFullYear();
     return null;
   }
 
-  var POP = 'cubic-bezier(0.2, 1.4, 0.4, 1)', DROP = 'cubic-bezier(0.5, 0, 0.8, 0.5)';
+  var SOFT = 'cubic-bezier(0.37, 0, 0.63, 1)';   // 천천히 시작해서 천천히 멈춘다 (사인 곡선에 가깝다)
   var upCount = 0;
-  // 한 칸이 솟았다가 꺼진다. h 는 높이, hold 는 솟아 있는 시간, delay 는 기다렸다 솟는 시간
-  function rise(spot, h, hold, delay) {
-    var total = 320 + hold + 420, a = 320 / total, b = (320 + hold) / total;
+  // 한 칸이 솟았다가 꺼진다. h 는 높이, up·hold·down 은 솟는 시간·머무는 시간·꺼지는 시간, delay 는 기다렸다 솟는 시간
+  function rise(spot, h, up, hold, down, delay) {
+    var total = up + hold + down, a = up / total, b = (up + hold) / total;
     function keys(at) {
       return [
-        { transform: at(0), easing: POP },
+        { transform: at(0), easing: SOFT },
         { transform: at(h), offset: a },
-        { transform: at(h), offset: b, easing: DROP },
+        { transform: at(h), offset: b, easing: SOFT },
         { transform: at(0) }
       ];
     }
@@ -886,8 +906,10 @@ document.getElementById('year').textContent = new Date().getFullYear();
     upCount++;
     if (spot.mover) spot.mover.classList.add('is-up');
     spot.tops.forEach(function (top) { top.animate(keys(topAt), timing); });
-    spot.right.animate(keys(function (v) { return rightAt(spot.x, spot.y, v); }), timing);
-    var run = spot.bottom.animate(keys(function (v) { return bottomAt(spot.x, spot.y, v); }), timing);
+    // 옆면은 하나이거나(판의 칸) 둘이다(마우스를 올렸을 때의 점)
+    var run;
+    [].concat(spot.right).forEach(function (part) { part.animate(keys(function (v) { return rightAt(spot.x, spot.y, v); }), timing); });
+    [].concat(spot.bottom).forEach(function (part) { run = part.animate(keys(function (v) { return bottomAt(spot.x, spot.y, v); }), timing); });
     run.onfinish = run.oncancel = function () {
       spot.up = false;
       upCount--;
@@ -896,30 +918,114 @@ document.getElementById('year').textContent = new Date().getFullYear();
   }
 
   function pick(n) { return Math.floor(Math.random() * n); }
-  function passing() {   // 큰 그림이나 한 줄 그림이 지나가는 중
-    return !!map.querySelector('.netmap__peek-big > *, .netmap__peek-line > *');
+
+  // 물결 한 번. kind 는 0 가로줄, 1 세로줄, 2 파도. find 는 자리 이름으로 솟을 것을 찾는 함수다. 걸리는 시간(ms)을 돌려준다
+  var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+  var lastDir = -1;
+  function play(find, kind) {
+    var list = [], c, r, last = 0;   // list 의 하나는 [자리 이름, 기다리는 시간]
+    if (kind === 0) {
+      r = pick(3);
+      for (c = 0; c < 5; c++) list.push([c + ',' + r, c * 120]);
+    } else if (kind === 1) {
+      c = pick(5);
+      for (r = 0; r < 3; r++) list.push([c + ',' + r, r * 150]);
+    } else {
+      // 파도: 칸마다 그 방향으로 얼마나 나아간 자리인지(dx·가로 + dy·세로)에 따라 늦게 솟는다
+      var d;
+      do { d = pick(DIRS.length); } while (d === lastDir);
+      lastDir = d;
+      var dx = DIRS[d][0], dy = DIRS[d][1];
+      var step = dx && dy ? 105 : dx ? 130 : 190;   // 대각선은 일곱 단계, 좌우는 다섯 단계, 위아래는 세 단계다
+      var low = Math.min(0, dx * 4) + Math.min(0, dy * 2);
+      for (r = 0; r < 3; r++) for (c = 0; c < 5; c++) list.push([c + ',' + r, (dx * c + dy * r - low) * step]);
+    }
+    // 줄은 끝에서부터 거꾸로 가기도 한다
+    if (kind < 2 && Math.random() < 0.5) {
+      var most = list[list.length - 1][1];
+      list.forEach(function (it) { it[1] = most - it[1]; });
+    }
+    var up = kind === 2 ? 620 : 560, hold = kind === 2 ? 80 : 60, down = kind === 2 ? 760 : 680;
+    list.forEach(function (it) {
+      var spot = find(it[0]);
+      if (spot) rise(spot, 14, up, hold, down, it[1]);
+      last = Math.max(last, it[1]);
+    });
+    return last + up + hold + down;
   }
-  var count = 0;
-  function tick() {
-    window.setTimeout(tick, 900 + pick(900));
-    if (document.hidden || map.matches(':hover') || passing() || upCount > 3) return;
+
+  function resting() { return document.hidden || map.matches(':hover'); }
+
+  // 하나씩
+  function single() {
+    window.setTimeout(single, 1200 + pick(1000));
+    if (resting() || upCount > 2) return;
     if (!movers) findMovers();
-    count++;
-    if (count % 4 === 0) {
-      // 물결: 가로줄(다섯 칸)이나 세로줄(세 칸) 하나. 어느 끝에서 시작할지도 무작위다
-      var names = [];
-      if (Math.random() < 0.6) { var r = pick(3); for (var c = 0; c < 5; c++) names.push(c + ',' + r); }
-      else { var col = pick(5); for (var row = 0; row < 3; row++) names.push(col + ',' + row); }
-      if (Math.random() < 0.5) names.reverse();
-      names.forEach(function (name, i) {
-        var spot = spotAt(name);
-        if (spot) rise(spot, 14, 260, i * 90);
-      });
+    var one = spotAt(pick(5) + ',' + pick(3));
+    if (one) rise(one, 11 + pick(5), 480, 200 + pick(500), 620, 0);
+  }
+
+  // 물결: 가로줄, 세로줄, 파도를 차례로 한다.
+  // 쉬는 중이거나 다른 칸이 솟아 있으면 0.3초 뒤에 다시 본다
+  var turn = 0;
+  function wave() {
+    if (resting() || upCount > 1) {
+      window.setTimeout(wave, 300);
       return;
     }
-    var one = spotAt(pick(5) + ',' + pick(3));
-    if (one) rise(one, 12 + pick(5), 300 + pick(700), 0);
+    if (!movers) findMovers();
+    var total = play(spotAt, turn++ % 3);
+    window.setTimeout(wave, total + 400 + pick(600));
   }
+
   // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
-  window.setTimeout(tick, 3200);
+  window.setTimeout(wave, 3200);
+  window.setTimeout(single, 5200);
+
+  // 마우스를 올렸을 때: 앱 그림이 보이는 점 열다섯 개가 같은 물결로 솟았다 꺼진다.
+  // 점(그림을 가리는 막 안의 흰 네모)과 M 의 빛은 위의 묶음이 .netmap__lift 로 싸 두었다. 옆면은 .netmap__mark-sides 둘에 넣는다.
+  // 옆면에는 그 자리의 그림이 어둡게 보인다 (그림으로 된 덩어리가 솟는 것처럼)
+  // 점의 자리와 크기는 판의 칸과 같다 (둘 다 회사 표시를 13배로 키운 것이다)
+  var holeBox = map.querySelector('.netmap__mark-sides--hole'), shadeBox = map.querySelector('.netmap__mark-sides--shade');
+  if (!holeBox || !shadeBox) return;   // 마우스가 없는 기기에는 표시가 없다
+  var dots = {};
+  for (var row = 0; row < 3; row++) {
+    for (var col = 0; col < 5; col++) {
+      // 옆면은 둘씩이다: 막 안의 것(그림이 보이는 자리)과 그 위를 덮는 그늘
+      var dot = { x: col * STEP, y: row * STEP, right: [side('right'), side('right')], bottom: [side('bottom'), side('bottom')], tops: [], up: false };
+      [holeBox, shadeBox].forEach(function (box, i) {
+        dot.right[i].style.transform = rightAt(dot.x, dot.y, 0);
+        dot.bottom[i].style.transform = bottomAt(dot.x, dot.y, 0);
+        box.appendChild(dot.bottom[i]);
+        box.appendChild(dot.right[i]);
+      });
+      dots[col + ',' + row] = dot;
+    }
+  }
+  Array.prototype.forEach.call(map.querySelectorAll('.netmap__mark .netmap__lift'), function (lift) {
+    var dot = dots[lift.getAttribute('data-at')];
+    if (dot) dot.tops.push(lift);
+  });
+  function dotAt(name) { return dots[name] && !dots[name].up ? dots[name] : null; }
+  var dotTimer = 0, dotTurn = 0;
+  function dotWave() {
+    // 파도로 시작한다: 2 파도, 0 가로줄, 1 세로줄
+    var total = play(dotAt, (dotTurn++ + 2) % 3);
+    dotTimer = window.setTimeout(dotWave, total + 300 + pick(500));
+  }
+  // 점이 다 찍힌 뒤(0.7초)에 시작한다. 마우스를 떼면 멈추고 솟아 있던 점을 내린다
+  map.addEventListener('mouseenter', function () {
+    window.clearTimeout(dotTimer);
+    dotTurn = 0;
+    dotTimer = window.setTimeout(dotWave, 1000);
+  });
+  map.addEventListener('mouseleave', function () {
+    window.clearTimeout(dotTimer);
+    Object.keys(dots).forEach(function (name) {
+      var dot = dots[name];
+      dot.tops.concat(dot.right, dot.bottom).forEach(function (part) {
+        part.getAnimations().forEach(function (run) { run.cancel(); });
+      });
+    });
+  });
 })();
