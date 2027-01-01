@@ -779,12 +779,13 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 // 홈 카드의 칸 열다섯 개가 기둥처럼 솟았다 꺼진다. 칸의 윗면(지금의 칸 그대로)이 왼쪽 위로 조금 올라가고,
 // 그 오른쪽과 아래쪽에 어두운 옆면 둘이 생겨서 위에서 비스듬히 내려다본 기둥으로 보인다. 평소의 판은 전과 같이 평평하다.
-//   하나씩: 1.2~2.2초마다 아무 칸 하나가 솟았다가 꺼진다
-//   물결: 아래 셋이 차례로 되풀이된다. 하나가 끝나고 0.4~1초 뒤에 다음 것이 나온다
+//   하나씩: 1.6~2.8초마다 아무 칸 하나가 솟았다가 꺼진다
+//   물결: 아래 셋이 차례로 되풀이된다. 하나가 끝나고 0.2~0.6초 뒤에 다음 것이 나온다
 //     1. 가로줄 하나가 칸에서 칸으로 차례로 솟았다가 꺼진다
 //     2. 세로줄 하나가 그렇게 한다
 //     3. 파도: 판 전체(열다섯 칸)를 한 방향으로 쓸고 간다. 방향은 여덟 가지(좌우, 위아래, 대각선 넷)이고 바로 앞 번과 다르게 고른다
-// 솟을 때도 꺼질 때도 천천히 시작해서 천천히 멈춘다 (튀어 오르지 않는다).
+// 솟을 때도 꺼질 때도 천천히 시작해서 천천히 멈춘다 (튀어 오르지 않는다). 물결의 칸은 꼭대기에 머무르지 않고 바로 꺼지기 시작하며,
+// 한 칸이 솟았다 꺼지는 시간(1.9초)이 이웃 칸과의 시간 차이(0.14~0.2초)보다 훨씬 길다. 그래서 줄 전체가 하나의 물결로 넘실거린다.
 // 빈 칸은 그 위의 창문 그림과 큰 그림의 창도 같이 올라간다. 글자 칸은 자리를 바꾸는 중에는 솟지 않고, 솟아 있는 동안에는 자리를 바꾸지 않는다
 // (.netmap__mover 의 is-up 을 위의 자리 바꾸기가 본다).
 // 마우스를 올려 판이 사라지고 점 열다섯 개에 앱 그림이 보이는 동안에는, 그 점들이 같은 물결(파도, 가로줄, 세로줄)로 솟았다 꺼진다.
@@ -888,12 +889,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
     return null;
   }
 
-  var SOFT = 'cubic-bezier(0.37, 0, 0.63, 1)';   // 천천히 시작해서 천천히 멈춘다 (사인 곡선에 가깝다)
+  var SOFT = 'cubic-bezier(0.42, 0, 0.58, 1)';   // 천천히 시작해서 천천히 멈춘다
   var upCount = 0;
   // 한 칸이 솟았다가 꺼진다. h 는 높이, up·hold·down 은 솟는 시간·머무는 시간·꺼지는 시간, delay 는 기다렸다 솟는 시간
   function rise(spot, h, up, hold, down, delay) {
     var total = up + hold + down, a = up / total, b = (up + hold) / total;
     function keys(at) {
+      // 머무는 시간이 없으면 꼭대기에서 멈추지 않고 바로 꺼진다
+      if (!hold) return [{ transform: at(0), easing: SOFT }, { transform: at(h), offset: a, easing: SOFT }, { transform: at(0) }];
       return [
         { transform: at(0), easing: SOFT },
         { transform: at(h), offset: a },
@@ -926,17 +929,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
     var list = [], c, r, last = 0;   // list 의 하나는 [자리 이름, 기다리는 시간]
     if (kind === 0) {
       r = pick(3);
-      for (c = 0; c < 5; c++) list.push([c + ',' + r, c * 120]);
+      for (c = 0; c < 5; c++) list.push([c + ',' + r, c * 140]);
     } else if (kind === 1) {
       c = pick(5);
-      for (r = 0; r < 3; r++) list.push([c + ',' + r, r * 150]);
+      for (r = 0; r < 3; r++) list.push([c + ',' + r, r * 200]);
     } else {
       // 파도: 칸마다 그 방향으로 얼마나 나아간 자리인지(dx·가로 + dy·세로)에 따라 늦게 솟는다
       var d;
       do { d = pick(DIRS.length); } while (d === lastDir);
       lastDir = d;
       var dx = DIRS[d][0], dy = DIRS[d][1];
-      var step = dx && dy ? 105 : dx ? 130 : 190;   // 대각선은 일곱 단계, 좌우는 다섯 단계, 위아래는 세 단계다
+      var step = dx && dy ? 120 : dx ? 150 : 220;   // 대각선은 일곱 단계, 좌우는 다섯 단계, 위아래는 세 단계다
       var low = Math.min(0, dx * 4) + Math.min(0, dy * 2);
       for (r = 0; r < 3; r++) for (c = 0; c < 5; c++) list.push([c + ',' + r, (dx * c + dy * r - low) * step]);
     }
@@ -945,10 +948,10 @@ document.getElementById('year').textContent = new Date().getFullYear();
       var most = list[list.length - 1][1];
       list.forEach(function (it) { it[1] = most - it[1]; });
     }
-    var up = kind === 2 ? 620 : 560, hold = kind === 2 ? 80 : 60, down = kind === 2 ? 760 : 680;
+    var up = 850, hold = 0, down = 1050;
     list.forEach(function (it) {
       var spot = find(it[0]);
-      if (spot) rise(spot, 14, up, hold, down, it[1]);
+      if (spot) rise(spot, 11, up, hold, down, it[1]);
       last = Math.max(last, it[1]);
     });
     return last + up + hold + down;
@@ -958,24 +961,24 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
   // 하나씩
   function single() {
-    window.setTimeout(single, 1200 + pick(1000));
+    window.setTimeout(single, 1600 + pick(1200));
     if (resting() || upCount > 2) return;
     if (!movers) findMovers();
     var one = spotAt(pick(5) + ',' + pick(3));
-    if (one) rise(one, 11 + pick(5), 480, 200 + pick(500), 620, 0);
+    if (one) rise(one, 9 + pick(4), 800, 150 + pick(400), 1000, 0);
   }
 
   // 물결: 가로줄, 세로줄, 파도를 차례로 한다.
   // 쉬는 중이거나 다른 칸이 솟아 있으면 0.3초 뒤에 다시 본다
   var turn = 0;
   function wave() {
-    if (resting() || upCount > 1) {
+    if (resting() || upCount > 2) {
       window.setTimeout(wave, 300);
       return;
     }
     if (!movers) findMovers();
     var total = play(spotAt, turn++ % 3);
-    window.setTimeout(wave, total + 400 + pick(600));
+    window.setTimeout(wave, total + 200 + pick(400));
   }
 
   // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
@@ -1011,7 +1014,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   function dotWave() {
     // 파도로 시작한다: 2 파도, 0 가로줄, 1 세로줄
     var total = play(dotAt, (dotTurn++ + 2) % 3);
-    dotTimer = window.setTimeout(dotWave, total + 300 + pick(500));
+    dotTimer = window.setTimeout(dotWave, total + 200 + pick(400));
   }
   // 점이 다 찍힌 뒤(0.7초)에 시작한다. 마우스를 떼면 멈추고 솟아 있던 점을 내린다
   map.addEventListener('mouseenter', function () {
