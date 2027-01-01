@@ -446,6 +446,8 @@ a { color: inherit; }
 }
 .netmap__cell--s { fill-opacity: 0.45; }
 .netmap__cell--x { fill-opacity: 0.72; }
+/* 빈 칸 위를 지나가는 빛. 움직임을 줄인 사람에게는 나오지 않는다 */
+.netmap__sheen { opacity: 0; }
 .netmap__ripple {
   fill: none;
   stroke: var(--spark);
@@ -467,11 +469,23 @@ a { color: inherit; }
   opacity: 0;
   filter: drop-shadow(0 0 6px var(--spark));
 }
-/* 글자가 든 칸 다섯 개(앱 넷, 회사 하나): 진한 칸에 흰 글자. 칸이 104 라서 글자가 작다 */
+/*
+ * 글자가 든 칸 다섯 개(앱 넷, 회사 하나): 진한 칸에 흰 글자.
+ * 앱 칸은 타일이다: 왼쪽 위에 작은 번호, 왼쪽 아래에 이름과 짧은 설명.
+ * 회사 칸은 가운데 맞춤이고, 이름 아래에 자간을 벌린 작은 영문이 온다.
+ */
 .netmap__box { fill: var(--card-cell); }
-.netmap__label { fill: #fff; font-size: 16px; font-weight: 600; }
-.netmap__hub .netmap__label { font-size: 18px; }
-.netmap__sub { fill: rgba(255, 255, 255, 0.92); font-size: 11.5px; }
+.netmap__no {
+  fill: rgba(255, 255, 255, 0.66);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.netmap__label { fill: #fff; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
+.netmap__sub { fill: rgba(255, 255, 255, 0.8); font-size: 10.5px; }
+.netmap__hub .netmap__label { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.netmap__hub .netmap__sub { fill: rgba(255, 255, 255, 0.86); font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; }
 .netmap__found {
   fill: var(--aqua);
   font-family: ui-monospace, Consolas, "Malgun Gothic", monospace;
@@ -495,6 +509,8 @@ a { color: inherit; }
       netmap-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.15s + var(--i, 0) * 45ms) both,
       netmap-mix 2.6s ease-in-out calc(var(--i, 0) * 0.3s) infinite;
   }
+  /* 빛의 띠가 5.5초마다 한 번, 2.4초에 걸쳐 판을 비스듬히 가로지른다. 칸이 다 나타난 뒤(1.8초)에 시작한다 */
+  .netmap__sheen { animation: netmap-sheen 5.5s cubic-bezier(0.45, 0, 0.3, 1) 1.8s infinite; }
   .netmap__link {
     stroke-dasharray: 291;
     animation: netmap-draw 0.6s ease-out 0.4s both;
@@ -528,6 +544,10 @@ a { color: inherit; }
 @keyframes netmap-pop {
   from { opacity: 0; transform: scale(0.8); }
   to   { opacity: 1; transform: none; }
+}
+@keyframes netmap-sheen {
+  0%        { opacity: 1; transform: translateX(0) skewX(-24deg); }
+  44%, 100% { opacity: 1; transform: translateX(1240px) skewX(-24deg); }
 }
 @keyframes netmap-mix {
   0%, 100% { fill-opacity: 1; }
@@ -1858,11 +1878,10 @@ a.footer-social-item:hover { color: var(--ink); }
   .hero-row { grid-template-columns: 1fr; }
   /* 그림판은 가운데에 둔다 (왼쪽에 붙으면 오른쪽이 빈다) */
   .hero-visual { width: 100%; max-width: 660px; justify-self: center; }
-  /* 좁은 화면에서는 작은 설명 글자를 빼고 이름만 보인다. 이름을 칸의 가운데 높이로 내린다 (--up 은 설명이 두 줄이라 더 위에 있던 이름) */
-  .netmap__sub { display: none; }
-  .netmap__label { transform: translateY(7px); }
-  .netmap__label--up { transform: translateY(13px); }
-  .netmap__hub .netmap__label { font-size: 20px; }
+  /* 좁은 화면에서는 앱의 설명 글자를 빼고 이름을 그 자리로 내린다. 회사 칸은 그대로 둔다 */
+  .netmap__node .netmap__sub { display: none; }
+  .netmap__node .netmap__label { transform: translateY(14px); }
+  .netmap__no { font-size: 12px; }
   .hero-actions .btn { flex: 1 1 100%; }
   .board-bar .btn { flex: none; }
   /* 검색 칸이 한 줄을 다 쓰고, 글쓰기 단추는 그 아래 오른쪽 */
