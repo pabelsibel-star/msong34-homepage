@@ -1023,10 +1023,10 @@ a { color: inherit; }
   #history .block-body { max-width: none; }
   .timeline-wrap {
     position: relative;
-    max-width: 920px;
+    max-width: 780px; /* 그림 칸의 너비. 높이는 비율대로 따라 줄어든다 */
     margin-inline: auto;
     --draw: 12s; /* 선을 처음부터 끝까지 그리는 시간. 아주 천천히 그린다 */
-    aspect-ratio: 1000 / 324;
+    aspect-ratio: 1000 / 511;
   }
   .timeline-road {
     display: block;
@@ -1143,13 +1143,14 @@ a { color: inherit; }
 .board-search input {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 14px;
   font: inherit;
+  font-size: 0.9375rem;
   color: var(--ink);
   background: var(--paper);
-  border: 1px solid var(--ink-soft);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 .board-search input:focus-visible { outline-offset: 1px; }
 .board-search .btn { flex: none; }
@@ -1157,7 +1158,7 @@ a { color: inherit; }
 
 .board-list {
   margin-top: 16px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 .board-list li { border-bottom: 1px solid var(--line); }
 /* 목록이 뜰 때 글이 한 줄씩 위에서 아래로 천천히 흘러내리듯 나타난다. 줄 순서(--i)는 board.js 가 넣는다 */
@@ -1172,22 +1173,29 @@ a { color: inherit; }
   from { opacity: 0; transform: translate3d(0, -8px, 0); }
   to { opacity: 1; transform: none; }
 }
+/* 글 한 줄: 왼쪽에 글쓴이의 둥근 표시, 오른쪽에 제목과 글쓴이·날짜 */
 .board-list a {
-  display: block;
-  padding: 16px 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
   text-decoration: none;
 }
+.board-item-main { display: block; flex: 1; min-width: 0; }
+.board-list .board-comment-face,
+.board-post-head .board-comment-face { width: 40px; height: 40px; font-size: 1rem; }
 .board-list a:hover { background: var(--mist); }
 /* 목록 맨 위에 늘 붙어 있는 안내 칸 (board.js 의 noticeItem). 글 한 줄과 같은 높이로 시작하고, 누를 수 없다 */
 .board-notice {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  padding: 16px 12px;
-  font-size: 0.9375rem;
+  padding: 12px 16px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-soft);
   background: var(--mist);
+  border-radius: 8px;
 }
 .board-notice .badge { flex: none; }
 .board-notice-text { min-width: 0; }
@@ -1216,7 +1224,7 @@ a { color: inherit; }
   padding: 48px 16px;
   text-align: center;
   color: var(--ink-soft);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 /* 안내 칸 바로 아래에 올 때는 위쪽 선과 간격을 뺀다 (목록의 선이 이미 있다) */
@@ -1239,34 +1247,47 @@ a { color: inherit; }
 .board-more .form-status { margin-top: 12px; }
 
 /* 글 보기 */
-.board-back a { font-weight: 600; color: var(--accent-deep); text-underline-offset: 4px; }
-.board-post { margin-top: 20px; }
+/* 목록으로: 화살표와 글자. 밑줄은 마우스를 올릴 때만 */
+.board-back a { font-size: 0.9375rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+.board-back a::before { content: "←"; margin-right: 8px; }
+.board-back a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* 글 한 개: 테두리 있는 카드. 머리(둥근 표시, 글쓴이, 날짜) → 제목 → 글 */
+.board-post {
+  margin-top: 16px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.board-post-head { display: flex; align-items: center; gap: 12px; }
+.board-post-who { min-width: 0; }
+.board-post-author { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.board-post-head .board-item-meta { margin-top: 2px; gap: 4px 10px; }
 .board-post h2,
-.board-form-title {
-  font-size: 1.5rem;
+.board-page .board-form-title {
+  font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
-.board-form-title { margin-top: 20px; }
+.board-post h2 { margin-top: 16px; overflow-wrap: anywhere; }
+.board-page .board-form-title { margin-top: 20px; }
 .board-body {
-  margin-top: 20px;
+  margin-top: 12px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.board-post .board-body {
-  padding-block: 24px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
+/* 관리자 답변: 옅은 바탕의 카드. 둥근 표시는 엠송삼사의 M */
 .board-answer {
-  margin-top: 24px;
-  padding: 20px 24px;
+  margin-top: 16px;
+  padding: 24px;
   background: var(--mist);
-  border-radius: var(--radius-card);
+  border-radius: 8px;
 }
-.board-answer h3 { font-size: 1.0625rem; font-weight: 600; }
-.board-answer .board-body { margin-top: 12px; }
-.board-noanswer { margin-top: 24px; color: var(--ink-soft); }
+.board-answer .board-comment-face { color: #fff; background: var(--accent); }
+.board-answer .board-body { margin-top: 16px; }
+.board-noanswer { margin-top: 16px; font-size: 0.9375rem; color: var(--ink-soft); }
+/* 글 지우기: 카드 아래 오른쪽의 작은 글자 단추 */
+.board-post-actions { display: flex; justify-content: flex-end; margin-top: 8px; font-size: 0.875rem; }
 .board-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1284,14 +1305,15 @@ a { color: inherit; }
   align-items: flex-start;
   gap: 8px;
 }
-.board-inline .field { flex: 0 1 200px; min-width: 0; font-size: 1rem; }
-.board-inline .btn { flex: none; min-height: 42px; }
+.board-inline .field { flex: 0 1 180px; min-width: 0; font-size: 0.875rem; }
+.board-inline .btn { flex: none; }
 .board-inline .board-inline-lead,
 .board-inline .field-hint,
 .board-inline .form-status { flex: 1 1 100%; }
 .board-inline .field-hint { font-size: 0.8125rem; }
-.board-lock,
-.board-delete { margin-top: 24px; }
+.board-lock { margin-top: 24px; }
+/* 글 지우기 칸은 지우기 단추가 있던 오른쪽에 붙는다 */
+.board-delete { justify-content: flex-end; margin-top: 8px; text-align: right; }
 .board-comment-delete { margin-top: 10px; }
 
 /* 문의 글의 관리자 답변 쓰기 (board.js 의 answerForm). 칸의 모양은 아래 댓글 쓰는 칸과 같다 */
@@ -1309,7 +1331,7 @@ a { color: inherit; }
   margin: 8px 0 0 48px;
 }
 .board-answer-form .board-comment-bar .board-comment-face { color: #fff; background: var(--accent); }
-.board-answer-row .btn { flex: none; min-height: 42px; }
+.board-answer-row .btn { flex: none; }
 .board-answer-form .form-status { margin: 8px 0 0 48px; }
 
 /* 문의 게시판 아래의 관리자 줄 (board.js 의 adminLine). 손님 눈에는 작은 글자 "관리자" 하나만 보인다 */
@@ -1371,7 +1393,8 @@ a { color: inherit; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* 댓글 지우기: 글자만 있는 작은 단추. 줄의 오른쪽 끝에 둔다 */
+/* 댓글 지우기와 글 지우기: 글자만 있는 작은 단추. 줄의 오른쪽 끝에 둔다 */
+.board-text-btn,
 .board-comment-del {
   margin-left: auto;
   min-height: 28px;
@@ -1384,6 +1407,7 @@ a { color: inherit; }
   border: 0;
   cursor: pointer;
 }
+.board-text-btn:hover,
 .board-comment-del:hover { color: var(--ink); }
 .board-comment-del[hidden] { display: none; }
 .board-comments-list .board-delete { margin-top: 12px; }
@@ -1455,6 +1479,39 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 .btn-quiet { border-color: var(--ink-soft); color: var(--ink); background: transparent; }
 .btn-quiet:hover { background: var(--mist); }
 .btn-danger { background: var(--error); color: var(--on-error); }
+/*
+ * 게시판의 단추와 입력 칸은 Webflow 커뮤니티의 치수를 따른다 (docs/webflow-design-reference.md):
+ * 단추 높이 40px(작은 단추 36px), 좌우 여백 16px, 모서리 8px. 둘째 단추는 흰 바탕에 옅은 테두리.
+ * 지우기 단추는 빨간 바탕 대신 빨간 글자만 쓴다. 입력 칸도 모서리 8px 에 옅은 테두리다.
+ */
+.board-page .btn { min-height: 40px; padding: 0 16px; font-size: 0.9375rem; border-radius: 8px; }
+.board-page .btn-small { min-height: 36px; padding: 0 14px; font-size: 0.875rem; }
+.board-page .btn-line,
+.board-page .btn-quiet { color: var(--ink); background: var(--paper); border-color: var(--line); }
+.board-page .btn-line:hover,
+.board-page .btn-quiet:hover { background: var(--mist); border-color: var(--line); }
+.board-page .btn-danger { color: var(--error); background: var(--paper); border-color: var(--line); }
+.board-page .btn-danger:hover { background: var(--mist); }
+.board-bar .btn { min-height: 40px; }
+.board-page .field label { font-size: 0.875rem; }
+.board-page .field-hint,
+.board-page .field-error { font-size: 0.8125rem; }
+/* 글쓰기 칸 (form-grid). 댓글·답변·비밀번호의 연한 칸은 따로 있다 */
+.board-page .form-grid .field input[type="text"],
+.board-page .form-grid .field input[type="password"],
+.board-page .form-grid .field textarea {
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-color: var(--line);
+  border-radius: 8px;
+}
+.board-page .form-grid .field input[aria-invalid="true"],
+.board-page .form-grid .field textarea[aria-invalid="true"] { border-color: var(--error); border-width: 1px; }
+.board-page .form-grid { gap: 18px; }
+.board-page .form-note { font-size: 0.875rem; }
+.board-page .form-status { font-size: 0.875rem; }
+/* 한 줄짜리 작은 칸의 비밀번호 칸은 작은 단추와 같은 높이(36px)다 */
+.board-page .board-inline .field input[type="password"] { margin-top: 0; padding: 7px 12px; line-height: 1.5; }
 
 /* 입력 양식 */
 .form-grid {

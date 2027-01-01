@@ -317,14 +317,17 @@
   function listItem(row, i) {
     return el('li', { style: '--i:' + i }, [
       el('a', { href: '?id=' + row.id }, [
-        el('span', {
-          class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
-          text: row.is_secret ? text.secretTitle : shownTitle(row.title)
-        }),
-        el('span', { class: 'board-item-meta' }, [
-          el('span', { text: row.author }),
-          el('span', { text: formatDate(row.created_at) }),
-          isInquiry ? badge(row.answered) : null
+        face(row.author),
+        el('span', { class: 'board-item-main' }, [
+          el('span', {
+            class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
+            text: row.is_secret ? text.secretTitle : shownTitle(row.title)
+          }),
+          el('span', { class: 'board-item-meta' }, [
+            el('span', { text: row.author }),
+            el('span', { text: formatDate(row.created_at) }),
+            isInquiry ? badge(row.answered) : null
+          ])
         ])
       ])
     ]);
@@ -661,14 +664,20 @@
   // 관리자가 로그인해 있으면 문의 글의 답변 아래에 답변 쓰는 칸이 보인다
   function drawPost(id, post) {
     var inquiryPost = post.board === 'inquiry';
+    // 짜임: 머리(둥근 표시, 글쓴이, 날짜) → 제목 → 글. 테두리 있는 카드 하나에 담는다
     var article = el('article', { class: 'board-post' }, [
-      el('h2', { text: shownTitle(post.title) }),
-      el('p', { class: 'board-item-meta' }, [
-        el('span', { text: post.author }),
-        el('span', { text: formatDate(post.created_at) }),
-        post.is_secret ? el('span', { text: text.secretMark }) : null,
-        inquiryPost ? badge(!!post.answer) : null
+      el('div', { class: 'board-post-head' }, [
+        face(post.author),
+        el('div', { class: 'board-post-who' }, [
+          el('p', { class: 'board-post-author', text: post.author }),
+          el('p', { class: 'board-item-meta' }, [
+            el('span', { text: formatDate(post.created_at) }),
+            post.is_secret ? el('span', { text: text.secretMark }) : null,
+            inquiryPost ? badge(!!post.answer) : null
+          ])
+        ])
       ]),
+      el('h2', { text: shownTitle(post.title) }),
       el('p', { class: 'board-body', text: post.body })
     ]);
 
@@ -676,8 +685,13 @@
     if (inquiryPost) {
       answer = post.answer
         ? el('section', { class: 'board-answer' }, [
-            el('h3', { text: text.answerTitle }),
-            el('p', { class: 'board-item-meta' }, [el('span', { text: formatDate(post.answered_at) })]),
+            el('div', { class: 'board-post-head' }, [
+              el('span', { class: 'board-comment-face', 'aria-hidden': 'true', text: 'M' }),
+              el('div', { class: 'board-post-who' }, [
+                el('h3', { class: 'board-post-author', text: text.answerTitle }),
+                el('p', { class: 'board-item-meta' }, [el('span', { text: formatDate(post.answered_at) })])
+              ])
+            ]),
             el('p', { class: 'board-body', text: post.answer })
           ])
         : el('p', { class: 'board-noanswer', text: text.noAnswer });
@@ -686,9 +700,9 @@
     show(
       backLink(),
       article,
+      deleteBox(id),
       answer,
       inquiryPost && adminToken ? answerForm(id, post) : null,
-      deleteBox(id),
       inquiryPost ? null : commentsBox(id)
     );
   }
@@ -781,8 +795,8 @@
 
   // 글 지우기: 단추를 누르면 비밀번호 칸이 열린다
   function deleteBox(id) {
-    var box = el('div', { class: 'board-actions' });
-    var openButton = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.del });
+    var box = el('div', { class: 'board-post-actions' });
+    var openButton = el('button', { class: 'board-text-btn', type: 'button', text: text.del });
     box.appendChild(openButton);
 
     openButton.addEventListener('click', function () {
@@ -836,20 +850,22 @@
 
   // 커뮤니티 글 아래에 붙는다. 누구나 로그인 없이 쓴다: 이름과 댓글 비밀번호를 적고, 지울 때 그 비밀번호를 쓴다.
   // 문의 글에는 댓글이 없다 (답변은 관리자만 단다).
+  // 글쓴이 옆의 둥근 표시. 이름의 첫 글자를 넣는다. 이름이 없으면 사람 모양을 넣는다.
+  // 목록의 글 줄, 글의 머리, 댓글이 함께 쓴다
+  var PERSON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
+    '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+  function setFace(face, name) {
+    var first = Array.from ? Array.from(String(name || '').trim())[0] : String(name || '').trim().charAt(0);
+    if (first) face.textContent = first.toUpperCase();
+    else face.innerHTML = PERSON;   // 정해 둔 그림이다. 사용자가 쓴 글은 여기 넣지 않는다
+  }
+  function face(name) {
+    var node = el('span', { class: 'board-comment-face', 'aria-hidden': 'true' });
+    setFace(node, name);
+    return node;
+  }
+
   function commentsBox(postId) {
-    // 글쓴이 옆의 둥근 표시. 이름의 첫 글자를 넣는다. 이름이 없으면 사람 모양을 넣는다
-    var PERSON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' +
-      '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
-    function setFace(face, name) {
-      var first = Array.from ? Array.from(String(name || '').trim())[0] : String(name || '').trim().charAt(0);
-      if (first) face.textContent = first.toUpperCase();
-      else face.innerHTML = PERSON;   // 정해 둔 그림이다. 사용자가 쓴 글은 여기 넣지 않는다
-    }
-    function face(name) {
-      var node = el('span', { class: 'board-comment-face', 'aria-hidden': 'true' });
-      setFace(node, name);
-      return node;
-    }
     var title = el('h3', { text: text.cTitle(0) });
     var list = el('ul', { class: 'board-comments-list', hidden: true });
     // 댓글이 없을 때와 불러오지 못했을 때의 말
