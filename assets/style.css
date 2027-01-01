@@ -25,6 +25,8 @@
   --wrap: 1120px;
   --pad: 24px;
   --header-h: 68px;
+  /* 머리글 아래에서 첫 제목(첫 화면의 회사 이름과 판, 다른 쪽의 제목)까지의 간격. 모든 쪽이 같은 값을 쓴다 */
+  --page-top: clamp(36px, 5vw, 60px);
   --radius: 4px;           /* 단추, 입력 칸 */
   --radius-card: 8px;      /* 카드, 그림 */
   --ease: cubic-bezier(0.455, 0.03, 0.515, 0.955);   /* 움직임의 속도 곡선 */
@@ -78,7 +80,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  /* 머리글 메뉴로 구획에 갈 때 구획의 위 끝이 머리글 바로 아래에 온다. 구획 사이의 선은 머리글 밑에 가려서 선이 한 줄만 보인다 */
+  scroll-padding-top: var(--header-h);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -336,10 +339,12 @@ a { color: inherit; }
 .hero-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  /* 글과 판의 위 끝을 같은 높이에 둔다 */
+  align-items: start;
   gap: 64px;
-  padding-block: clamp(40px, 6vw, 72px);
+  padding-block: var(--page-top) clamp(40px, 6vw, 72px);
 }
+.hero-text > :first-child { margin-top: 0; }
 .hero-en {
   font-size: 1.125rem;
   font-weight: 600;
@@ -603,7 +608,9 @@ a { color: inherit; }
 /* ── 구획 공통 ─────────────────────────────── */
 .block { padding-block: clamp(64px, 9vw, 112px); }
 /* 첫 페이지(맨 위에 .hero 가 있는 페이지)의 구획은 위아래 여백을 줄인다 */
-.hero ~ .block { padding-block: clamp(36px, 5vw, 60px); }
+.hero ~ .block { padding-block: var(--page-top); }
+/* 첫 화면이 아닌 쪽: 맨 위 구획의 제목이 첫 화면의 회사 이름과 같은 높이에서 시작한다 */
+main > .block:first-child { padding-top: var(--page-top); }
 /* 구획 바탕은 모두 흰색이다. 구획은 여백과 얇은 선으로 나눈다 */
 .block-tint { background: var(--paper); }
 
