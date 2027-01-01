@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
+  <script src="../assets/lang.js?v=20261231da" data-ko="../ko/privacy/"></script>
+  <title>Privacy | MSong34 Inc.</title>
+  <meta name="description" content="What the MSong34 Inc. website collects, how it is used, how long it is kept, and how to delete it.">
+  <link rel="canonical" href="https://msong34.com/privacy/">
+  <link rel="alternate" hreflang="en" href="https://msong34.com/privacy/">
+  <link rel="alternate" hreflang="ko" href="https://msong34.com/ko/privacy/">
+  <link rel="alternate" hreflang="x-default" href="https://msong34.com/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MSong34 Inc.">
+  <meta property="og:title" content="Privacy | MSong34 Inc.">
+  <meta property="og:description" content="What the MSong34 Inc. website collects, how it is used, how long it is kept, and how to delete it.">
+  <meta property="og:url" content="https://msong34.com/privacy/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <!-- 링크를 공유할 때 보이는 그림 (1200 × 630). 메신저와 SNS 가 읽는다 -->
+  <meta property="og:image" content="https://msong34.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MSong34 Inc. mark and the names of its four apps">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/mark.svg?v=20261231da" type="image/svg+xml">
+  <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261231da">
+</head>
+<body>
+  <!--
+    개인정보 처리방침(영어). 한국어판은 ../ko/privacy/index.html — 내용을 고치면 두 파일을 함께 고친다.
+    게시판이 받는 정보가 바뀌면(supabase/*.sql) 이 글도 고친다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다.
+  -->
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231da" data-part="header" data-page="privacy"></script>
+
+  <main id="main">
+    <section class="block" aria-labelledby="doc-title">
+      <div class="wrap doc">
+        <h1 id="doc-title">Privacy</h1>
+        <p class="doc-date">Effective January 1, 2027</p>
+        <p>MSong34 Inc. handles personal data on this website (msong34.com) as follows.</p>
+
+        <h2>What we collect</h2>
+        <ul>
+          <li>When you write a post or a comment on a board, we collect the name (nickname), the title, the text and the password.</li>
+          <li>We store the password in encrypted form. The company cannot read the original password.</li>
+          <li>There is no sign-up. We do not collect email addresses or phone numbers.</li>
+        </ul>
+
+        <h2>How we use it</h2>
+        <ul>
+          <li>We show posts and comments on the boards.</li>
+          <li>We use the password to confirm the writer when a post is deleted or a private post is opened.</li>
+          <li>We answer inquiries.</li>
+        </ul>
+
+        <h2>How long we keep it</h2>
+        <p>We keep posts and comments until the writer deletes them. We delete all of them if the boards close.</p>
+
+        <h2>Services that hold the data</h2>
+        <ul>
+          <li>Supabase (database, Tokyo, Japan) stores the posts and comments.</li>
+          <li>GitHub Pages (United States) serves the website files.</li>
+          <li>jsDelivr serves the font files.</li>
+        </ul>
+        <p>These services can keep access records, such as IP addresses, to operate.</p>
+
+        <h2>What is stored in your browser</h2>
+        <p>We do not use cookies or visitor analytics. Only the language and the light or dark setting you choose are stored in your browser.</p>
+
+        <h2>Deletion and contact</h2>
+        <ul>
+          <li>You can delete a post or a comment on its page with its password.</li>
+          <li>If you forgot the password or have another request, write to <a href="mailto:admin@msong34.com">admin@msong34.com</a>.</li>
+        </ul>
+
+        <h2>Changes</h2>
+        <p>If this policy changes, we post the change on this page.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231da" data-part="footer" data-page="privacy"></script>
+
+  <script src="../assets/main.js?v=20261231da"></script>
+</body>
+</html>

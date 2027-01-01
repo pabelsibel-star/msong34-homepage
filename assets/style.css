@@ -650,6 +650,38 @@ a { color: inherit; }
 .btn-line { color: var(--ink); background: var(--btn-soft); border-color: var(--btn-soft); }
 .btn-line:hover { background: var(--btn-soft-hover); border-color: var(--btn-soft-hover); }
 
+/* ── 404 페이지 (404.html) ─────────────────────────────── */
+/* 두 언어의 글이 함께 들어 있다. <html lang> 에 맞는 쪽만 보인다 */
+html[lang="ko"] .only-en,
+html:not([lang="ko"]) .only-ko { display: none; }
+.notfound { min-height: 46vh; }
+.notfound-no { display: block; width: min(270px, 70%); height: auto; color: var(--accent); }
+.notfound h1 { margin-top: 36px; }
+.notfound-lead { margin-top: 12px; color: var(--ink-soft); }
+.notfound-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.notfound-links .btn { min-height: 44px; padding: 0 18px; }
+
+/* ── 글만 있는 페이지 (개인정보 처리방침) ─────────────────────────────── */
+.doc > * { max-width: 44em; }
+.doc-date { margin-top: 12px; font-size: 0.875rem; color: var(--ink-soft); }
+.doc-date + p { margin-top: 28px; }
+.block .doc h2 { margin-top: 40px; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; }
+.doc h2 + p,
+.doc h2 + ul { margin-top: 10px; }
+.doc ul + p { margin-top: 10px; }
+.doc li { position: relative; padding-left: 16px; }
+.doc li + li { margin-top: 4px; }
+.doc li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+}
+.doc a { color: var(--accent-deep); }
+
 /* ── 구획 공통 ─────────────────────────────── */
 .block { padding-block: clamp(64px, 9vw, 112px); }
 /* 첫 페이지(맨 위에 .hero 가 있는 페이지)의 구획은 위아래 여백을 줄인다 */

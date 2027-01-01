@@ -4,7 +4,7 @@
 // 페이지에서 쓰는 법: 머리글·바닥글이 들어갈 자리에 아래 줄을 그대로 넣는다.
 //   <script src="…/assets/layout.js" data-part="header" data-page="home"></script>
 //   <script src="…/assets/layout.js" data-part="footer" data-page="home"></script>
-//   data-page 는 지금 페이지 이름: home | business | community | inquiry
+//   data-page 는 지금 페이지 이름: home | business | community | inquiry | privacy | notfound (404.html)
 //   (메뉴에서 현재 위치를 표시하고 링크 경로를 정하는 데 쓴다. 머리글과 바닥글에 같은 값을 넣는다)
 // 언어는 <html lang> 을 따른다 (ko 또는 en).
 //
@@ -18,8 +18,10 @@
   var page = slot.getAttribute('data-page') || 'home';
   var lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var isHome = page === 'home';
+  // 404 페이지(404.html)는 없는 주소 어디에서나 뜬다. 그래서 그 페이지의 링크는 / 로 시작하는 경로를 쓴다
+  var lost = page === 'notfound';
   // 이 언어의 첫 화면까지 가는 경로. 첫 화면은 그 자리, 나머지 페이지는 한 단계 위
-  var home = isHome ? '' : '../';
+  var home = lost ? (lang === 'ko' ? '/ko/' : '/') : (isHome ? '' : '../');
 
   // ── 머리글에 쓰는 글자 ───────────────────────────────
   // otherHome: 이 언어의 첫 화면에서 다른 언어의 첫 화면으로 가는 경로
@@ -57,7 +59,8 @@
   };
 
   // 언어 바꾸기: 다른 언어의 같은 페이지로 간다. 머리글과 바닥글이 함께 쓴다
-  var otherUrl = home + headerText[lang].otherHome + (isHome ? '' : page + '/');
+  // 404 페이지에서는 다른 언어의 첫 화면으로 간다
+  var otherUrl = lost ? (lang === 'ko' ? '/' : '/ko/') : home + headerText[lang].otherHome + (isHome ? '' : page + '/');
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
@@ -67,6 +70,7 @@
       navLabel: '바닥글 메뉴',
       company: '회사',
       history: '로드맵',
+      privacy: '개인정보 처리방침',
       boards: '게시판',
       contact: '연락처',
       soon: '준비 중',
@@ -86,6 +90,7 @@
       navLabel: 'Footer menu',
       company: 'Company',
       history: 'Roadmap',
+      privacy: 'Privacy',
       boards: 'Boards',
       contact: 'Contact',
       soon: 'Soon',
@@ -156,7 +161,8 @@
     var columns = [
       column(t.company, [
         '<a href="' + home + '#about">' + h.about + '</a>',
-        '<a href="' + home + '#history">' + t.history + '</a>'
+        '<a href="' + home + '#history">' + t.history + '</a>',
+        '<a href="' + home + 'privacy/"' + (page === 'privacy' ? ' aria-current="page"' : '') + '>' + t.privacy + '</a>'
       ]),
       column(h.business, [
         outside('Levityfi', 'https://levitfy.com/'),

@@ -44,8 +44,11 @@ const server = http.createServer((req, res) => {
 
   fs.readFile(file, (err, data) => {
     if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      return res.end('찾을 수 없음: ' + urlPath);
+      // 없는 주소: GitHub Pages 처럼 404.html 을 보낸다 (그 파일도 없으면 글 한 줄)
+      return fs.readFile(path.join(root, '404.html'), (err404, page) => {
+        res.writeHead(404, { 'Content-Type': (err404 ? 'text/plain' : 'text/html') + '; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(err404 ? '찾을 수 없음: ' + urlPath : page);
+      });
     }
     res.writeHead(200, {
       'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream',
