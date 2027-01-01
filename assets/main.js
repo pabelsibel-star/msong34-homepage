@@ -63,7 +63,7 @@
 })();
 
 // 첫 화면 연결 그림: 마우스를 올리면 판이 사라지고, 그 자리에 회사 표시의 점 열다섯 개(가로 5, 세로 3)만 찍힌다.
-// 점은 하나씩 빠르게 찍히고, 곧 점들이 창이 되어 그 안으로 네 앱의 그림(assets/art)이 차례로 옆으로 밀리며 바뀐다.
+// 점은 하나씩 빠르게 찍힌다. 점은 창이다: 찍히는 점마다 그 안에 앱 그림(assets/art)이 바로 보이고, 곧 네 앱의 그림이 차례로 옆으로 밀리며 바뀐다.
 // 그림이 떠 있는 동안 그 위를 연한 빛이 M 을 글씨 쓰듯 빠르게 지나간다. 움직임은 style.css 의 .netmap__mark 에 있다.
 // 점의 자리와 색은 머리글의 회사 표시(layout.js 가 그린 .brand-mark)에서 베낀다. 그래서 모양이 머리글의 것과 같다.
 (function () {
@@ -89,15 +89,14 @@
     var faint = r.parentNode !== dots && r.parentNode.hasAttribute('opacity'); // S 만 쓰는 점은 연하다
     return { x: r.x.baseVal.value * k, y: r.y.baseVal.value * k + top, w: r.width.baseVal.value * k, h: r.height.baseVal.value * k, faint: faint };
   }).sort(function (p, q) { return (p.y - q.y) || (p.x - q.x); });
-  var stamps = '', windows = '', strokes = '';
+  var stamps = '', strokes = '';
   // M 을 쓰는 차례 [줄, 칸]: 왼쪽 기둥을 아래에서 위로, 가운데로 꺾여 내려갔다 올라가고, 오른쪽 기둥을 위에서 아래로.
   // 회사 표시의 모양(layout.js 의 markRows)을 바꾸면 여기도 바꾼다
   var order = [[2, 0], [1, 0], [0, 0], [1, 1], [2, 2], [1, 3], [0, 4], [1, 4], [2, 4]];
   var cols = 5;
   cells.forEach(function (c, i) {
     var at = ' x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '"';
-    stamps += '<rect' + at + (c.faint ? ' opacity="0.45"' : '') + ' style="--i:' + i + '"/>';
-    windows += '<rect' + at + '/>';
+    stamps += '<rect' + at + ' style="--i:' + i + '"/>';
   });
   order.forEach(function (rc, j) {
     var c = cells[rc[0] * cols + rc[1]];
@@ -124,16 +123,17 @@
   g.innerHTML =
     // 보이지 않는 바닥. 판이 사라진 뒤에도 마우스가 판 위에 있는 것으로 치게 한다
     '<rect width="' + W + '" height="' + H + '" class="netmap__mark-back"/>' +
-    '<clipPath id="netmap-mark-holes">' + windows + '</clipPath>' +
-    '<g class="netmap__stamps" fill="currentColor">' + stamps + '</g>' +
-    '<g class="netmap__show" clip-path="url(#netmap-mark-holes)"><g class="netmap__film">' + film + '</g></g>' +
+    // 그림을 가리는 막: 흰 네모(점)가 찍힌 자리만 그림이 보인다. 그래서 점이 찍힐 때 색 바탕 없이 그림이 바로 나온다
+    '<mask id="netmap-mark-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '">' +
+    '<g class="netmap__stamps">' + stamps + '</g></mask>' +
+    '<g class="netmap__show" mask="url(#netmap-mark-holes)"><g class="netmap__film">' + film + '</g></g>' +
     // 그림 위를 지나가는 M
     '<g class="netmap__fx"><g class="netmap__m">' + strokes + '</g></g>';
   // 판의 맨 위에 둔다
   map.appendChild(g);
 
   // 네 그림의 차례를 무작위로 섞어 띠에 다시 넣는다. 첫 그림은 바로 앞 번의 첫 그림과 다르게 한다.
-  // 마우스를 올린 뒤 점이 찍히는 동안(0.7초)에는 그림이 보이지 않으므로, 바뀌는 순간은 눈에 띄지 않는다
+  // 마우스를 올리는 바로 그때 바꾸므로(점이 찍히기 전), 바뀌는 순간은 눈에 띄지 않는다
   var frames = g.querySelectorAll('.netmap__film image');
   var firstShown = names[0];
   function shuffleFilm() {

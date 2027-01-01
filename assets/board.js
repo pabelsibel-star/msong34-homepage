@@ -566,14 +566,21 @@
     return line;
   }
 
+  // 한 줄짜리 작은 비밀번호 칸: 이름표는 화면에서 숨기고(화면 낭독기는 읽는다) 칸 안의 흐린 글로 보여 준다.
+  // 댓글 지우기, 글 지우기, 비밀글 열기, 관리자 로그인이 함께 쓴다 (모양은 style.css 의 .board-inline)
+  function smallPassword(name, label, autocomplete) {
+    var pw = field({ name: name, label: label, type: 'password', max: 72, autocomplete: autocomplete || 'off' });
+    pw.wrap.querySelector('label').className = 'sr-only';
+    pw.input.setAttribute('placeholder', label);
+    return pw;
+  }
+
   // 관리자 로그인 칸: 작은 비밀번호 칸 하나와 단추. 비밀번호는 DB 함수 board_admin_login 이 확인한다
   function adminLoginForm() {
-    var pw = field({ name: 'admin-password', label: text.aPassword, type: 'password', max: 72, autocomplete: 'current-password' });
-    pw.wrap.querySelector('label').className = 'sr-only';
-    pw.input.setAttribute('placeholder', text.aPassword);
+    var pw = smallPassword('admin-password', text.aPassword, 'current-password');
     var ok = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.adminConfirm });
     var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
-    var form = el('form', { class: 'board-admin board-admin-form', novalidate: true }, [pw.wrap, ok, cancel]);
+    var form = el('form', { class: 'board-admin board-inline', novalidate: true }, [pw.wrap, ok, cancel]);
 
     cancel.addEventListener('click', function () { form.replaceWith(adminLine()); });
     form.addEventListener('submit', function (e) {
@@ -688,10 +695,10 @@
 
   // 비밀글: 비밀번호를 받아 다시 읽는다
   function showLocked(id, wasWrong) {
-    var pw = field({ name: 'open-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
+    var pw = smallPassword('open-password', text.password);
     var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.open });
-    var form = el('form', { class: 'form-grid board-lock', novalidate: true }, [
-      el('p', { text: text.lockedLead }),
+    var form = el('form', { class: 'board-lock board-inline', novalidate: true }, [
+      el('p', { class: 'board-inline-lead', text: text.lockedLead }),
       pw.wrap,
       button
     ]);
@@ -779,14 +786,15 @@
     box.appendChild(openButton);
 
     openButton.addEventListener('click', function () {
-      var pw = field({ name: 'delete-password', label: text.password, type: 'password', max: 72, autocomplete: 'off' });
+      var pw = smallPassword('delete-password', text.password);
       var confirm = el('button', { class: 'btn btn-danger btn-small', type: 'submit', text: text.delConfirm });
       var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
       var status = statusLine('');
-      var form = el('form', { class: 'form-grid board-delete', novalidate: true }, [
-        el('p', { text: text.delLead }),
+      var form = el('form', { class: 'board-delete board-inline', novalidate: true }, [
         pw.wrap,
-        el('div', { class: 'board-actions' }, [confirm, cancel]),
+        confirm,
+        cancel,
+        el('p', { class: 'field-hint', text: text.delLead }),
         status
       ]);
       box.replaceWith(form);
@@ -870,13 +878,14 @@
 
       // 지우기: 누르면 그 댓글 아래에 비밀번호 칸이 열린다
       delButton.addEventListener('click', function () {
-        var pw = field({ name: 'cdel-' + row.id, label: text.cPassword, type: 'password', max: 72, autocomplete: 'off' });
+        var pw = smallPassword('cdel-' + row.id, text.cPassword);
         var confirm = el('button', { class: 'btn btn-danger btn-small', type: 'submit', text: text.delConfirm });
         var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
         var status = statusLine('');
-        var form = el('form', { class: 'form-grid board-delete', novalidate: true }, [
+        var form = el('form', { class: 'board-comment-delete board-inline', novalidate: true }, [
           pw.wrap,
-          el('div', { class: 'board-actions' }, [confirm, cancel]),
+          confirm,
+          cancel,
           status
         ]);
         main.appendChild(form);
