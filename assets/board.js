@@ -87,6 +87,7 @@
         cPassword: '댓글 비밀번호',
         cNote: '댓글 비밀번호는 4자 이상입니다. 댓글을 지울 때 필요합니다. 댓글은 누구나 볼 수 있습니다.',
         cSubmit: '댓글 올리기',
+        cPost: '올리기',
         cDone: '댓글을 올렸습니다.',
         eComment: '댓글을 2자 이상 입력하세요.',
         cFailed: '댓글을 올리지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
@@ -177,6 +178,7 @@
         cPassword: 'Comment password',
         cNote: 'The comment password needs at least 4 characters. You need it to delete the comment. Anyone can read your comment.',
         cSubmit: 'Post comment',
+        cPost: 'Post',
         cDone: 'Your comment is posted.',
         eComment: 'Write a comment of at least 2 characters.',
         cFailed: 'The comment was not saved. Check your connection and post it again.',
@@ -985,16 +987,18 @@
       });
     }
 
-    // 댓글 쓰는 칸: 둥근 표시 옆에 한 줄짜리 글 칸 하나만 보인다. 글이 길어지면 칸이 따라 커진다.
-    // 그 칸에 들어가면 아래에 이름, 댓글 비밀번호, 올리기 단추가 펼쳐진다.
+    // 댓글 쓰는 칸: 둥근 표시 옆에 한 줄짜리 글 칸이 있고, 그 오른쪽에 작은 이름 칸, 비밀번호 칸, 올리기 단추가 한 줄로 붙는다.
+    // 글이 길어지면 글 칸이 따라 커진다. 칸에 들어가면 아래에 안내 글이 나온다.
+    // 이름과 비밀번호의 잘못은 칸이 좁아서 칸 아래가 아니라 맨 아래의 알림 줄에 보인다 (칸 아래의 글은 화면 낭독기만 읽는다).
     // 이름표는 화면에서 숨기고(화면 낭독기는 읽는다) 칸 안의 흐린 글로 보여 준다
     var author = field({ name: 'c-author', label: text.fAuthor, max: 30, autocomplete: 'nickname' });
     var password = field({ name: 'c-password', label: text.cPassword, type: 'password', max: 72, autocomplete: 'new-password' });
     var body = field({ name: 'c-body', label: text.cBody, rows: 1, max: 2000 });
-    [[author, text.fAuthor], [password, text.cPassword], [body, text.cPlaceholder]].forEach(function (pair) {
+    [[author, text.fAuthor], [password, text.password], [body, text.cPlaceholder]].forEach(function (pair) {
       pair[0].wrap.querySelector('label').className = 'sr-only';
       pair[0].input.setAttribute('placeholder', pair[1]);
     });
+    [author, password].forEach(function (f) { f.wrap.querySelector('.field-error').classList.add('sr-only'); });
 
     // 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 올리지 않는다.
     var trap = el('input', { id: 'bf-c-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
@@ -1004,11 +1008,14 @@
     ]);
 
     var myFace = face('');
-    var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.cSubmit });
+    var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.cPost, 'aria-label': text.cSubmit });
     var status = statusLine('');
     var form = el('form', { class: 'board-comment-form', novalidate: true }, [
-      el('div', { class: 'board-comment-bar' }, [myFace, body.wrap]),
-      el('div', { class: 'board-comment-more' }, [author.wrap, password.wrap, button]),
+      el('div', { class: 'board-comment-bar' }, [
+        myFace,
+        body.wrap,
+        el('div', { class: 'board-comment-more' }, [author.wrap, password.wrap, button])
+      ]),
       trapWrap,
       el('p', { class: 'field-hint', text: text.cNote }),
       status
@@ -1041,14 +1048,22 @@
         [author.input, values.author.length >= 1, text.eAuthor],
         [password.input, values.password.length >= 4, text.ePassword]
       ];
-      var firstBad = null;
+      var firstBad = null, firstMessage = '';
       checks.forEach(function (check) {
         setError(check[0], check[1] ? '' : check[2]);
-        if (!check[1] && !firstBad) firstBad = check[0];
+        if (!check[1] && !firstBad) {
+          firstBad = check[0];
+          firstMessage = check[2];
+        }
       });
       status.textContent = '';
       status.classList.remove('is-error');
       if (firstBad) {
+        // 글 칸의 잘못은 글 칸 아래에 보인다. 이름과 비밀번호의 잘못은 여기 알림 줄에 보인다
+        if (firstBad !== body.input) {
+          status.textContent = firstMessage;
+          status.classList.add('is-error');
+        }
         firstBad.focus();
         return;
       }
@@ -1079,7 +1094,7 @@
         status.classList.add('is-error');
       }).then(function () {
         button.disabled = false;
-        button.textContent = text.cSubmit;
+        button.textContent = text.cPost;
       });
     });
 

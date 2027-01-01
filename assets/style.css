@@ -1506,7 +1506,7 @@ main > .block:first-child { padding-top: var(--page-top); }
 .board-comments-note:empty { display: none; }
 .board-comments-note.is-error { font-weight: 600; color: var(--error); }
 
-/* 댓글 쓰는 칸: 둥근 표시 옆에 테두리 없는 한 줄짜리 칸. 칸에 들어가면 이름·비밀번호·단추가 아래에 펼쳐진다 */
+/* 댓글 쓰는 칸: 둥근 표시 옆에 테두리 없는 한 줄짜리 칸. 그 오른쪽에 작은 이름 칸, 비밀번호 칸, 올리기 단추가 한 줄로 붙는다 */
 .board-comment-form { margin-top: 16px; }
 .board-comment-bar {
   display: flex;
@@ -1538,29 +1538,51 @@ main > .block:first-child { padding-top: var(--page-top); }
   max-height: 200px;
   resize: none;
 }
-.board-comment-more,
-.board-comment-form .field-hint { display: none; }
-.board-comment-form.is-open .board-comment-more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 8px 0 0 48px;
+/* 댓글 쓰는 줄은 높이가 36px 이다: 둥근 표시, 글 칸, 이름 칸, 비밀번호 칸, 단추가 모두 같다. 글의 왼쪽 끝은 위의 댓글과 같다 (36 + 16 = 40 + 12) */
+.board-comment-form .board-comment-bar { gap: 6px; }
+.board-comment-form .board-comment-bar .board-comment-face { width: 36px; height: 36px; margin: 0 10px 0 0; }
+.board-comment-form .field textarea {
+  height: 36px;
+  min-height: 36px;
+  padding: 5px 14px;
 }
-.board-comment-more .field { flex: 1 1 140px; min-width: 0; }
-.board-comment-more .btn { flex: none; min-height: 42px; }
-.board-comment-form.is-open .field-hint {
-  display: block;
-  margin: 8px 0 0 48px;
+.board-comment-more {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 6px;
+}
+.board-comment-bar .board-comment-more .field { flex: none; width: 92px; font-size: 0.8125rem; }
+.board-page .board-comment-more .field input[type="text"],
+.board-page .board-comment-more .field input[type="password"] {
+  height: 36px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.board-page .board-comment-more .btn {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
   font-size: 0.8125rem;
 }
-.board-comment-form .form-status { margin: 8px 0 0 48px; }
+.board-comment-form .field-hint { display: none; }
+.board-comment-form.is-open .field-hint {
+  display: block;
+  margin: 8px 0 0 52px;
+  font-size: 0.75rem;
+}
+.board-comment-form .form-status { margin: 8px 0 0 52px; font-size: 0.8125rem; }
 @media (max-width: 560px) {
   .board-answer-row,
   .board-answer-form .form-status,
-  .board-comment-form.is-open .board-comment-more,
   .board-comment-form.is-open .field-hint,
   .board-comment-form .form-status { margin-left: 0; }
+  /* 좁은 화면: 글 칸이 첫 줄을 다 쓰고, 이름·비밀번호·단추는 그 아래 줄로 내려간다 */
+  .board-comment-form .board-comment-bar { flex-wrap: wrap; }
+  .board-comment-form .board-comment-bar > .field { flex: 1 1 0; }
+  .board-comment-more { flex: 1 1 100%; }
+  .board-comment-bar .board-comment-more .field { flex: 1 1 0; width: auto; min-width: 0; }
 }
 
 /* 단추: 작은 크기, 조용한 단추, 지우기 단추 */
