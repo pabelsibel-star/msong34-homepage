@@ -606,3 +606,145 @@ document.getElementById('year').textContent = new Date().getFullYear();
     window.setInterval(pass, 280);
   }, 2000);
 })();
+
+// 홈 카드의 글자 칸 다섯 개(앱 넷, 회사 하나)가 서로 자리를 바꾼다. 칸의 모양과 자리 다섯 곳(귀퉁이 넷, 한가운데)은 그대로다.
+// 바꾸는 방식은 넷이고 그때그때 무작위로 고른다 (3~5.5초마다 한 번):
+//   오가기: 같은 줄의 두 칸이 서로 엇갈려 지나가 자리를 바꾼다 (하나는 앞으로 조금 커지고, 하나는 뒤로 작아진다)
+//   숨었다 나오기: 두 칸이 작아지며 사라졌다가 서로의 자리에서 다시 나타난다
+//   돌기: 귀퉁이의 네 칸이 가장자리를 따라 한 칸씩 돈다 (시계 쪽 또는 반대쪽)
+//   선 따라 오가기: 가운데 칸과 귀퉁이 칸 하나가 둘을 잇는 선을 따라 자리를 바꾼다
+// 칸이 떠난 자리에는 빈 칸(.netmap__seat)이 보인다. 빛이 닿아 번쩍이는 때는 칸이 앉은 자리(data-seat)를 따른다 (style.css).
+// 움직임을 줄인 사람에게는 하지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
+(function () {
+  var map = document.querySelector('.netmap');
+  if (!map || !map.animate || !window.matchMedia) return;
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var nodes = map.querySelectorAll('.netmap__node, .netmap__hub');
+  if (nodes.length !== 5) return;
+
+  var ns = 'http://www.w3.org/2000/svg';
+  var SEATS = [];   // 자리 다섯 곳의 왼쪽 위 귀퉁이. 문서에 적힌 차례대로: 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래, 한가운데
+  var HUB = 4;      // 한가운데 자리의 번호
+  var items = [];
+
+  function shift(it, seat, scale) {
+    return 'translate(' + (SEATS[seat][0] - it.home[0]) + 'px, ' + (SEATS[seat][1] - it.home[1]) + 'px)' +
+      (scale ? ' scale(' + scale + ')' : '');
+  }
+  // 칸을 그 자리에 앉힌다. 움직임이 돌고 있는 동안에는 움직임이 이 값을 덮는다
+  function seatAt(it, seat) {
+    it.seat = seat;
+    it.mover.setAttribute('data-seat', seat);
+    it.mover.style.transform = shift(it, seat);
+  }
+  function at(seat) {
+    for (var i = 0; i < items.length; i++) if (items[i].seat === seat) return items[i];
+    return null;
+  }
+  function pick(n) { return Math.floor(Math.random() * n); }
+
+  var EASE = 'cubic-bezier(0.65, 0, 0.35, 1)', POP = 'cubic-bezier(0.2, 1.4, 0.4, 1)';
+
+  // 미끄러져 옮기기. lift 는 가는 길 한가운데에서의 크기 (1 보다 크면 앞으로, 작으면 뒤로 지나간다)
+  function slide(it, to, ms, lift) {
+    var from = it.seat;
+    seatAt(it, to);
+    var mid = lift || 1;
+    // 가는 길의 한가운데: 두 자리의 중간
+    var half = 'translate(' + ((SEATS[from][0] + SEATS[to][0]) / 2 - it.home[0]) + 'px, ' +
+      ((SEATS[from][1] + SEATS[to][1]) / 2 - it.home[1]) + 'px) scale(' + mid + ')';
+    return it.mover.animate([
+      { transform: shift(it, from, 1), opacity: 1 },
+      { transform: half, opacity: mid < 1 ? 0.6 : 1 },
+      { transform: shift(it, to, 1), opacity: 1 }
+    ], { duration: ms, easing: EASE });
+  }
+  // 사라졌다가 다른 자리에서 나타나기
+  function hop(it, to, delay) {
+    var from = it.seat;
+    seatAt(it, to);
+    return it.mover.animate([
+      { transform: shift(it, from, 1), opacity: 1, easing: 'ease-in' },
+      { transform: shift(it, from, 0.8), opacity: 0, offset: 0.28 },
+      { transform: shift(it, to, 0.8), opacity: 0, offset: 0.6, easing: POP },
+      { transform: shift(it, to, 1), opacity: 1 }
+    ], { duration: 1000, delay: delay || 0, fill: 'backwards' });
+  }
+
+  // 두 칸이 엇갈려 지나간다. 문서에서 뒤에 적힌 칸이 위에 그려지므로 그 칸을 앞으로 보낸다
+  function cross(a, b, ms) {
+    var aOnTop = items.indexOf(a) > items.indexOf(b);
+    var sa = a.seat, sb = b.seat;
+    slide(a, sb, ms, aOnTop ? 1.08 : 0.86);
+    return slide(b, sa, ms, aOnTop ? 0.86 : 1.08);
+  }
+
+  var EDGES = [[0, 1, 1200], [2, 3, 1200], [0, 2, 850], [1, 3, 850]];   // 같은 줄의 귀퉁이 두 자리와 걸리는 시간
+  var RING = [0, 1, 3, 2];                                            // 귀퉁이를 시계 쪽으로 도는 차례
+  var last = -1;
+  function move() {
+    var kind = pick(4);
+    if (kind === last) kind = (kind + 1 + pick(3)) % 4;   // 같은 방식을 잇달아 쓰지 않는다
+    last = kind;
+    if (kind === 0) {
+      var edge = EDGES[pick(EDGES.length)];
+      return cross(at(edge[0]), at(edge[1]), edge[2]);
+    }
+    if (kind === 1) {
+      var s1 = pick(5), s2 = (s1 + 1 + pick(4)) % 5;
+      var a = at(s1), b = at(s2);
+      hop(a, s2, 0);
+      return hop(b, s1, 160);
+    }
+    if (kind === 2) {
+      var step = Math.random() < 0.5 ? 1 : 3;   // 시계 쪽, 반대쪽
+      var who = RING.map(at), run = null;
+      who.forEach(function (it, i) { run = slide(it, RING[(i + step) % 4], 1100, 0.94); });
+      return run;
+    }
+    return cross(at(HUB), at(pick(4)), 1000);
+  }
+
+  var busy = false;
+  function tick() {
+    var wait = 600;   // 쉬는 동안에는 0.6초 뒤에 다시 본다
+    if (!busy && !document.hidden && !map.matches(':hover')) {
+      busy = true;
+      var run = move();
+      run.onfinish = run.oncancel = function () { busy = false; };
+      wait = 3000 + pick(2500);
+    }
+    window.setTimeout(tick, wait);
+  }
+
+  // 칸이 모두 나타난 뒤(2초)에 준비하고, 그로부터 2초 뒤에 처음 바꾼다
+  window.setTimeout(function () {
+    var first = nodes[0];
+    Array.prototype.forEach.call(nodes, function (node, i) {
+      var box = node.querySelector('.netmap__box');
+      var home = [parseFloat(box.getAttribute('x')), parseFloat(box.getAttribute('y'))];
+      SEATS.push(home);
+      if (node.classList.contains('netmap__hub')) HUB = i;
+      // 칸이 떠난 동안 그 자리에 보이는 빈 칸
+      var seat = document.createElementNS(ns, 'rect');
+      seat.setAttribute('x', home[0]);
+      seat.setAttribute('y', home[1]);
+      seat.setAttribute('width', '104');
+      seat.setAttribute('height', '104');
+      seat.setAttribute('class', 'netmap__seat');
+      map.insertBefore(seat, first);
+    });
+    // 칸마다 옮기는 묶음(.netmap__mover)으로 싼다. 칸 자신의 나타나는 움직임(netmap-pop)은 건드리지 않는다.
+    // 묶음은 칸이 있던 자리에 그대로 넣는다 (칸을 다른 곳으로 옮겨 붙이면 나타나는 움직임이 다시 돈다)
+    Array.prototype.forEach.call(nodes, function (node, i) {
+      var mover = document.createElementNS(ns, 'g');
+      mover.setAttribute('class', 'netmap__mover');
+      map.insertBefore(mover, node);
+      mover.appendChild(node);
+      var it = { mover: mover, home: SEATS[i], seat: i };
+      items.push(it);
+      seatAt(it, i);
+    });
+    window.setTimeout(tick, 2000);
+  }, 2000);
+})();

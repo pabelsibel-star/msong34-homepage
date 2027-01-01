@@ -496,10 +496,14 @@ a { color: inherit; }
   font-size: 13px;
 }
 .netmap__hub,
-.netmap__node {
+.netmap__node,
+.netmap__mover {
   transform-box: fill-box;
   transform-origin: center;
 }
+/* 글자 칸 다섯 개는 서로 자리를 바꾼다 (main.js). .netmap__mover 는 칸을 옮기는 묶음이고,
+   .netmap__seat 는 칸이 떠난 동안 그 자리에 보이는 빈 칸이다 */
+.netmap__seat { fill: var(--card-cell); }
 
 @media (prefers-reduced-motion: no-preference) {
   .netmap__ripple { animation: netmap-ripple 3.2s ease-out infinite; }
@@ -538,6 +542,13 @@ a { color: inherit; }
   .netmap__node--b .netmap__box { animation-delay: 2.8s; }
   .netmap__node--c .netmap__box { animation-delay: 3s; }
   .netmap__node--d .netmap__box { animation-delay: 3.2s; }
+  /* 칸이 자리를 바꾼 뒤에는 앉은 자리에 맞춰 번쩍인다 (data-seat 는 main.js 가 넣는다: 0 왼쪽 위, 1 오른쪽 위, 2 왼쪽 아래, 3 오른쪽 아래, 4 한가운데).
+     한가운데에는 빛이 닿지 않으므로 번쩍이지 않는다 */
+  .netmap [data-seat="0"] .netmap__box { animation: netmap-hit 1.3s ease-out 2.6s infinite; }
+  .netmap [data-seat="1"] .netmap__box { animation: netmap-hit 1.3s ease-out 2.8s infinite; }
+  .netmap [data-seat="2"] .netmap__box { animation: netmap-hit 1.3s ease-out 3s infinite; }
+  .netmap [data-seat="3"] .netmap__box { animation: netmap-hit 1.3s ease-out 3.2s infinite; }
+  .netmap [data-seat="4"] .netmap__box { animation: none; }
 }
 @keyframes netmap-ripple {
   from { transform: scale(1); opacity: 0.55; }
