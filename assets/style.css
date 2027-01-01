@@ -402,24 +402,19 @@ a { color: inherit; }
   perspective: 1000px;
 }
 .netmap {
-  /* 판의 색. 밝은 화면에서는 흰 바탕에 검은 글자다. 어두운 화면의 색은 아래 두 묶음에 있다 (값이 같아야 한다) */
-  --card-bg: #fff;
-  --card-shadow: 0 28px 48px -28px rgba(0, 0, 0, 0.28);
+  /*
+   * 판은 회사 표시와 같은 모양이다: 네모 칸 열다섯 개(가로 5, 세로 3)이고 바탕도 테두리도 그림자도 없다.
+   * 귀퉁이 네 칸에 앱이, 한가운데 칸에 회사가 들어간다. 나머지 열 칸은 회사 표시의 점과 같은 색이다.
+   * 아래는 밝은 화면의 색이다. 어두운 화면의 색은 그 아래 두 묶음에 있다 (값이 같아야 한다)
+   */
   --card-dot: rgba(8, 8, 8, 0.3);
-  --card-ink: #080808;
-  --card-ink-soft: rgba(8, 8, 8, 0.62);
-  --card-box: #fff;
-  --card-box-line: rgba(8, 8, 8, 0.18);
-  --card-hit: #e3edff;      /* 빛이 닿을 때 상자의 바탕 */
-  --aqua: #146ef5;
-  --spark: #146ef5;         /* 물결, 흐르는 빛 */
+  --card-cell: #146ef5;     /* 칸의 색. 연한 칸은 이 색을 옅게 칠한다 */
+  --card-hit: #63a4ff;      /* 빛이 닿을 때 앱 칸의 바탕 */
+  --aqua: #146ef5;          /* 가운데에서 앱으로 가는 선 */
+  --spark: #146ef5;         /* 물결 */
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--radius-card);
-  background: var(--card-bg);
-  /* 테두리 선은 없다. 아래로 지는 그림자만 둔다 */
-  box-shadow: var(--card-shadow);
   font-family: var(--font);
   /* --tilt-x, --tilt-y 는 main.js 가 마우스 위치에 맞춰 넣는다 */
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
@@ -427,36 +422,30 @@ a { color: inherit; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .netmap {
-    --card-bg: #080808;
-    --card-shadow: 0 28px 48px -28px rgba(0, 0, 0, 0.45);
-    --card-dot: rgba(255, 255, 255, 0.16);
-    --card-ink: #fff;
-    --card-ink-soft: rgba(255, 255, 255, 0.72);
-    --card-box: #1a1a1a;
-    --card-box-line: rgba(255, 255, 255, 0.28);
-    --card-hit: #16346b;
-    --aqua: #5b9bff;
+    --card-dot: rgba(255, 255, 255, 0.22);
+    --aqua: #8fbcff;
     --spark: #ffffff;
   }
 }
 :root[data-theme="dark"] .netmap {
-  --card-bg: #080808;
-  --card-shadow: 0 28px 48px -28px rgba(0, 0, 0, 0.45);
-  --card-dot: rgba(255, 255, 255, 0.16);
-  --card-ink: #fff;
-  --card-ink-soft: rgba(255, 255, 255, 0.72);
-  --card-box: #1a1a1a;
-  --card-box-line: rgba(255, 255, 255, 0.28);
-  --card-hit: #16346b;
-  --aqua: #5b9bff;
+  --card-dot: rgba(255, 255, 255, 0.22);
+  --aqua: #8fbcff;
   --spark: #ffffff;
 }
-/* 판 뒤의 점 무늬: 천천히 나타났다 사라지기를 되풀이한다 (dot-breathe 는 솔루션스 카드와 함께 쓴다) */
+/* 칸 사이의 점 무늬: 천천히 나타났다 사라지기를 되풀이한다 (dot-breathe 는 솔루션스 카드와 함께 쓴다) */
 .netmap__dot { fill: var(--card-dot); }
 .netmap__grid { opacity: 0.45; }
 @media (prefers-reduced-motion: no-preference) {
   .netmap__grid { opacity: 0; animation: dot-breathe 5s ease-in-out infinite; }
 }
+/* 글자가 없는 칸 열 개. M 의 칸은 진하게, S 의 칸(--s)은 연하게, 겹치는 칸(--x)은 그 사이를 오간다 (회사 표시와 같다) */
+.netmap__cell {
+  fill: var(--card-cell);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.netmap__cell--s { fill-opacity: 0.45; }
+.netmap__cell--x { fill-opacity: 0.72; }
 .netmap__ripple {
   fill: none;
   stroke: var(--spark);
@@ -470,25 +459,19 @@ a { color: inherit; }
   stroke-width: 1.5;
   stroke-linecap: round;
 }
+/* 선을 따라 흐르는 빛. 흰 알에 파란 테를 둘러서 파란 칸 위에서도 칸 사이에서도 보인다 */
 .netmap__pulse {
-  fill: var(--spark);
+  fill: #fff;
+  stroke: var(--card-cell);
+  stroke-width: 1.5;
   opacity: 0;
   filter: drop-shadow(0 0 6px var(--spark));
 }
-.netmap__box {
-  fill: var(--card-box);
-  stroke: var(--card-box-line);
-  stroke-width: 1;
-}
-.netmap__hub .netmap__box {
-  fill: #146ef5;
-  stroke: #146ef5;
-  stroke-width: 1.5;
-}
-.netmap__label { fill: var(--card-ink); font-size: 19px; font-weight: 600; }
-.netmap__hub .netmap__label { fill: #fff; }
-.netmap__sub { fill: var(--card-ink-soft); font-size: 12.5px; }
-.netmap__hub .netmap__sub { fill: rgba(255, 255, 255, 0.92); }
+/* 글자가 든 칸 다섯 개(앱 넷, 회사 하나): 진한 칸에 흰 글자. 칸이 104 라서 글자가 작다 */
+.netmap__box { fill: var(--card-cell); }
+.netmap__label { fill: #fff; font-size: 16px; font-weight: 600; }
+.netmap__hub .netmap__label { font-size: 18px; }
+.netmap__sub { fill: rgba(255, 255, 255, 0.92); font-size: 11.5px; }
 .netmap__found {
   fill: var(--aqua);
   font-family: ui-monospace, Consolas, "Malgun Gothic", monospace;
@@ -505,8 +488,15 @@ a { color: inherit; }
   .netmap__ripple--late { animation-delay: 1.6s; }
 
   .netmap__hub { animation: netmap-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s both; }
+  /* 빈 칸 열 개는 하나씩 빠르게 나타난다 (--i 가 차례). 겹치는 칸은 그 뒤로 진하고 연한 사이를 천천히 오간다 */
+  .netmap__cell { animation: netmap-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.15s + var(--i, 0) * 45ms) both; }
+  .netmap__cell--x {
+    animation:
+      netmap-pop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.15s + var(--i, 0) * 45ms) both,
+      netmap-mix 2.6s ease-in-out calc(var(--i, 0) * 0.3s) infinite;
+  }
   .netmap__link {
-    stroke-dasharray: 217;
+    stroke-dasharray: 291;
     animation: netmap-draw 0.6s ease-out 0.4s both;
   }
   .netmap__node { animation: netmap-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both; }
@@ -525,7 +515,7 @@ a { color: inherit; }
   .netmap__pulse--d { animation-delay: 2.1s; }
   .netmap__pulse--d.netmap__pulse--late { animation-delay: 3.4s; }
 
-  /* 빛이 닿을 때 솔루션 상자가 번쩍인다 */
+  /* 빛이 닿을 때 앱 칸이 번쩍인다 */
   .netmap__node .netmap__box { animation: netmap-hit 1.3s ease-out 2.6s infinite; }
   .netmap__node--b .netmap__box { animation-delay: 2.8s; }
   .netmap__node--c .netmap__box { animation-delay: 3s; }
@@ -539,8 +529,12 @@ a { color: inherit; }
   from { opacity: 0; transform: scale(0.8); }
   to   { opacity: 1; transform: none; }
 }
+@keyframes netmap-mix {
+  0%, 100% { fill-opacity: 1; }
+  50%      { fill-opacity: 0.45; }
+}
 @keyframes netmap-draw {
-  from { stroke-dashoffset: 217; }
+  from { stroke-dashoffset: 291; }
   to   { stroke-dashoffset: 0; }
 }
 @keyframes netmap-fade {
@@ -548,7 +542,7 @@ a { color: inherit; }
   to   { opacity: 1; }
 }
 /*
- * 마우스를 올리면 판이 바로 사라지고(바탕, 테두리, 연결 그림), 판이 있던 자리에 회사 표시의 점 열다섯 개만 찍힌다.
+ * 마우스를 올리면 판이 바로 사라지고(칸, 글자, 연결 그림), 판이 있던 자리에 회사 표시의 점 열다섯 개만 찍힌다.
  * 점은 윗줄 왼쪽부터 하나씩 빠르게 찍힌다 (--i 는 main.js 가 넣는 차례). 점은 색을 칠한 네모가 아니라 창이다:
  * 찍히는 점마다 그 안에 앱 그림이 바로 보인다 (파란 바탕은 깔지 않는다). 다 찍히면(0.7초) 아래 일이 3초마다 되풀이된다:
  *   1. 그림이 떠 있는 채로 그 위를 연한 흰 빛이 M 을 글씨 쓰듯 빠르게 지나간다
@@ -566,8 +560,6 @@ a { color: inherit; }
 .netmap__fx { opacity: 0; }
 .netmap__m rect { fill: #fff; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  /* 둥근 모서리도 없앤다: 귀퉁이의 점이 깎이지 않고 네모로 보인다 */
-  .netmap:hover { background: none; box-shadow: none; border-radius: 0; }
   .netmap:hover > :not(.netmap__mark) { visibility: hidden; }
   .netmap:hover .netmap__mark { visibility: visible; }
   .netmap:hover .netmap__stamps rect { animation: netmap-stamp 0.14s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 38ms) both; }
@@ -607,10 +599,10 @@ a { color: inherit; }
   100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
 }
 @keyframes netmap-hit {
-  0%   { stroke: var(--card-box-line); fill: var(--card-box); }
-  10%  { stroke: var(--spark); fill: var(--card-hit); }
-  45%  { stroke: var(--card-box-line); fill: var(--card-box); }
-  100% { stroke: var(--card-box-line); fill: var(--card-box); }
+  0%   { fill: var(--card-cell); }
+  10%  { fill: var(--card-hit); }
+  45%  { fill: var(--card-cell); }
+  100% { fill: var(--card-cell); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -1866,9 +1858,11 @@ a.footer-social-item:hover { color: var(--ink); }
   .hero-row { grid-template-columns: 1fr; }
   /* 그림판은 가운데에 둔다 (왼쪽에 붙으면 오른쪽이 빈다) */
   .hero-visual { width: 100%; max-width: 660px; justify-self: center; }
-  /* 좁은 화면에서는 작은 설명 글자를 빼고 이름만 보인다 */
+  /* 좁은 화면에서는 작은 설명 글자를 빼고 이름만 보인다. 이름을 칸의 가운데 높이로 내린다 (--up 은 설명이 두 줄이라 더 위에 있던 이름) */
   .netmap__sub { display: none; }
-  .netmap__label { transform: translateY(8px); }
+  .netmap__label { transform: translateY(7px); }
+  .netmap__label--up { transform: translateY(13px); }
+  .netmap__hub .netmap__label { font-size: 20px; }
   .hero-actions .btn { flex: 1 1 100%; }
   .board-bar .btn { flex: none; }
   /* 검색 칸이 한 줄을 다 쓰고, 글쓰기 단추는 그 아래 오른쪽 */

@@ -16,12 +16,12 @@
   <meta property="og:url" content="https://msong34.com/ko/">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:locale:alternate" content="en_US">
-  <link rel="icon" href="../assets/mark.svg?v=20261231cr" type="image/svg+xml">
+  <link rel="icon" href="../assets/mark.svg?v=20261231cs" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=20261231cr">
+  <link rel="stylesheet" href="../assets/style.css?v=20261231cs">
 </head>
 <body>
   <!--
@@ -36,7 +36,7 @@
   <a class="skip" href="#main">본문 바로가기</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../assets/layout.js?v=20261231cr" data-part="header" data-page="home"></script>
+  <script src="../assets/layout.js?v=20261231cs" data-part="header" data-page="home"></script>
 
   <main id="main">
     <section class="hero" id="top">
@@ -53,49 +53,64 @@
         <div class="hero-visual">
           <svg class="netmap" viewBox="0 0 624 364" role="img" aria-label="(주)엠송삼사와 네 솔루션 Levityfi, Chumsaidee, NativePPT, ThaiSweety">
             <defs>
-              <pattern id="netmap-dots" width="26" height="26" patternUnits="userSpaceOnUse">
-                <circle cx="1.5" cy="1.5" r="1.5" class="netmap__dot"/>
+              <!-- 점은 칸과 칸 사이(26)의 한가운데에만 온다. 무늬 한 장(130)이 칸 하나(104)와 그 오른쪽·아래쪽 사이다 -->
+              <pattern id="netmap-dots" width="130" height="130" patternUnits="userSpaceOnUse">
+                <g class="netmap__dot"><circle cx="117" cy="13" r="1.5"/><circle cx="117" cy="39" r="1.5"/><circle cx="117" cy="65" r="1.5"/><circle cx="117" cy="91" r="1.5"/><circle cx="117" cy="117" r="1.5"/><circle cx="13" cy="117" r="1.5"/><circle cx="39" cy="117" r="1.5"/><circle cx="65" cy="117" r="1.5"/><circle cx="91" cy="117" r="1.5"/></g>
               </pattern>
             </defs>
             <rect width="624" height="364" fill="url(#netmap-dots)" class="netmap__grid"/>
+            <!-- 회사 표시와 같은 칸 열다섯 개(가로 5, 세로 3). 한 칸이 104, 사이가 26 이다. 글자가 없는 열 칸을 먼저 그린다.
+                 --s 는 S 만 쓰는 칸(연하게), --x 는 M 과 S 가 겹치는 칸이다. 모양을 바꾸면 assets/layout.js 의 markRows 도 본다 -->
+            <g class="netmap__cells">
+              <rect x="130" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:0"/>
+              <rect x="260" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:1"/>
+              <rect x="390" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:2"/>
+              <rect x="0" y="130" width="104" height="104" class="netmap__cell" style="--i:3"/>
+              <rect x="130" y="130" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:4"/>
+              <rect x="390" y="130" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:5"/>
+              <rect x="520" y="130" width="104" height="104" class="netmap__cell" style="--i:6"/>
+              <rect x="130" y="260" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:7"/>
+              <rect x="260" y="260" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:8"/>
+              <rect x="390" y="260" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:9"/>
+            </g>
             <circle cx="312" cy="182" r="52" class="netmap__ripple"/>
             <circle cx="312" cy="182" r="52" class="netmap__ripple netmap__ripple--late"/>
-            <line x1="312" y1="182" x2="133" y2="60" class="netmap__link"/>
-            <line x1="312" y1="182" x2="491" y2="60" class="netmap__link"/>
-            <line x1="312" y1="182" x2="133" y2="304" class="netmap__link"/>
-            <line x1="312" y1="182" x2="491" y2="304" class="netmap__link"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse" style="--dx:-179px;--dy:-122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--late" style="--dx:-179px;--dy:-122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--b" style="--dx:179px;--dy:-122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--b netmap__pulse--late" style="--dx:179px;--dy:-122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--c" style="--dx:-179px;--dy:122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--c netmap__pulse--late" style="--dx:-179px;--dy:122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--d" style="--dx:179px;--dy:122px"/>
-            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--d netmap__pulse--late" style="--dx:179px;--dy:122px"/>
+            <line x1="312" y1="182" x2="52" y2="52" class="netmap__link"/>
+            <line x1="312" y1="182" x2="572" y2="52" class="netmap__link"/>
+            <line x1="312" y1="182" x2="52" y2="312" class="netmap__link"/>
+            <line x1="312" y1="182" x2="572" y2="312" class="netmap__link"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse" style="--dx:-260px;--dy:-130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--late" style="--dx:-260px;--dy:-130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--b" style="--dx:260px;--dy:-130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--b netmap__pulse--late" style="--dx:260px;--dy:-130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--c" style="--dx:-260px;--dy:130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--c netmap__pulse--late" style="--dx:-260px;--dy:130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--d" style="--dx:260px;--dy:130px"/>
+            <circle cx="312" cy="182" r="5" class="netmap__pulse netmap__pulse--d netmap__pulse--late" style="--dx:260px;--dy:130px"/>
             <g class="netmap__node">
-              <rect x="28" y="28" width="210" height="64" rx="10" class="netmap__box"/>
-              <text x="133" y="56" text-anchor="middle" class="netmap__label">Levityfi</text>
-              <text x="133" y="76" text-anchor="middle" class="netmap__sub">Windows 하이파이 오디오 플레이어</text>
+              <rect x="0" y="0" width="104" height="104" class="netmap__box"/>
+              <text x="52" y="45" text-anchor="middle" class="netmap__label netmap__label--up">Levityfi</text>
+              <text x="52" y="64" text-anchor="middle" class="netmap__sub"><tspan x="52">Windows 하이파이</tspan><tspan x="52" dy="14">오디오 플레이어</tspan></text>
             </g>
             <g class="netmap__node netmap__node--b">
-              <rect x="386" y="28" width="210" height="64" rx="10" class="netmap__box"/>
-              <text x="491" y="56" text-anchor="middle" class="netmap__label">Chumsaidee</text>
-              <text x="491" y="76" text-anchor="middle" class="netmap__sub">지역 커뮤니티</text>
+              <rect x="520" y="0" width="104" height="104" class="netmap__box"/>
+              <text x="572" y="51" text-anchor="middle" class="netmap__label">Chumsaidee</text>
+              <text x="572" y="70" text-anchor="middle" class="netmap__sub">지역 커뮤니티</text>
             </g>
             <g class="netmap__node netmap__node--c">
-              <rect x="28" y="272" width="210" height="64" rx="10" class="netmap__box"/>
-              <text x="133" y="300" text-anchor="middle" class="netmap__label">NativePPT</text>
-              <text x="133" y="320" text-anchor="middle" class="netmap__sub">준비 중</text>
+              <rect x="0" y="260" width="104" height="104" class="netmap__box"/>
+              <text x="52" y="311" text-anchor="middle" class="netmap__label">NativePPT</text>
+              <text x="52" y="330" text-anchor="middle" class="netmap__sub">준비 중</text>
             </g>
             <g class="netmap__node netmap__node--d">
-              <rect x="386" y="272" width="210" height="64" rx="10" class="netmap__box"/>
-              <text x="491" y="300" text-anchor="middle" class="netmap__label">ThaiSweety</text>
-              <text x="491" y="320" text-anchor="middle" class="netmap__sub">thaisweety.com</text>
+              <rect x="520" y="260" width="104" height="104" class="netmap__box"/>
+              <text x="572" y="311" text-anchor="middle" class="netmap__label">ThaiSweety</text>
+              <text x="572" y="330" text-anchor="middle" class="netmap__sub">thaisweety.com</text>
             </g>
             <g class="netmap__hub">
-              <rect x="227" y="146" width="170" height="72" rx="12" class="netmap__box"/>
-              <text x="312" y="178" text-anchor="middle" class="netmap__label">엠송삼사</text>
-              <text x="312" y="199" text-anchor="middle" class="netmap__sub">MSong34 Inc.</text>
+              <rect x="260" y="130" width="104" height="104" class="netmap__box"/>
+              <text x="312" y="181" text-anchor="middle" class="netmap__label">엠송삼사</text>
+              <text x="312" y="200" text-anchor="middle" class="netmap__sub">MSong34 Inc.</text>
             </g>
             <text x="312" y="352" text-anchor="middle" class="netmap__found" display="none">솔루션 4개</text>
           </svg>
@@ -151,7 +166,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="../assets/ceo-shin-mingyu.jpg?v=20261231cr" alt="" width="400" height="400" loading="lazy">
+                <img src="../assets/ceo-shin-mingyu.jpg?v=20261231cs" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">신민규</span>
                   <span class="greeting-role">대표이사</span>
@@ -170,7 +185,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="../assets/vp-hong-wooyeon.jpg?v=20261231cr" alt="" width="400" height="400" loading="lazy">
+                <img src="../assets/vp-hong-wooyeon.jpg?v=20261231cs" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">홍우연</span>
                   <span class="greeting-role">기술이사</span>
@@ -315,8 +330,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../assets/layout.js?v=20261231cr" data-part="footer" data-page="home"></script>
+  <script src="../assets/layout.js?v=20261231cs" data-part="footer" data-page="home"></script>
 
-  <script src="../assets/main.js?v=20261231cr"></script>
+  <script src="../assets/main.js?v=20261231cs"></script>
 </body>
 </html>
