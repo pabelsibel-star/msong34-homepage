@@ -1363,7 +1363,7 @@ main > .block:first-child { padding-top: var(--page-top); }
  * 높이 28px 의 비밀번호 칸 옆에 글자만 있는 단추(.board-mini-btn)가 놓인다. 상자 모양 단추는 쓰지 않는다.
  */
 .board-mini { gap: 4px 2px; font-size: 0.8125rem; }
-.board-mini .field { flex: 0 1 128px; margin-right: 4px; font-size: 0.8125rem; }
+.board-mini .field { flex: 0 1 152px; margin-right: 4px; font-size: 0.8125rem; }
 .board-page .board-mini .field input[type="password"] {
   height: 28px;
   padding: 0 10px;
