@@ -568,7 +568,8 @@
   }
 
   // 한 줄짜리 작은 비밀번호 칸: 이름표는 화면에서 숨기고(화면 낭독기는 읽는다) 칸 안의 흐린 글로 보여 준다.
-  // 댓글 지우기, 글 지우기, 비밀글 열기, 관리자 로그인이 함께 쓴다 (모양은 style.css 의 .board-inline)
+  // 댓글 지우기, 글 지우기, 비밀글 열기, 관리자 로그인이 함께 쓴다 (모양은 style.css 의 .board-inline).
+  // 비밀글 열기를 뺀 셋은 더 작은 줄(.board-mini)이다: 높이 28px 칸과 글자만 있는 단추(.board-mini-btn)
   function smallPassword(name, label, autocomplete) {
     var pw = field({ name: name, label: label, type: 'password', max: 72, autocomplete: autocomplete || 'off' });
     pw.wrap.querySelector('label').className = 'sr-only';
@@ -579,9 +580,9 @@
   // 관리자 로그인 칸: 작은 비밀번호 칸 하나와 단추. 비밀번호는 DB 함수 board_admin_login 이 확인한다
   function adminLoginForm() {
     var pw = smallPassword('admin-password', text.aPassword, 'current-password');
-    var ok = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.adminConfirm });
-    var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
-    var form = el('form', { class: 'board-admin board-inline', novalidate: true }, [pw.wrap, ok, cancel]);
+    var ok = el('button', { class: 'board-mini-btn is-primary', type: 'submit', text: text.adminConfirm });
+    var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
+    var form = el('form', { class: 'board-admin board-inline board-mini', novalidate: true }, [pw.wrap, ok, cancel]);
 
     cancel.addEventListener('click', function () { form.replaceWith(adminLine()); });
     form.addEventListener('submit', function (e) {
@@ -800,10 +801,10 @@
 
     openButton.addEventListener('click', function () {
       var pw = smallPassword('delete-password', text.password);
-      var confirm = el('button', { class: 'btn btn-danger btn-small', type: 'submit', text: text.delConfirm });
-      var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+      var confirm = el('button', { class: 'board-mini-btn is-danger', type: 'submit', text: text.delConfirm });
+      var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
       var status = statusLine('');
-      var form = el('form', { class: 'board-delete board-inline', novalidate: true }, [
+      var form = el('form', { class: 'board-delete board-inline board-mini', novalidate: true }, [
         pw.wrap,
         confirm,
         cancel,
@@ -881,29 +882,30 @@
 
     function commentItem(row) {
       var delButton = el('button', { class: 'board-comment-del', type: 'button', text: text.cDel });
+      var meta = el('div', { class: 'board-item-meta' }, [
+        el('span', { class: 'board-comment-author', text: row.author }),
+        el('span', { text: formatDate(row.created_at) }),
+        delButton
+      ]);
       var main = el('div', { class: 'board-comment-main' }, [
-        el('p', { class: 'board-item-meta' }, [
-          el('span', { class: 'board-comment-author', text: row.author }),
-          el('span', { text: formatDate(row.created_at) }),
-          delButton
-        ]),
+        meta,
         el('p', { class: 'board-comment-body', text: row.body })
       ]);
       var item = el('li', {}, [face(row.author), main]);
 
-      // 지우기: 누르면 그 댓글 아래에 비밀번호 칸이 열린다
+      // 지우기: 누르면 지우기 글자가 있던 자리(이름·날짜 줄의 오른쪽 끝)에 작은 비밀번호 칸이 열린다
       delButton.addEventListener('click', function () {
         var pw = smallPassword('cdel-' + row.id, text.cPassword);
-        var confirm = el('button', { class: 'btn btn-danger btn-small', type: 'submit', text: text.delConfirm });
-        var cancel = el('button', { class: 'btn btn-quiet btn-small', type: 'button', text: text.cancel });
+        var confirm = el('button', { class: 'board-mini-btn is-danger', type: 'submit', text: text.delConfirm });
+        var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
         var status = statusLine('');
-        var form = el('form', { class: 'board-comment-delete board-inline', novalidate: true }, [
+        var form = el('form', { class: 'board-comment-delete board-inline board-mini', novalidate: true }, [
           pw.wrap,
           confirm,
           cancel,
           status
         ]);
-        main.appendChild(form);
+        meta.appendChild(form);
         delButton.hidden = true;
         pw.input.focus();
 

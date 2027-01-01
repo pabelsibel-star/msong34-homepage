@@ -1357,7 +1357,42 @@ main > .block:first-child { padding-top: var(--page-top); }
 .board-lock { margin-top: 24px; }
 /* 글 지우기 칸은 지우기 단추가 있던 오른쪽에 붙는다 */
 .board-delete { justify-content: flex-end; margin-top: 8px; text-align: right; }
-.board-comment-delete { margin-top: 10px; }
+.board-comment-delete { margin: 0 0 0 auto; }
+/*
+ * 더 작은 한 줄 (.board-mini): 댓글 지우기, 글 지우기, 관리자 로그인.
+ * 높이 28px 의 비밀번호 칸 옆에 글자만 있는 단추(.board-mini-btn)가 놓인다. 상자 모양 단추는 쓰지 않는다.
+ */
+.board-mini { gap: 4px 2px; font-size: 0.8125rem; }
+.board-mini .field { flex: 0 1 128px; margin-right: 4px; font-size: 0.8125rem; }
+.board-page .board-mini .field input[type="password"] {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  border-radius: 6px;
+}
+/* 알림 글은 한 줄로 쓴다. 칸보다 길면 옆의 단추 아래로 이어진다 */
+.board-mini .field-error { margin-top: 4px; font-size: 0.75rem; text-align: left; white-space: nowrap; }
+.board-mini .field-hint,
+.board-mini .form-status { font-size: 0.75rem; }
+.board-mini-btn {
+  flex: none;
+  min-height: 28px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.board-mini-btn:hover { color: var(--ink); background: var(--mist); }
+.board-mini-btn.is-danger { color: var(--error); }
+.board-mini-btn.is-primary { color: var(--accent-deep); }
+.board-mini-btn:disabled { opacity: 0.6; cursor: default; }
 
 /* 문의 글의 관리자 답변 쓰기 (board.js 의 answerForm). 칸의 모양은 아래 댓글 쓰는 칸과 같다 */
 .board-answer-form { margin-top: 24px; }
@@ -1429,7 +1464,9 @@ main > .block:first-child { padding-top: var(--page-top); }
   border-radius: 50%;
 }
 .board-comment-main { flex: 1; min-width: 0; }
-.board-comments-list .board-item-meta { margin-top: 0; }
+/* 이름·날짜 줄은 지우기 칸(28px)과 높이가 같다. 알림 글이 나와도 이름과 날짜는 제자리에 있다 */
+.board-comments-list .board-item-meta { margin-top: 0; align-items: flex-start; line-height: 28px; }
+.board-comments-list .board-item-meta .field-error { line-height: 1.5; }
 .board-comment-author { font-weight: 600; color: var(--ink); }
 .board-comment-body {
   margin-top: 4px;
@@ -1441,17 +1478,18 @@ main > .block:first-child { padding-top: var(--page-top); }
 .board-comment-del {
   margin-left: auto;
   min-height: 28px;
-  padding: 2px 8px;
+  padding: 0 6px;
   font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1;
   color: var(--ink-soft);
-  text-decoration: underline;
   text-underline-offset: 4px;
   background: none;
   border: 0;
   cursor: pointer;
 }
 .board-text-btn:hover,
-.board-comment-del:hover { color: var(--ink); }
+.board-comment-del:hover { color: var(--ink); text-decoration: underline; }
 .board-comment-del[hidden] { display: none; }
 .board-comments-list .board-delete { margin-top: 12px; }
 .board-comments-note { margin-top: 12px; color: var(--ink-soft); }
