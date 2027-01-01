@@ -404,7 +404,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 //   한 줄: 작은 그림 한 장이 가로줄 하나를 왼쪽에서 오른쪽으로(또는 반대로), 세로줄 하나를 위에서 아래로(또는 반대로)
 //          창문에서 창문으로 이어 지나간다 (3~7초마다 한 번)
 // 어느 칸에 어느 그림이 나올지도 무작위다. 작은 그림은 한 번에 넷까지 보인다.
-// 그림은 여기서 직접 그린 것이다 (화면 조각, 도형, 그래프). 한 장이 칸과 같은 104 × 104 이다.
+// 그림은 여기서 직접 그린 것이다 (화면 조각, 도형, 그래프, 그리고 글자 칸 다섯 개의 그림 표시). 한 장이 칸과 같은 104 × 104 이다.
 // 움직임을 줄인 사람에게는 나오지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
 (function () {
   var map = document.querySelector('.netmap');
@@ -446,7 +446,24 @@ document.getElementById('year').textContent = new Date().getFullYear();
     // 재생 단추
     bg(INK) + '<circle cx="52" cy="52" r="30" fill="#fff"/><path d="M44 36l26 16-26 16z" fill="' + INK + '"/>',
     // 쌓인 판
-    bg('#f2f2f2') + '<rect x="16" y="20" width="56" height="40" fill="' + PURPLE + '"/><rect x="26" y="32" width="56" height="40" fill="' + BLUE + '"/><rect x="36" y="44" width="56" height="40" fill="' + YELLOW + '"/>'
+    bg('#f2f2f2') + '<rect x="16" y="20" width="56" height="40" fill="' + PURPLE + '"/><rect x="26" y="32" width="56" height="40" fill="' + BLUE + '"/><rect x="36" y="44" width="56" height="40" fill="' + YELLOW + '"/>',
+    // 아래 다섯은 글자 칸 다섯 개의 그림 표시다 (칸에 있는 24 짜리 그림을 2.6배로 키웠다). 모양을 바꾸면 index.html 의 .netmap__icon 도 본다.
+    // 바탕색은 다섯이 모두 다르고, 앞의 글자 칸(파랑)과도 다르다
+    // Levityfi: 소리 막대
+    bg(PURPLE) + '<g transform="translate(20.8 20.8) scale(2.6)" fill="#fff"><rect y="8" width="3" height="8"/><rect x="5.25" y="2" width="3" height="20"/><rect x="10.5" y="6" width="3" height="12"/><rect x="15.75" width="3" height="24"/><rect x="21" y="9" width="3" height="6"/></g>',
+    // Chumsaidee: 말풍선
+    bg(GREEN) + '<g transform="translate(20.8 20.8) scale(2.6)" fill="#fff"><path d="M2 1h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H11l-6 6v-6H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z"/></g>',
+    // NativePPT: 발표 화면
+    bg(ORANGE) + '<g transform="translate(20.8 20.8) scale(2.6)" fill="#fff"><path d="M0 1h24v3h-1v13H13v3h4v3H7v-3h4v-3H1V4H0zM4 4v10h16V4z"/><rect x="6.5" y="9" width="2.5" height="3.5"/><rect x="10.75" y="6.5" width="2.5" height="6"/><rect x="15" y="8" width="2.5" height="4.5"/></g>',
+    // ThaiSweety: 하트
+    bg(PINK) + '<g transform="translate(20.8 20.8) scale(2.6)" fill="#fff"><path d="M12 23C4 17 0 12.5 0 7.5a6.5 6.5 0 0 1 12-3.4A6.5 6.5 0 0 1 24 7.5c0 5-4 9.5-12 15.5z"/></g>',
+    // 엠송삼사: 회사 표시 (점 가로 5, 세로 3)
+    bg(YELLOW) + '<g transform="translate(14.8 30.4) scale(2.4)" fill="' + INK + '">' +
+      [[1, 0.5, 0.5, 0.5, 1], [1, 0.75, 0.5, 0.75, 1], [1, 0.5, 0.75, 0.5, 1]].map(function (row, r) {
+        return row.map(function (o, c) {
+          return '<rect x="' + (c * 6.5) + '" y="' + (r * 6.5) + '" width="5" height="5" opacity="' + o + '"/>';
+        }).join('');
+      }).join('') + '</g>'
   ];
 
   // 창문: 빈 칸마다 하나. 안쪽 svg 가 칸 밖으로 나간 그림을 잘라 준다
