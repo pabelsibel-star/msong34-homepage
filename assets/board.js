@@ -226,6 +226,7 @@
 
   function show() {
     root.textContent = '';
+    closeMini = null;   // 화면을 새로 그리면 열려 있던 작은 칸도 없다
     for (var i = 0; i < arguments.length; i++) {
       if (arguments[i]) root.appendChild(arguments[i]);
     }
@@ -570,6 +571,17 @@
   // 한 줄짜리 작은 비밀번호 칸: 이름표는 화면에서 숨기고(화면 낭독기는 읽는다) 칸 안의 흐린 글로 보여 준다.
   // 댓글 지우기, 글 지우기, 비밀글 열기, 관리자 로그인이 함께 쓴다 (모양은 style.css 의 .board-inline).
   // 비밀글 열기를 뺀 셋은 더 작은 줄(.board-mini)이다: 높이 28px 칸과 글자만 있는 단추(.board-mini-btn)
+  // 작은 칸(글 지우기, 댓글 지우기, 관리자 로그인)은 한 번에 하나만 열린다.
+  // 칸을 열 때 openMini 에 그 칸을 닫는 함수를 넘기면, 먼저 열려 있던 칸이 닫힌다
+  var closeMini = null;
+  function openMini(close) {
+    if (closeMini) closeMini();
+    closeMini = close;
+  }
+  function miniClosed(close) {
+    if (closeMini === close) closeMini = null;
+  }
+
   function smallPassword(name, label, autocomplete) {
     var pw = field({ name: name, label: label, type: 'password', max: 72, autocomplete: autocomplete || 'off' });
     pw.wrap.querySelector('label').className = 'sr-only';
@@ -583,8 +595,13 @@
     var ok = el('button', { class: 'board-mini-btn is-primary', type: 'submit', text: text.adminConfirm });
     var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
     var form = el('form', { class: 'board-admin board-inline board-mini', novalidate: true }, [pw.wrap, ok, cancel]);
+    function close() {
+      form.replaceWith(adminLine());
+      miniClosed(close);
+    }
+    openMini(close);
 
-    cancel.addEventListener('click', function () { form.replaceWith(adminLine()); });
+    cancel.addEventListener('click', close);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (ok.disabled) return;
@@ -811,12 +828,15 @@
         el('p', { class: 'field-hint', text: text.delLead }),
         status
       ]);
+      function close() {
+        form.replaceWith(deleteBox(id));
+        miniClosed(close);
+      }
+      openMini(close);
       box.replaceWith(form);
       pw.input.focus();
 
-      cancel.addEventListener('click', function () {
-        form.replaceWith(deleteBox(id));
-      });
+      cancel.addEventListener('click', close);
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (confirm.disabled) return;
@@ -905,13 +925,18 @@
           cancel,
           status
         ]);
+        function close() {
+          form.remove();
+          delButton.hidden = false;
+          miniClosed(close);
+        }
+        openMini(close);
         meta.appendChild(form);
         delButton.hidden = true;
         pw.input.focus();
 
         cancel.addEventListener('click', function () {
-          form.remove();
-          delButton.hidden = false;
+          close();
           delButton.focus();
         });
         form.addEventListener('submit', function (e) {
@@ -928,6 +953,7 @@
           status.classList.remove('is-error');
           rpc('board_comment_delete', { p_comment_id: row.id, p_password: pw.input.value }).then(function (deleted) {
             if (deleted) {
+              miniClosed(close);
               item.remove();
               setCount(count - 1);
               return;
