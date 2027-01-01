@@ -22,6 +22,9 @@
   var lost = page === 'notfound';
   // 이 언어의 첫 화면까지 가는 경로. 첫 화면은 그 자리, 나머지 페이지는 한 단계 위
   var home = lost ? (lang === 'ko' ? '/ko/' : '/') : (isHome ? '' : '../');
+  // 공지 게시판은 숨겨 두었다: 메뉴와 바닥글에 링크를 넣지 않는다. 페이지(notice/, ko/notice/)와 글은 그대로 있다.
+  // 다시 보이려면 true 로 바꾸고, sitemap.xml 에서 주석으로 막아 둔 두 주소를 되살린다
+  var showNotice = false;
 
   // ── 머리글에 쓰는 글자 ───────────────────────────────
   // otherHome: 이 언어의 첫 화면에서 다른 언어의 첫 화면으로 가는 경로
@@ -173,11 +176,10 @@
         outside('NativePPT' + soonTag, 'http://nativeppt.com/'),
         outside('ThaiSweety', 'https://thaisweety.com/')
       ]),
-      column(t.boards, [
-        '<a href="' + home + 'notice/">' + h.notice + '</a>',
+      column(t.boards, (showNotice ? ['<a href="' + home + 'notice/">' + h.notice + '</a>'] : []).concat([
         '<a href="' + home + 'community/">' + h.community + '</a>',
         '<a href="' + home + 'inquiry/">' + h.inquiry + '</a>'
-      ]),
+      ])),
       column(t.contact, [
         '<a href="mailto:admin@msong34.com">admin@msong34.com</a>'
       ])
@@ -299,7 +301,7 @@
         <ul>
           <li><a href="${home}#about">${t.about}</a></li>
           ${item('business')}
-          ${item('notice')}
+          ${showNotice ? item('notice') : ''}
           ${item('community')}
           ${item('inquiry')}
           <li><a class="lang-switch" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>

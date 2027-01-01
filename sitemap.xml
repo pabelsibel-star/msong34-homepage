@@ -24,6 +24,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/business/"/>
     <lastmod>2027-01-01</lastmod>
   </url>
+  <!-- 공지 게시판은 숨겨 두었다 (assets/layout.js 의 showNotice). 다시 보일 때 아래 두 주소를 되살린다
   <url>
     <loc>https://msong34.com/notice/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/notice/"/>
@@ -36,6 +37,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://msong34.com/ko/notice/"/>
     <lastmod>2027-01-01</lastmod>
   </url>
+  -->
   <url>
     <loc>https://msong34.com/community/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://msong34.com/community/"/>
