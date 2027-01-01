@@ -1050,6 +1050,8 @@ main > .block:first-child { padding-top: var(--page-top); }
   font-size: 0.75rem;
   color: var(--ink-soft);
 }
+/* 쓰지 않는 동안에는 숨긴다 (index.html 의 hidden) */
+.timeline-legend[hidden] { display: none; }
 .timeline-key { width: 9px; height: 9px; background: var(--accent); }
 .timeline-key.is-plan { margin-left: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--accent); }
 /* 길 그림은 넓은 화면에서만 쓴다 */
