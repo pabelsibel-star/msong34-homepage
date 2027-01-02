@@ -287,7 +287,15 @@
   ];
   // 점 안으로 지나가는 그림 띠. 한 칸이 48 × 28 이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
   // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수를 바꾸면 style.css 의 mark-film 거리(칸 수 × 48)도 바꾼다.
-  var markPanels = [
+  // 그림은 지금의 앱 그림 파일(assets/art/*.svg)을 그대로 쓴다: APP 카드, 첫 화면 카드에 마우스를 올렸을 때의 그림과 같다.
+  // 그림 파일의 주소는 이 파일(layout.js)의 주소에서 만든다 (같은 assets 폴더다. 뒤의 ?v= 도 그대로 붙는다:
+  // main.js 가 첫 화면 카드에 쓰는 주소와 같아져서 그림을 한 번만 받는다)
+  var layoutSrc = slot.getAttribute('src') || '';
+  var markPanels = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'].map(function (name) {
+    return '<image href="' + layoutSrc.replace('layout.js', 'art/' + name + '.svg') + '" width="48" height="28" preserveAspectRatio="xMidYMid slice"/>';
+  });
+  // 전에 쓰던 그림 네 장 (여기서 직접 그린 옛 그림). 지금은 쓰지 않는다 (지우지 않고 둔다)
+  var oldMarkPanels = [
     '<rect width="48" height="28" fill="#146ef5"/><g fill="#fff"><rect x="5" y="14" width="6" height="11"/><rect x="14" y="5" width="6" height="20"/><rect x="23" y="16" width="6" height="9"/><rect x="32" y="9" width="6" height="16"/><rect x="41" y="18" width="6" height="7"/></g>',
     '<rect width="48" height="28" fill="#0e9f6e"/><g fill="#fff" opacity="0.28"><rect x="2" y="2" width="12" height="9"/><rect x="34" y="3" width="11" height="8"/><rect x="3" y="16" width="10" height="9"/><rect x="35" y="16" width="10" height="9"/></g><circle cx="24" cy="13" r="8" fill="#fff"/><circle cx="24" cy="13" r="3" fill="#0e9f6e"/>',
     '<rect width="48" height="28" fill="#ff6b2c"/><rect x="8" y="5" width="32" height="18" rx="2" fill="#fff"/><rect x="11" y="8" width="14" height="3" fill="#111"/><circle cx="16" cy="17" r="3.5" fill="#146ef5"/><g fill="#ff6b2c"><rect x="27" y="15" width="3" height="6"/><rect x="32" y="12" width="3" height="9"/></g>',
