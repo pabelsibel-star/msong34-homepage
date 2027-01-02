@@ -1827,7 +1827,7 @@ main > .block:first-child { padding-top: var(--page-top); }
 /* 위 2px: 높이 24px 인 칸을 28px 인 이름·날짜 줄의 가운데에 둔다 */
 .board-comment-delete { margin: 2px 0 0 auto; }
 /*
- * 더 작은 한 줄 (.board-mini): 댓글 지우기, 글 지우기, 관리자 로그인.
+ * 더 작은 한 줄 (.board-mini): 댓글 지우기, 글 지우기, 관리자 로그인, 비밀글 열기.
  * 높이 24px, 너비 76px 의 비밀번호 칸 옆에 글자만 있는 단추(.board-mini-btn)가 놓인다. 상자 모양 단추는 쓰지 않는다.
  */
 .board-mini { gap: 4px 0; font-size: 0.75rem; }
@@ -2541,6 +2541,8 @@ a.footer-social-item:hover { color: var(--ink); }
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea { font-size: max(16px, 1rem) !important; }
+  /* 작은 비밀번호 칸(.board-mini)은 글자가 16px 로 커지면 76px 에 칸 안의 글(비밀번호, Password)이 다 들어가지 않는다. 그래서 넓힌다 */
+  .board-mini .field { flex-basis: 100px; }
 }
 .biz-card-name,
 .board-back a,

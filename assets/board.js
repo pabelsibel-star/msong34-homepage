@@ -746,7 +746,8 @@
 
   // 한 줄짜리 작은 비밀번호 칸: 이름표는 화면에서 숨기고(화면 낭독기는 읽는다) 칸 안의 흐린 글로 보여 준다.
   // 댓글 지우기, 글 지우기, 비밀글 열기, 관리자 로그인이 함께 쓴다 (모양은 style.css 의 .board-inline).
-  // 비밀글 열기를 뺀 셋은 더 작은 줄(.board-mini)이다: 높이 28px 칸과 글자만 있는 단추(.board-mini-btn)
+  // 넷 다 작은 줄(.board-mini)이다: 높이 24px 칸과 글자만 있는 단추(.board-mini-btn).
+  // 비밀글 열기도 관리자 로그인 칸과 같은 크기다 (전에는 더 큰 칸과 상자 모양 단추 .btn.btn-primary.btn-small 이었다)
   // 작은 칸(글 지우기, 댓글 지우기, 관리자 로그인)은 한 번에 하나만 열린다.
   // 칸을 열 때 openMini 에 그 칸을 닫는 함수를 넘기면, 먼저 열려 있던 칸이 닫힌다
   var closeMini = null;
@@ -956,8 +957,8 @@
   // 비밀글: 비밀번호를 받아 다시 읽는다
   function showLocked(id, wasWrong) {
     var pw = smallPassword('open-password', text.password);
-    var button = el('button', { class: 'btn btn-primary btn-small', type: 'submit', text: text.open });
-    var form = el('form', { class: 'board-lock board-inline', novalidate: true }, [
+    var button = el('button', { class: 'board-mini-btn is-primary', type: 'submit', text: text.open });
+    var form = el('form', { class: 'board-lock board-inline board-mini', novalidate: true }, [
       el('p', { class: 'board-inline-lead', text: text.lockedLead }),
       pw.wrap,
       button
