@@ -185,11 +185,11 @@
       ]),
       column(t.boards, (showNotice ? ['<a href="' + home + 'notice/">' + h.notice + '</a>'] : []).concat([
         '<a href="' + home + 'community/">' + h.community + '</a>',
-        '<a href="' + home + 'inquiry/">' + h.inquiry + '</a>'
+        '<a href="' + home + 'inquiry/">' + h.inquiry + '</a>',
+        inside('faq', t.faq)
       ])),
       column(t.contact, [
-        '<a href="mailto:admin@msong34.com">admin@msong34.com</a>',
-        inside('faq', t.faq)
+        '<a href="mailto:admin@msong34.com">admin@msong34.com</a>'
       ])
     ].join('\n        ');
 
