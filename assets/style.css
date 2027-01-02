@@ -200,12 +200,12 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 /*
  * 회사 표시에 마우스를 올리면 점들이 창이 되고, 그 안으로 네 솔루션의 그림이 옆으로 지나간다.
  * 넓은 화면에서는 마우스를 올렸을 때만 보인다. 좁은 화면에서는 저절로 바뀐다 (아래의 mark-auto). 움직임을 줄인 사람에게는 나오지 않는다.
- * 192 는 그림 띠 네 칸의 폭이다 (layout.js 의 markPanels: 칸 수 × 48).
+ * 384 는 그림 띠 여덟 칸의 폭이다 (layout.js 의 markPanels: 칸 수 × 48). 전에는 네 칸(192)을 7초에 돌았다: 빠르기는 같다.
  */
 .mark-show { opacity: 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .mark-show { transition: opacity 0.35s var(--ease); }
-  .mark-film { animation: mark-film 7s linear infinite paused; }
+  .mark-film { animation: mark-film 14s linear infinite paused; }
   .brand:hover .mark-show,
   .brand:focus-visible .mark-show,
   .footer-social-item.is-home:hover .mark-show,
@@ -216,32 +216,32 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   .footer-social-item.is-home:focus-visible .mark-film { animation-play-state: running; }
 }
 @keyframes mark-film {
-  to { transform: translateX(-192px); }
+  to { transform: translateX(-384px); }
 }
 /*
  * 좁은 화면(767px 까지, 휴대폰)에는 마우스가 없다. 그래서 머리글과 바닥글의 회사 표시가 마우스를 올린 것처럼 저절로 바뀐다:
- * 14초에 한 번씩, 표시가 6초 그대로 있다가 점 안으로 네 솔루션의 그림이 첫째부터 넷째까지 한 번 흘러가고 다시 표시로 돌아온다.
- * 넷째 그림에서 멈췄다가 꺼진다: 첫째 그림으로 다시 넘어가지 않는다 (그림 띠를 세 칸, 144 만 민다).
- * 그림이 나타나는 때와 그림 띠가 움직이기 시작하는 때를 맞추려고 두 움직임의 길이(14초)를 같게 했다: 길이를 바꾸면 둘 다 바꾼다.
+ * 21초에 한 번씩, 표시가 6초 그대로 있다가 점 안으로 그림 여덟 장이 첫째부터 여덟째까지 한 번 흘러가고 다시 표시로 돌아온다.
+ * 여덟째 그림에서 멈췄다가 꺼진다: 첫째 그림으로 다시 넘어가지 않는다 (그림 띠를 일곱 칸, 336 만 민다).
+ * 그림이 나타나는 때와 그림 띠가 움직이기 시작하는 때를 맞추려고 두 움직임의 길이(21초)를 같게 했다: 길이를 바꾸면 둘 다 바꾼다.
  * 넓은 화면은 위의 규칙 그대로다 (마우스를 올렸을 때만 보인다). 움직임을 줄인 사람에게는 나오지 않는다.
  */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .brand .mark-show,
-  .footer-social-item.is-home .mark-show { animation: mark-auto 14s linear infinite; }
+  .footer-social-item.is-home .mark-show { animation: mark-auto 21s linear infinite; }
   .brand .mark-film,
-  .footer-social-item.is-home .mark-film { animation: mark-film-auto 14s linear infinite; }
+  .footer-social-item.is-home .mark-film { animation: mark-film-auto 21s linear infinite; }
   /* 바닥글의 회사 표시는 흑백이다. 저절로 지나가는 그림도 색을 뺀다 (머리글의 것은 색 그대로다) */
   .footer-social-item.is-home .mark-show { filter: grayscale(1); }
 }
-/* 14초: 0~6초 표시만, 6~6.5초 첫째 그림이 나타남, 7~12.5초 그림 띠가 넷째 그림까지 흘러감, 12.5~13.5초 넷째 그림에 머묾, 13.5~14초 꺼짐 */
+/* 21초: 0~6초 표시만, 6~6.5초 첫째 그림이 나타남, 7~19.5초 그림 띠가 여덟째 그림까지 흘러감, 19.5~20.5초 여덟째 그림에 머묾, 20.5~21초 꺼짐 */
 @keyframes mark-auto {
-  0%, 42.86%     { opacity: 0; }
-  46.43%, 96.43% { opacity: 1; }
+  0%, 28.57%     { opacity: 0; }
+  30.95%, 97.62% { opacity: 1; }
   100%           { opacity: 0; }
 }
 @keyframes mark-film-auto {
-  0%, 50%      { transform: translateX(0); }
-  89.29%, 100% { transform: translateX(-144px); }
+  0%, 33.33%   { transform: translateX(0); }
+  92.86%, 100% { transform: translateX(-336px); }
 }
 .brand-name {
   font-size: 1.25rem;

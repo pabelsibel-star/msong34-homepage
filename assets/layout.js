@@ -285,15 +285,18 @@
     'MXSXM',
     'MSXSM'
   ];
-  // 점 안으로 지나가는 그림 띠. 한 칸이 48 × 28 이고 왼쪽부터 Levityfi, Chumsaidee, NativePPT, ThaiSweety 다.
-  // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수를 바꾸면 style.css 의 mark-film 거리(칸 수 × 48)도 바꾼다.
+  // 점 안으로 지나가는 그림 띠. 한 칸이 48 × 28 이고 여덟 칸이다: 네 앱의 그림 한 벌(Levityfi, Chumsaidee, NativePPT, ThaiSweety)이
+  // 두 번 들어간다. 전에는 한 벌(네 칸)이었다.
+  // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수를 바꾸면 style.css 의 mark-film 거리(칸 수 × 48)와
+  // mark-film-auto 거리((칸 수 - 1) × 48)도 바꾼다.
   // 그림은 지금의 앱 그림 파일(assets/art/*.svg)을 그대로 쓴다: APP 카드, 첫 화면 카드에 마우스를 올렸을 때의 그림과 같다.
   // 그림 파일의 주소는 이 파일(layout.js)의 주소에서 만든다 (같은 assets 폴더다. 뒤의 ?v= 도 그대로 붙는다:
   // main.js 가 첫 화면 카드에 쓰는 주소와 같아져서 그림을 한 번만 받는다)
   var layoutSrc = slot.getAttribute('src') || '';
-  var markPanels = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'].map(function (name) {
+  var markSet = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'].map(function (name) {
     return '<image href="' + layoutSrc.replace('layout.js', 'art/' + name + '.svg') + '" width="48" height="28" preserveAspectRatio="xMidYMid slice"/>';
   });
+  var markPanels = markSet.concat(markSet);   // 한 벌을 두 번
   // 전에 쓰던 그림 네 장 (여기서 직접 그린 옛 그림). 지금은 쓰지 않는다 (지우지 않고 둔다)
   var oldMarkPanels = [
     '<rect width="48" height="28" fill="#146ef5"/><g fill="#fff"><rect x="5" y="14" width="6" height="11"/><rect x="14" y="5" width="6" height="20"/><rect x="23" y="16" width="6" height="9"/><rect x="32" y="9" width="6" height="16"/><rect x="41" y="18" width="6" height="7"/></g>',
