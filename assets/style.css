@@ -84,6 +84,12 @@ html {
   scroll-padding-top: var(--header-h);
   -webkit-text-size-adjust: 100%;
 }
+/*
+ * 머리글은 화면 위에 붙어 있어서 늘 위의 여백(scroll-padding-top) 안에 있다. 브라우저는 그 안의 것을 "가려졌다"고 보고,
+ * 머리글의 언어 칸이나 단추를 누를 때마다 화면을 위로 올렸다 (화면 높이의 반씩). 머리글 안의 것은 여백만큼 빼서 그대로 두게 한다
+ */
+.site-header,
+.site-header * { scroll-margin-top: calc(-1 * var(--header-h)); }
 
 body {
   margin: 0;
