@@ -1227,15 +1227,19 @@ document.getElementById('year').textContent = new Date().getFullYear();
     head.appendChild(go);
 
     // 목록을 내려도 단추가 화면에 남는다: 게시판 제목 줄(.board-head)이 머리글 밑으로 올라가 안 보이면
-    // 단추를 머리글 바로 아래에, 가로로는 원래 있던 자리에 띄운다 (style.css 의 .board-translate.is-floating).
+    // 단추를 화면의 가운데 높이에 띄운다 (style.css 의 .board-translate.is-floating).
+    // 가로로는 목록 오른쪽 바깥의 빈 곳에 둔다: 글 줄을 가리지 않는다. 빈 곳이 좁으면 (휴대폰) 목록의 오른쪽 끝에 둔다.
     // 제목 줄이 다시 보이면 제자리로 돌아간다
     if (window.IntersectionObserver) {
       var bar = document.querySelector('.site-header');
       var place = function () {
         if (!go.classList.contains('is-floating')) return;
         var box = head.getBoundingClientRect();
-        go.style.top = Math.round((bar ? bar.getBoundingClientRect().bottom : 0) + 12) + 'px';
-        go.style.right = Math.round(Math.max(document.documentElement.clientWidth - box.right, 12)) + 'px';
+        var page = document.documentElement;
+        var room = page.clientWidth - box.right;   // 목록 오른쪽의 빈 너비
+        var wide = room >= go.offsetWidth + 32;
+        go.style.top = Math.round((page.clientHeight - go.offsetHeight) / 2) + 'px';
+        go.style.right = Math.round(wide ? room - go.offsetWidth - 16 : Math.max(room, 12)) + 'px';
       };
       new IntersectionObserver(function (entries) {
         var entry = entries[entries.length - 1];
