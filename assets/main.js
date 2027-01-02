@@ -1043,3 +1043,49 @@ document.getElementById('year').textContent = new Date().getFullYear();
   openTarget();
   window.addEventListener('hashchange', openTarget);
 })();
+
+// ── 번역 안내 띠 ───────────────────────────────
+// 브라우저 언어가 한국어도 영어도 아니면, 그 언어로 번역해서 볼지 묻는 작은 띠를 화면 아래에 띄운다.
+// 번역은 Google 번역이 한다. 주소는 바닥글의 "다른 언어로 보기" 링크(layout.js)의 것을 그대로 쓴다.
+// 닫거나 번역을 누르면 다시 묻지 않는다 (localStorage 의 translateBar). 띠의 글은 영어다: 어느 언어의 방문자일지 모르기 때문이다
+(function () {
+  var link = document.querySelector('.footer-translate');
+  var target = link ? link.getAttribute('data-target') : '';
+  if (!target) return;
+  // 이미 Google 번역으로 보고 있으면 묻지 않는다
+  if (/\.translate\.goog$/.test(location.hostname)) return;
+  try { if (window.localStorage.getItem('translateBar') === 'off') return; } catch (err) {}
+
+  // 그 언어의 이름을 그 언어로 쓴다 (예: 日本語). 못 구하면 언어 코드를 쓴다
+  var name = target;
+  try { name = new Intl.DisplayNames([target], { type: 'language' }).of(target) || target; } catch (err) {}
+
+  var bar = document.createElement('div');
+  bar.className = 'translate-bar';
+  bar.lang = 'en';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Translation');
+  var text = document.createElement('p');
+  var strong = document.createElement('strong');
+  strong.lang = target;
+  strong.textContent = name;
+  text.append('View this page in ', strong, '?');
+  var go = document.createElement('a');
+  go.href = link.href;
+  go.target = '_blank';
+  go.rel = 'noopener';
+  go.textContent = 'Translate';
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Close');
+  close.textContent = '\u00d7';
+  bar.append(text, go, close);
+  document.body.appendChild(bar);
+
+  function off() {
+    bar.remove();
+    try { window.localStorage.setItem('translateBar', 'off'); } catch (err) {}
+  }
+  close.addEventListener('click', off);
+  go.addEventListener('click', off);
+})();

@@ -675,6 +675,60 @@ a { color: inherit; }
 .btn-line { color: var(--ink); background: var(--btn-soft); border-color: var(--btn-soft); }
 .btn-line:hover { background: var(--btn-soft-hover); border-color: var(--btn-soft-hover); }
 
+/* ── 번역 안내 띠 (main.js 가 만든다) ─────────────────────────────── */
+/* 브라우저 언어가 한국어도 영어도 아닐 때 화면 아래 가운데에 뜬다 */
+.translate-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 45;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.translate-bar a {
+  flex: none;
+  padding: 6px 12px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: var(--accent);
+  border-radius: var(--radius);
+}
+.translate-bar a:hover { background: var(--accent-press); }
+.translate-bar button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.translate-bar button:hover { color: var(--ink); background: var(--btn-soft); }
+@media (max-width: 560px) {
+  /* 맨 위로 가는 단추(오른쪽 아래)와 겹치지 않게 그 위에 둔다 */
+  .translate-bar { bottom: 64px; }
+}
+@media print {
+  .translate-bar { display: none; }
+}
+
 /* ── 맨 위로 가는 단추 (main.js 가 만든다) ─────────────────────────────── */
 /* 화면 한 장 넘게 내려가면 오른쪽 아래에 나타난다 */
 .to-top {
@@ -1995,6 +2049,9 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   text-decoration: none;
 }
 .footer-lang:hover { color: var(--accent-deep); }
+/* 언어 링크와 "다른 언어로 보기"(자동 번역) 링크를 한 줄에 둔다 */
+.footer-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; justify-self: start; }
+.footer-translate { padding-left: 14px; border-left: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9375rem; }
 .footer-lang svg { width: 20px; height: 20px; flex: none; }
 .footer-social {
   display: flex;
