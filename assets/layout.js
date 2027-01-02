@@ -71,14 +71,14 @@
   var otherUrl = lost ? (lang === 'ko' ? '/' : '/ko/') : home + headerText[lang].otherHome + (isHome ? '' : page + '/');
 
   // ── 다른 언어로 보기 (자동 번역) ───────────────────────────────
-  // 한국어와 영어만 직접 썼다. 다른 언어는 Google 번역이 이 페이지를 읽어서 보여 준다.
-  // translateTo: 방문자의 브라우저 언어. 한국어나 영어면 비워 둔다 (그러면 Google 번역에서 언어를 고른다)
-  // 바닥글의 링크가 이 주소를 쓰고, 화면 아래의 안내 띠(main.js)도 그 링크의 주소를 가져다 쓴다
+  // 한국어와 영어만 직접 썼다. 다른 언어는 Google 번역이 이 페이지의 글을 그 자리에서 바꿔 보여 준다 (main.js 의 "다른 언어로 보기").
+  // translateTo: 방문자의 브라우저 언어를 Google 번역의 언어 이름으로 적은 것. 한국어나 영어면 비워 둔다.
+  // 바닥글의 단추가 이 값을 갖고 있고(data-target), 화면 아래의 안내 띠(main.js)가 가져다 쓴다
   var seenLang = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+  var googleName = { he: 'iw', jv: 'jw', nb: 'no', fil: 'tl' };
   var translateTo = /^(ko|en)(-|$)/.test(seenLang) ? '' :
-    (/^zh(-|$)/.test(seenLang) ? (/-(tw|hk|mo|hant)/.test(seenLang) ? 'zh-TW' : 'zh-CN') : seenLang.split('-')[0]);
-  var translateUrl = 'https://translate.google.com/translate?sl=' + lang + (translateTo ? '&tl=' + translateTo : '') +
-    '&u=' + encodeURIComponent('https://msong34.com' + location.pathname);
+    (/^zh(-|$)/.test(seenLang) ? (/-(tw|hk|mo|hant)/.test(seenLang) ? 'zh-TW' : 'zh-CN') :
+      (googleName[seenLang.split('-')[0]] || seenLang.split('-')[0]));
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
@@ -97,6 +97,7 @@
       newTab: ' (새 탭에서 열림)',
       langLabel: '언어 바꾸기: ',
       translate: '다른 언어로 보기',
+      original: '원문 보기',
       name: '(주)엠송삼사 <span>MSong34 Inc.</span>',
       facts: `
         <div><dt>대표자</dt><dd>신민규</dd></div>
@@ -120,6 +121,7 @@
       newTab: ' (opens in a new tab)',
       langLabel: 'Change language: ',
       translate: 'Other languages',
+      original: 'Show original',
       name: 'MSong34 Inc.',
       facts: `
         <div><dt>CEO</dt><dd>Mingyu Shin</dd></div>
@@ -238,7 +240,8 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg>
             <span class="sr-only" lang="${lang}">${t.langLabel}</span>${h.otherName}
           </a>
-          <a class="footer-lang footer-translate" href="${translateUrl}" data-target="${translateTo}" target="_blank" rel="noopener">${t.translate}<span class="sr-only">${t.newTab}</span></a>
+          <button class="footer-lang footer-translate" type="button" data-target="${translateTo}" data-on="${t.original}">${t.translate}</button>
+          <span class="footer-translate-box notranslate" id="translate-box" hidden></span>
         </div>
         <ul class="footer-social">${homeItem}${socialItems}</ul>
         <p class="footer-copy">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</p>

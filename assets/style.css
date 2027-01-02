@@ -696,17 +696,19 @@ a { color: inherit; }
   border-radius: var(--radius-card);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
-.translate-bar a {
+.translate-bar-go {
   flex: none;
   padding: 6px 12px;
+  font: inherit;
   font-weight: 600;
   color: #fff;
-  text-decoration: none;
   background: var(--accent);
+  border: 0;
   border-radius: var(--radius);
+  cursor: pointer;
 }
-.translate-bar a:hover { background: var(--accent-press); }
-.translate-bar button {
+.translate-bar-go:hover { background: var(--accent-press); }
+.translate-bar-close {
   flex: none;
   width: 32px;
   height: 32px;
@@ -720,7 +722,7 @@ a { color: inherit; }
   border-radius: var(--radius);
   cursor: pointer;
 }
-.translate-bar button:hover { color: var(--ink); background: var(--btn-soft); }
+.translate-bar-close:hover { color: var(--ink); background: var(--btn-soft); }
 @media (max-width: 560px) {
   /* 맨 위로 가는 단추(오른쪽 아래)와 겹치지 않게 그 위에 둔다 */
   .translate-bar { bottom: 64px; }
@@ -2065,7 +2067,39 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 .footer-lang:hover { color: var(--accent-deep); }
 /* 언어 링크와 "다른 언어로 보기"(자동 번역) 링크를 한 줄에 둔다 */
 .footer-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; justify-self: start; }
-.footer-translate { padding-left: 14px; border-left: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9375rem; }
+.footer-translate {
+  padding: 0 0 0 14px;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  cursor: pointer;
+}
+/* Google 번역의 언어 고르기 칸이 들어오는 자리 (main.js 가 채운다). 칸과 "Powered by Google" 글은 Google 이 만든다 */
+.footer-translate-box { flex-basis: 100%; font-size: 0.8125rem; color: var(--ink-soft); }
+.footer-translate-box .goog-te-gadget { font-family: inherit; font-size: 0.75rem; color: var(--ink-soft); }
+.footer-translate-box .goog-te-gadget a { color: inherit; }
+.footer-translate-box select {
+  max-width: 100%;
+  margin: 0 8px 4px 0;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+/* Google 번역이 화면 맨 위에 넣는 띠와 글 위에 뜨는 풍선은 숨긴다. 끄는 단추는 바닥글의 "원문 보기"다.
+   띠를 넣으면서 Google 이 body 를 아래로 미는데, 그것도 되돌린다 */
+body { top: 0 !important; }
+body > .skiptranslate,
+iframe.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame { display: none !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
 .footer-lang svg { width: 20px; height: 20px; flex: none; }
 .footer-social {
   display: flex;

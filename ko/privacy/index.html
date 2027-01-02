@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="../../favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/mark.svg?v=20261231ds" type="image/svg+xml">
+  <link rel="icon" href="../../assets/mark.svg?v=20261231dt" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="../../assets/icon.png">
   <link rel="manifest" href="../../site.webmanifest">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=20261231ds">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261231dt">
 </head>
 <body>
   <!--
@@ -43,7 +43,7 @@
   <a class="skip" href="#main">본문 바로가기</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../../assets/layout.js?v=20261231ds" data-part="header" data-page="privacy"></script>
+  <script src="../../assets/layout.js?v=20261231dt" data-part="header" data-page="privacy"></script>
 
   <main id="main">
     <section class="block" aria-labelledby="doc-title">
@@ -75,7 +75,7 @@
           <li>Supabase(데이터베이스, 일본 도쿄): 게시판의 글과 댓글을 저장합니다.</li>
           <li>GitHub Pages(미국): 홈페이지 파일을 보냅니다.</li>
           <li>jsDelivr: 글꼴 파일을 보냅니다.</li>
-          <li>Google 번역: "다른 언어로 보기"를 누른 때에만 씁니다. 보고 있던 페이지의 주소가 Google 에 전해지고, Google 이 그 페이지를 읽어 번역합니다.</li>
+          <li>Google 번역: "다른 언어로 보기"를 켠 때에만 씁니다. 켜면 보고 있는 페이지의 글이 Google 에 전해져 번역됩니다. "원문 보기"로 끌 때까지 다른 페이지에도 적용됩니다.</li>
         </ul>
         <p>이 서비스들은 운영을 위해 접속 기록(IP 주소 등)을 남길 수 있습니다.</p>
 
@@ -101,7 +101,8 @@
         </ul>
 
         <h2>브라우저에 저장하는 것</h2>
-        <p>쿠키와 방문 분석 도구는 쓰지 않습니다. 고른 언어, 밝게·어둡게 설정, 번역 안내를 닫았는지만 방문자의 브라우저에 저장합니다.</p>
+        <p>방문 분석 도구는 쓰지 않습니다. 고른 언어, 밝게·어둡게 설정, 번역할 언어, 번역 안내를 닫았는지만 방문자의 브라우저에 저장합니다.</p>
+        <p>쿠키는 "다른 언어로 보기"를 켠 때에만 씁니다. 번역할 언어를 적은 쿠키(googtrans) 하나이고, Google 번역이 자기 쿠키를 더 쓸 수 있습니다. 번역을 끄면 이 쿠키를 지웁니다.</p>
 
         <h2>이용자의 권리와 지우기</h2>
         <ul>
@@ -131,8 +132,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../../assets/layout.js?v=20261231ds" data-part="footer" data-page="privacy"></script>
+  <script src="../../assets/layout.js?v=20261231dt" data-part="footer" data-page="privacy"></script>
 
-  <script src="../../assets/main.js?v=20261231ds"></script>
+  <script src="../../assets/main.js?v=20261231dt"></script>
 </body>
 </html>
