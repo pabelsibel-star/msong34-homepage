@@ -96,16 +96,17 @@
   var box = mark.viewBox && mark.viewBox.baseVal; // 회사 표시의 크기 (48 × 28)
   if (!dots || !box || !box.width) return;
 
-  // 판(624 × 364)은 회사 표시(48 × 28)와 비율이 같다. 그래서 13배로 키우면 점 열다섯 개가 판과 똑같은 크기가 된다.
-  // 묶음을 통째로 키우지(scale) 않고 점마다 자리와 크기를 셈해서 그린다: 통째로 키우면 그림이 작게 그려진 뒤 늘어나서 흐려진다
-  var W = 624, H = 364, k = W / box.width;
-  var filmH = box.height * k, top = (H - filmH) / 2;
+  // 점 열다섯 개는 판의 칸 열다섯 개와 같은 자리에 같은 크기로 찍힌다: 칸 104, 틈 16 (판은 584 × 344).
+  // 회사 표시에서는 점이 몇 번째 줄 몇 번째 칸인지와 진한지 연한지만 읽는다 (회사 표시의 점은 10 마다 하나씩 있다).
+  // 전에는 틈이 26 이었고 (판 624 × 364), 회사 표시를 13배로 키운 자리에 찍었다
+  var W = 584, H = 344, SIZE = 104, STEP = 120;
+  var filmH = H, top = 0;
   function n(v) { return (Math.round(v * 100) / 100).toString(); }
 
   // 점 열다섯 개: 윗줄 왼쪽부터 아랫줄 오른쪽까지. 이 차례(--i)로 찍힌다
   var cells = Array.prototype.slice.call(dots.querySelectorAll('rect')).map(function (r) {
     var faint = r.parentNode !== dots && r.parentNode.hasAttribute('opacity'); // S 만 쓰는 점은 연하다
-    return { x: r.x.baseVal.value * k, y: r.y.baseVal.value * k + top, w: r.width.baseVal.value * k, h: r.height.baseVal.value * k, faint: faint };
+    return { x: Math.round(r.x.baseVal.value / 10) * STEP, y: Math.round(r.y.baseVal.value / 10) * STEP, w: SIZE, h: SIZE, faint: faint };
   }).sort(function (p, q) { return (p.y - q.y) || (p.x - q.x); });
   var stamps = '', strokes = '';
   // M 을 쓰는 차례 [줄, 칸]: 왼쪽 기둥을 아래에서 위로, 가운데로 꺾여 내려갔다 올라가고, 오른쪽 기둥을 위에서 아래로.
@@ -123,7 +124,7 @@
     strokes += '<g class="netmap__lift" data-at="' + rc[1] + ',' + rc[0] + '"><rect x="' + n(c.x) + '" y="' + n(c.y) + '" width="' + n(c.w) + '" height="' + n(c.h) + '" style="--j:' + j + '"/></g>';
   });
 
-  // 그림 띠: 한 칸이 판만 한 크기(624 × 364)이고 네 앱의 그림이 한 칸씩 들어간다.
+  // 그림 띠: 한 칸이 판만 한 크기(584 × 344)이고 네 앱의 그림이 한 칸씩 들어간다.
   // 그림의 차례는 마우스를 올릴 때마다 무작위로 섞는다 (아래 shuffleFilm). 그래서 첫 그림도 차례도 매번 다르다.
   // 끝에 첫 칸을 한 번 더 붙여서 끊기지 않고 돈다. 칸 수나 폭을 바꾸면 style.css 의 netmap-film 도 바꾼다.
   // 그림 주소는 style.css 의 주소에서 만든다 (한국어 페이지는 ../assets/ 로 시작한다)
@@ -429,7 +430,12 @@ document.getElementById('year').textContent = new Date().getFullYear();
 //   한 줄: 작은 그림 한 장이 가로줄 하나를 왼쪽에서 오른쪽으로(또는 반대로), 세로줄 하나를 위에서 아래로(또는 반대로)
 //          창문에서 창문으로 이어 지나간다 (3~7초마다 한 번)
 // 어느 칸에 어느 그림이 나올지도 무작위다. 작은 그림은 한 번에 넷까지 보인다.
-// 그림은 여기서 직접 그린 것이다 (화면 조각, 도형, 그래프, 그리고 글자 칸 다섯 개의 그림 표시). 한 장이 칸과 같은 104 × 104 이다.
+// 그림은 모두 회사와 네 앱에 관련된 것이다. 한 장이 칸과 같은 104 × 104 이다:
+//   여기서 직접 그린 것: 음반, 소리 막대, 재생 단추 (Levityfi), 말풍선, 지도 표시 (Chumsaidee), 코드 (소프트웨어), 글자 칸 다섯 개의 그림 표시
+//   모은 아이콘 서른 개 (assets/icons/sprite.svg, Lucide 의 것. 그 폴더의 README.md 와 LICENSE 를 본다): 앱의 색 바탕에 흰 아이콘, 또는 흰 바탕에 앱의 색 아이콘
+// 관련이 없는 그림(글자 견본, 겹친 원, 색 네 칸 등)은 unusedPictures 로 옮겼다.
+// 네 앱의 그림(assets/art/*.svg, APP 카드와 마우스를 올렸을 때의 그림과 같은 파일)도 지나간다. 세 번에 한 번쯤 앱의 그림을 고른다.
+// 작은 그림일 때에는 앱 그림의 가운데를 정사각형으로 잘라 보이고, 큰 그림일 때에는 앱 그림 전체(560 × 264)가 지나간다.
 // 움직임을 줄인 사람에게는 나오지 않는다. 마우스를 올려 판이 사라진 동안과 탭이 가려진 동안에는 쉰다.
 (function () {
   var map = document.querySelector('.netmap');
@@ -440,20 +446,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
   var BLUE = '#146ef5', INK = '#080808', GREEN = '#0e9f6e', ORANGE = '#ff6b2c', PINK = '#e5398d', PURPLE = '#7b2fd0', YELLOW = '#ffc93c';
   function bg(color) { return '<rect width="104" height="104" fill="' + color + '"/>'; }
   var pictures = [
-    // 화면 짜임: 머리 줄, 큰 칸 하나, 작은 칸 둘
-    bg('#fff') + '<rect x="12" y="12" width="80" height="10" fill="#e4e4e4"/><rect x="12" y="28" width="48" height="64" fill="' + BLUE + '"/><rect x="66" y="28" width="26" height="29" fill="#e4e4e4"/><rect x="66" y="63" width="26" height="29" fill="' + YELLOW + '"/>',
-    // 막대 그래프
-    bg(INK) + '<g fill="#fff"><rect x="14" y="58" width="12" height="32"/><rect x="46" y="44" width="12" height="46"/><rect x="78" y="66" width="12" height="24"/></g><g fill="' + BLUE + '"><rect x="30" y="30" width="12" height="60"/><rect x="62" y="16" width="12" height="74"/></g>',
-    // 고른 상자와 마우스 화살표
-    bg('#f2f2f2') + '<rect x="18" y="22" width="56" height="44" fill="#fff" stroke="' + BLUE + '" stroke-width="2"/><g fill="#fff" stroke="' + BLUE + '" stroke-width="2"><rect x="14" y="18" width="8" height="8"/><rect x="70" y="18" width="8" height="8"/><rect x="14" y="62" width="8" height="8"/><rect x="70" y="62" width="8" height="8"/></g><path d="M62 54l26 10-11 4 8 13-6 4-8-13-8 8z" fill="' + INK + '"/>',
-    // 겹친 원
-    bg(PURPLE) + '<circle cx="42" cy="46" r="28" fill="' + PINK + '"/><circle cx="66" cy="62" r="24" fill="' + YELLOW + '"/>',
-    // 색 네 칸
-    '<rect width="52" height="52" fill="' + BLUE + '"/><rect x="52" width="52" height="52" fill="' + YELLOW + '"/><rect y="52" width="52" height="52" fill="' + PINK + '"/><rect x="52" y="52" width="52" height="52" fill="' + GREEN + '"/>',
-    // 켜고 끄는 단추
-    bg('#fff') + '<rect x="20" y="22" width="64" height="24" rx="12" fill="' + BLUE + '"/><circle cx="72" cy="34" r="8" fill="#fff"/><rect x="20" y="58" width="64" height="24" rx="12" fill="#d8d8d8"/><circle cx="32" cy="70" r="8" fill="#fff"/>',
-    // 글자 견본
-    bg(YELLOW) + '<text x="52" y="70" text-anchor="middle" font-size="52" font-weight="700" fill="' + INK + '">Aa</text>',
     // 음반
     bg(ORANGE) + '<circle cx="52" cy="52" r="36" fill="' + INK + '"/><circle cx="52" cy="52" r="26" fill="none" stroke="#3a3a3a" stroke-width="2"/><circle cx="52" cy="52" r="12" fill="' + YELLOW + '"/><circle cx="52" cy="52" r="3" fill="' + INK + '"/>',
     // 소리 높낮이 막대
@@ -464,14 +456,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
     bg(GREEN) + '<g fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2"><path d="M0 30h104M0 74h104M30 0v104M74 0v104"/></g><path d="M52 18c-14 0-24 10-24 23 0 17 24 45 24 45s24-28 24-45c0-13-10-23-24-23z" fill="#fff"/><circle cx="52" cy="42" r="9" fill="' + GREEN + '"/>',
     // 코드
     bg(INK) + '<g fill="none" stroke-width="6" stroke-linecap="square"><path d="M36 34L18 52l18 18" stroke="' + GREEN + '"/><path d="M68 34l18 18-18 18" stroke="' + GREEN + '"/><path d="M58 28L46 76" stroke="#fff"/></g>',
-    // 선 그래프
-    bg('#fff') + '<g fill="none" stroke="#e4e4e4" stroke-width="2"><path d="M12 28h80M12 52h80M12 76h80"/></g><path d="M12 78l20-22 18 10 22-36 20 12" fill="none" stroke="' + PINK + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="72" cy="30" r="6" fill="' + PINK + '"/>',
-    // 과녁
-    bg(PINK) + '<circle cx="52" cy="52" r="36" fill="#fff"/><circle cx="52" cy="52" r="24" fill="' + PINK + '"/><circle cx="52" cy="52" r="12" fill="#fff"/>',
     // 재생 단추
     bg(INK) + '<circle cx="52" cy="52" r="30" fill="#fff"/><path d="M44 36l26 16-26 16z" fill="' + INK + '"/>',
-    // 쌓인 판
-    bg('#f2f2f2') + '<rect x="16" y="20" width="56" height="40" fill="' + PURPLE + '"/><rect x="26" y="32" width="56" height="40" fill="' + BLUE + '"/><rect x="36" y="44" width="56" height="40" fill="' + YELLOW + '"/>',
     // 아래 다섯은 글자 칸 다섯 개의 그림 표시다 (칸에 있는 24 짜리 그림을 2.6배로 키웠다). 모양을 바꾸면 index.html 의 .netmap__icon 도 본다.
     // 바탕색은 다섯이 모두 다르고, 앞의 글자 칸(파랑)과도 다르다
     // Levityfi: 소리 막대
@@ -490,6 +476,64 @@ document.getElementById('year').textContent = new Date().getFullYear();
         }).join('');
       }).join('') + '</g>'
   ];
+
+  // 전에 지나가던 그림 가운데 사이트와 관련이 없는 것들이다. 지금은 쓰지 않는다 (지우지 않고 둔다). 다시 쓰려면 pictures 에 넣는다
+  var unusedPictures = [
+    // 화면 짜임: 머리 줄, 큰 칸 하나, 작은 칸 둘
+    bg('#fff') + '<rect x="12" y="12" width="80" height="10" fill="#e4e4e4"/><rect x="12" y="28" width="48" height="64" fill="' + BLUE + '"/><rect x="66" y="28" width="26" height="29" fill="#e4e4e4"/><rect x="66" y="63" width="26" height="29" fill="' + YELLOW + '"/>',
+    // 막대 그래프
+    bg(INK) + '<g fill="#fff"><rect x="14" y="58" width="12" height="32"/><rect x="46" y="44" width="12" height="46"/><rect x="78" y="66" width="12" height="24"/></g><g fill="' + BLUE + '"><rect x="30" y="30" width="12" height="60"/><rect x="62" y="16" width="12" height="74"/></g>',
+    // 고른 상자와 마우스 화살표
+    bg('#f2f2f2') + '<rect x="18" y="22" width="56" height="44" fill="#fff" stroke="' + BLUE + '" stroke-width="2"/><g fill="#fff" stroke="' + BLUE + '" stroke-width="2"><rect x="14" y="18" width="8" height="8"/><rect x="70" y="18" width="8" height="8"/><rect x="14" y="62" width="8" height="8"/><rect x="70" y="62" width="8" height="8"/></g><path d="M62 54l26 10-11 4 8 13-6 4-8-13-8 8z" fill="' + INK + '"/>',
+    // 겹친 원
+    bg(PURPLE) + '<circle cx="42" cy="46" r="28" fill="' + PINK + '"/><circle cx="66" cy="62" r="24" fill="' + YELLOW + '"/>',
+    // 색 네 칸
+    '<rect width="52" height="52" fill="' + BLUE + '"/><rect x="52" width="52" height="52" fill="' + YELLOW + '"/><rect y="52" width="52" height="52" fill="' + PINK + '"/><rect x="52" y="52" width="52" height="52" fill="' + GREEN + '"/>',
+    // 켜고 끄는 단추
+    bg('#fff') + '<rect x="20" y="22" width="64" height="24" rx="12" fill="' + BLUE + '"/><circle cx="72" cy="34" r="8" fill="#fff"/><rect x="20" y="58" width="64" height="24" rx="12" fill="#d8d8d8"/><circle cx="32" cy="70" r="8" fill="#fff"/>',
+    // 글자 견본
+    bg(YELLOW) + '<text x="52" y="70" text-anchor="middle" font-size="52" font-weight="700" fill="' + INK + '">Aa</text>',
+    // 선 그래프
+    bg('#fff') + '<g fill="none" stroke="#e4e4e4" stroke-width="2"><path d="M12 28h80M12 52h80M12 76h80"/></g><path d="M12 78l20-22 18 10 22-36 20 12" fill="none" stroke="' + PINK + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="72" cy="30" r="6" fill="' + PINK + '"/>',
+    // 과녁
+    bg(PINK) + '<circle cx="52" cy="52" r="36" fill="#fff"/><circle cx="52" cy="52" r="24" fill="' + PINK + '"/><circle cx="52" cy="52" r="12" fill="#fff"/>',
+    // 쌓인 판
+    bg('#f2f2f2') + '<rect x="16" y="20" width="56" height="40" fill="' + PURPLE + '"/><rect x="26" y="32" width="56" height="40" fill="' + BLUE + '"/><rect x="36" y="44" width="56" height="40" fill="' + YELLOW + '"/>'
+  ];
+
+  // 네 앱의 그림. 그림 주소는 style.css 의 주소에서 만든다 (위의 그림 띠와 같은 주소여서 한 번만 받는다).
+  // APP_W 는 높이를 104 로 맞췄을 때 그림 전체의 너비다 (560 × 264 의 비율)
+  var sheet = document.querySelector('link[rel="stylesheet"][href*="style.css"]');
+  var apps = sheet ? ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'].map(function (name) {
+    return sheet.getAttribute('href').replace('style.css', 'art/' + name + '.svg');
+  }) : [];
+  var APP_W = 221;
+  var firstApp = pictures.length;   // 이 번호부터가 앱의 그림이다
+  apps.forEach(function (src) {
+    pictures.push('<image href="' + src + '" width="104" height="104" preserveAspectRatio="xMidYMid slice"/>');
+  });
+
+  // 모은 아이콘: sprite.svg 를 한 번 받아서 아이콘마다 그림 한 장(104 × 104)을 만든다. 아이콘(24)은 2.6배로 키워 가운데에 둔다.
+  // 바탕색은 관련된 앱의 색이다 (data-app). 한 장 걸러 한 장은 흰 바탕에 앱의 색으로 그린다.
+  // 만든 그림은 앱의 그림 앞에 끼워 넣는다. 받지 못하면 아이콘 없이 나머지 그림만 지나간다
+  var iconColors = { levityfi: PURPLE, chumsaidee: GREEN, nativeppt: ORANGE, thaisweety: PINK };
+  if (sheet && window.fetch) {
+    window.fetch(sheet.getAttribute('href').replace('style.css', 'icons/sprite.svg')).then(function (res) {
+      return res.ok ? res.text() : '';
+    }).then(function (text) {
+      var find = /<symbol id="[a-z0-9-]+" data-app="([a-z]+)" viewBox="0 0 24 24">([^]*?)<\/symbol>/g;
+      var tiles = [], found, count = 0;
+      while ((found = find.exec(text))) {
+        var color = iconColors[found[1]];
+        if (!color) continue;
+        var flip = count++ % 2 === 1;
+        tiles.push(bg(flip ? '#fff' : color) + '<g transform="translate(20.8 20.8) scale(2.6)" fill="none" stroke="' + (flip ? color : '#fff') +
+          '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + found[2] + '</g>');
+      }
+      Array.prototype.splice.apply(pictures, [firstApp, 0].concat(tiles));
+      firstApp += tiles.length;
+    }).catch(function () {});
+  }
 
   // 창문: 빈 칸마다 하나. 안쪽 svg 가 칸 밖으로 나간 그림을 잘라 준다
   var ns = 'http://www.w3.org/2000/svg';
@@ -510,11 +554,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
     // 창문을 묶음 하나로 싼다. 칸이 기둥처럼 솟을 때 아래의 묶음이 이 묶음을 같이 올린다 (data-at 은 '가로 번호,세로 번호')
     var wrap = document.createElementNS(ns, 'g');
     wrap.setAttribute('class', 'netmap__peek-win');
-    wrap.setAttribute('data-at', Math.round(x / 130) + ',' + Math.round(y / 130));
+    wrap.setAttribute('data-at', Math.round(x / 120) + ',' + Math.round(y / 120));
     wrap.appendChild(win);
     group.appendChild(wrap);
     // data-at 은 위의 창문 묶음과 같다: 칸이 솟으면 큰 그림의 창도 같이 올라간다
-    holes += '<rect data-at="' + Math.round(x / 130) + ',' + Math.round(y / 130) + '" x="' + x + '" y="' + y + '" width="104" height="104"/>';
+    holes += '<rect data-at="' + Math.round(x / 120) + ',' + Math.round(y / 120) + '" x="' + x + '" y="' + y + '" width="104" height="104"/>';
     return { inner: inner, busy: false };
   });
   // 큰 그림의 자리: 모든 창문에 걸친다. 창문 밖(칸 사이, 글자 칸)은 clipPath 가 가린다
@@ -530,6 +574,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
   cells.parentNode.insertBefore(group, cells.nextSibling);
 
   function pick(n) { return Math.floor(Math.random() * n); }
+  // 지나갈 그림의 번호를 고른다. 세 번에 한 번쯤은 앱의 그림이다
+  function pickPicture() {
+    if (apps.length && Math.random() < 0.34) return firstApp + pick(apps.length);
+    return pick(firstApp);
+  }
   var showing = [];       // 지금 보이는 작은 그림의 번호 (같은 그림을 한꺼번에 둘 보이지 않는다)
   var MAX = 4;
   var wideOn = false;     // 큰 그림이 지나가는 중
@@ -566,12 +615,15 @@ document.getElementById('year').textContent = new Date().getFullYear();
     ] };
   }
 
-  // 큰 그림: 104 짜리 그림을 3.5배(364, 판의 높이)로 키워 판의 한쪽 밖에서 맞은쪽 밖으로 보낸다.
+  // 큰 그림: 104 짜리 그림을 3.5배(364, 판의 높이 344 보다 조금 크다)로 키워 판의 한쪽 밖에서 맞은쪽 밖으로 보낸다.
   // 가는 쪽은 여덟 가지 가운데 무작위로 고른다. 바로 앞 번과 같은 쪽은 고르지 않는다
   var lastWay = -1;
   function passWide() {
-    var L = -364, R = 624, T = -364, B = 364;   // 그림의 왼쪽 위 귀퉁이가 판 밖에 있는 자리 (왼쪽, 오른쪽, 위, 아래)
-    var mid = pick(261);                        // 위아래로 갈 때의 가로 자리 (0 ~ 624 - 364)
+    var n = pickPicture();
+    var app = n >= firstApp;
+    var wpx = app ? Math.round(APP_W * 3.5) : 364;   // 키운 그림의 너비. 앱의 그림은 옆으로 길다 (774)
+    var L = -wpx, R = 584, T = -364, B = 344;   // 그림의 왼쪽 위 귀퉁이가 판 밖에 있는 자리 (왼쪽, 오른쪽, 위, 아래)
+    var mid = app ? -95 : pick(221);            // 위아래로 갈 때의 가로 자리 (0 ~ 584 - 364). 앱의 그림은 판보다 넓어서 가운데에 맞춘다
     var ways = [
       [L, 0, R, 0], [R, 0, L, 0],               // 오른쪽으로, 왼쪽으로
       [mid, T, mid, B], [mid, B, mid, T],       // 아래로, 위로
@@ -583,11 +635,13 @@ document.getElementById('year').textContent = new Date().getFullYear();
     lastWay = w;
     var way = ways[w];
     wideOn = true;
-    wideInner.innerHTML = pictures[pick(pictures.length)];
+    wideInner.innerHTML = app
+      ? '<image href="' + apps[n - firstApp] + '" width="' + APP_W + '" height="104" preserveAspectRatio="xMidYMid slice"/>'
+      : pictures[n];
     var run = wideInner.animate([
       { transform: 'translate(' + way[0] + 'px, ' + way[1] + 'px) scale(3.5)' },
       { transform: 'translate(' + way[2] + 'px, ' + way[3] + 'px) scale(3.5)' }
-    ], { duration: 2400 + pick(800), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' });
+    ], { duration: (app ? 3400 : 2400) + pick(800), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' });
     run.onfinish = run.oncancel = function () {
       wideInner.innerHTML = '';
       wideOn = false;
@@ -600,18 +654,18 @@ document.getElementById('year').textContent = new Date().getFullYear();
   function passLine() {
     var back = Math.random() < 0.5, from, to, time;
     if (Math.random() < 0.5) {
-      var y = pick(3) * 130;                    // 가로줄 셋 가운데 하나
-      from = [back ? 624 : -104, y];
-      to = [back ? -104 : 624, y];
+      var y = pick(3) * 120;                    // 가로줄 셋 가운데 하나
+      from = [back ? 584 : -104, y];
+      to = [back ? -104 : 584, y];
       time = 1500 + pick(700);
     } else {
-      var x = (1 + pick(3)) * 130;              // 세로줄 가운데 셋 가운데 하나
-      from = [x, back ? 364 : -104];
-      to = [x, back ? -104 : 364];
+      var x = (1 + pick(3)) * 120;              // 세로줄 가운데 셋 가운데 하나
+      from = [x, back ? 344 : -104];
+      to = [x, back ? -104 : 344];
       time = 1100 + pick(500);
     }
     lineOn = true;
-    lineInner.innerHTML = pictures[pick(pictures.length)];
+    lineInner.innerHTML = pictures[pickPicture()];
     var run = lineInner.animate([
       { transform: 'translate(' + from[0] + 'px, ' + from[1] + 'px)' },
       { transform: 'translate(' + to[0] + 'px, ' + to[1] + 'px)' }
@@ -634,7 +688,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     var free = wins.filter(function (w) { return !w.busy; });
     if (showing.length >= MAX || !free.length) return;
     var win = free[pick(free.length)];
-    var n = pick(pictures.length);
+    var n = pickPicture();
     if (showing.indexOf(n) >= 0) return;
     var how = frames();
     win.busy = true;
@@ -819,7 +873,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
   var ns = 'http://www.w3.org/2000/svg';
-  var SIZE = 104, STEP = 130;
+  var SIZE = 104, STEP = 120;   // 칸의 크기, 칸에서 다음 칸까지 (틈 16)
   function make(tag, attrs) {
     var node = document.createElementNS(ns, tag);
     Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });

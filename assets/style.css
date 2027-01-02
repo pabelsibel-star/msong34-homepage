@@ -532,6 +532,8 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 .netmap__sub { fill: rgba(255, 255, 255, 0.82); font-size: 10.5px; font-weight: 500; }
 .netmap__hub .netmap__label { font-size: 19px; letter-spacing: -0.02em; }
 .netmap__hub .netmap__sub { fill: rgba(255, 255, 255, 0.86); font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; }
+/* 회사 칸에 영어 이름만 있을 때 (한국어 페이지: 한글 이름은 숨겨 두었다). 조금 더 크고 진하다 */
+.netmap__hub .netmap__sub--solo { fill: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; }
 .netmap__found {
   fill: var(--aqua);
   font-family: ui-monospace, Consolas, "Malgun Gothic", monospace;
@@ -571,7 +573,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
       netmap-mix 2.6s ease-in-out calc(var(--i, 0) * 0.3s) infinite;
   }
   .netmap__link {
-    stroke-dasharray: 291;
+    stroke-dasharray: 269;
     animation: netmap-draw 0.6s ease-out 0.4s both;
   }
   .netmap__node { animation: netmap-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both; }
@@ -616,7 +618,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   50%      { fill-opacity: 0.45; }
 }
 @keyframes netmap-draw {
-  from { stroke-dashoffset: 291; }
+  from { stroke-dashoffset: 269; }
   to   { stroke-dashoffset: 0; }
 }
 @keyframes netmap-fade {
@@ -659,13 +661,13 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-/* 그림 띠: 한 장(폭 624)을 2.7초 보여 주고 0.3초 만에 옆으로 밀어 다음 장으로 넘긴다. 넷을 다 보이면 처음으로 돌아간다 */
+/* 그림 띠: 한 장(폭 584)을 2.7초 보여 주고 0.3초 만에 옆으로 밀어 다음 장으로 넘긴다. 넷을 다 보이면 처음으로 돌아간다 */
 @keyframes netmap-film {
   0%, 22.5%   { transform: translateX(0); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  25%, 47.5%  { transform: translateX(-624px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  50%, 72.5%  { transform: translateX(-1248px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  75%, 97.5%  { transform: translateX(-1872px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  100%        { transform: translateX(-2496px); }
+  25%, 47.5%  { transform: translateX(-584px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  50%, 72.5%  { transform: translateX(-1168px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  75%, 97.5%  { transform: translateX(-1752px); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100%        { transform: translateX(-2336px); }
 }
 /* M 의 점: 그림이 나온 뒤(0.5초)에 연한 흰 막이 잠깐 켜졌다 꺼진다. 점마다 조금씩 늦어서 빛이 M 을 따라 지나가는 것으로 보인다 */
 @keyframes netmap-m {
