@@ -1226,6 +1226,32 @@ document.getElementById('year').textContent = new Date().getFullYear();
     go.textContent = labels[0];
     head.appendChild(go);
 
+    // 목록을 내려도 단추가 화면에 남는다: 게시판 제목 줄(.board-head)이 머리글 밑으로 올라가 안 보이면
+    // 단추를 머리글 바로 아래에, 가로로는 원래 있던 자리에 띄운다 (style.css 의 .board-translate.is-floating).
+    // 제목 줄이 다시 보이면 제자리로 돌아간다
+    if (window.IntersectionObserver) {
+      var bar = document.querySelector('.site-header');
+      var place = function () {
+        if (!go.classList.contains('is-floating')) return;
+        var box = head.getBoundingClientRect();
+        go.style.top = Math.round((bar ? bar.getBoundingClientRect().bottom : 0) + 12) + 'px';
+        go.style.right = Math.round(Math.max(document.documentElement.clientWidth - box.right, 12)) + 'px';
+      };
+      new IntersectionObserver(function (entries) {
+        var entry = entries[entries.length - 1];
+        var gone = !entry.isIntersecting && entry.boundingClientRect.top < (bar ? bar.offsetHeight : 0);
+        if (gone) {
+          go.classList.add('is-floating');
+          place();
+        } else {
+          go.classList.remove('is-floating');
+          go.style.top = '';
+          go.style.right = '';
+        }
+      }, { rootMargin: '-' + (bar ? bar.offsetHeight : 0) + 'px 0px 0px 0px' }).observe(head);
+      window.addEventListener('resize', place);
+    }
+
     // 글 하나를 번역에 넣는다. 뺐다가 제자리에 다시 넣어야 Google 번역이 새 글로 알아본다
     function open(one) {
       var parent = one.parentNode;

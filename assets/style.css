@@ -2498,3 +2498,15 @@ a.footer-social-item:hover { color: var(--ink); }
   border-radius: 11px;
 }
 .board-item-num[hidden] { display: none; }
+
+/* 목록을 내렸을 때 머리글 아래에 떠 있는 "자동 번역" 단추 (main.js 가 is-floating 과 top·right 를 넣는다) */
+.board-translate.is-floating {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+.board-translate.is-floating:hover { background: var(--mist); }
+.board-translate.is-floating[aria-pressed="true"] { background: var(--mist); }
