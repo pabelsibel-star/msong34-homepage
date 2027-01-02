@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
-  <script src="assets/lang.js?v=20261231ee" data-ko="ko/"></script>
+  <script src="assets/lang.js?v=20261231ef" data-ko="ko/"></script>
   <title>MSong34 Inc.</title>
   <meta name="description" content="MSong34 Inc. company introduction, apps, and roadmap.">
   <link rel="canonical" href="https://msong34.com/">
@@ -26,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" href="assets/mark.svg?v=20261231ee" type="image/svg+xml">
+  <link rel="icon" href="assets/mark.svg?v=20261231ef" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="manifest" href="site.webmanifest">
@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=20261231ee">
+  <link rel="stylesheet" href="assets/style.css?v=20261231ef">
 </head>
 <body>
   <!--
@@ -51,7 +51,7 @@
   <a class="skip" href="#main">Skip to main content</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231ee" data-part="header" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231ef" data-part="header" data-page="home"></script>
 
   <main id="main">
     <section class="hero" id="top">
@@ -152,16 +152,17 @@
       <div class="wrap block-row">
         <h2 id="about-title">About</h2>
         <div class="block-body">
-          <!-- 회사 소개 글: 회사가 하는 일과 일하는 원칙. 원칙 세 가지는 아래 인사말에 있는 말과 같다 -->
+          <!-- 회사 소개 글: 큰 첫 문장과 설명 → 기술 목표 셋 → 일하는 원칙 셋. 목표와 원칙은 아래 인사말에 있는 말과 같다 -->
           <div class="about-intro reveal-on">
             <div class="reveal reveal-down" style="--reveal-delay:0.2s">
-              <p class="about-lead">We make everyday software <span class="phrase">that people can rely on for years.</span></p>
-              <p>MSong34 builds and runs software and online services that people use every day. Our work stays close to daily life: listening to music, sharing news with neighbors, preparing a presentation, meeting someone new.</p>
-              <p>We believe that good software comes from basics that work correctly every day, not from a long list of features. So we do not stop when a service is built. We listen to the people who use it, fix it and release it again.</p>
+              <p class="about-lead">We make everyday software <span class="phrase">that people can <em>rely on for years.</em></span></p>
+              <p>MSong34 builds and runs software and online services that people use every day. Listening to music, sharing news with neighbors, preparing a presentation, meeting someone new: our work stays close to daily life.</p>
+              <p>We believe that good software comes from basics that work correctly every day, not from a long list of features. So we do not stop when a service is built. We listen to the people who use it, fix it, and release it again.</p>
 
-              <!-- 숫자 셋: 설립, 솔루션, 운영 중인 서비스. 숫자가 바뀌면 여기와 영어판(또는 한국어판)을 함께 고친다 -->
-              <h3 class="sr-only">MSong34 in numbers</h3>
-              <dl class="about-facts">
+              <!-- 숫자 셋: 설립, 솔루션, 운영 중인 서비스. 숫자가 바뀌면 여기와 영어판(또는 한국어판)을 함께 고친다
+                   지우지 않고 숨겨 둔다. 다시 보이려면 아래 두 줄의 hidden 을 지운다 -->
+              <h3 class="sr-only" hidden>MSong34 in numbers</h3>
+              <dl class="about-facts" hidden>
                 <div><dt>Founded</dt><dd>2026<small>November, Seoul</small></dd></div>
                 <div><dt>Solutions</dt><dd>4<small>Audio, local community, presentation, dating</small></dd></div>
                 <div><dt>Services in operation</dt><dd>2<small>Levityfi, Chumsaidee</small></dd></div>
@@ -181,12 +182,20 @@
             </div>
           </div>
 
-          <!-- 원칙 카드 셋: 화면에 들어오면 첫 카드 자리에서 오른쪽으로 차례로 펼쳐진다 (style.css 의 .about-rules). 제목은 화면에 보이지 않고 화면 낭독기에만 읽힌다 -->
-          <h3 class="sr-only">How we work</h3>
+          <!-- 기술 목표 셋: 위에 굵은 선, 큰 낱말, 그 아래 한 문장. 대표이사 인사말의 세 목표와 같은 말이다 -->
+          <h3 class="about-label">Technical goals</h3>
+          <dl class="about-goals reveal-on">
+            <div class="reveal reveal-down" style="--reveal-delay:0.10s"><dt>Correctness</dt><dd>The same input always gives the same result.</dd></div>
+            <div class="reveal reveal-down" style="--reveal-delay:0.22s"><dt>Durability</dt><dd>The structure can still be repaired years later.</dd></div>
+            <div class="reveal reveal-down" style="--reveal-delay:0.34s"><dt>Transparency</dt><dd>The people who use the software can check what it does and how.</dd></div>
+          </dl>
+
+          <!-- 원칙 카드 셋: 화면에 들어오면 첫 카드 자리에서 오른쪽으로 차례로 펼쳐진다 (style.css 의 .about-rules). 카드마다 위에 작은 그림이 있다 -->
+          <h3 class="about-label">How we work</h3>
           <ol class="about-rules reveal-on">
-            <li class="reveal reveal-left" style="--i:0;--reveal-delay:0.20s"><strong>Build what people use</strong><span>We build the features our customers actually use, and we build them correctly.</span></li>
-            <li class="reveal reveal-left" style="--i:1;--reveal-delay:0.45s"><strong>Keep our promises</strong><span>We keep the schedule and quality we promise. However small the job, we take responsibility for it to the end.</span></li>
-            <li class="reveal reveal-left" style="--i:2;--reveal-delay:0.70s"><strong>Listen, fix, tell</strong><span>We listen first to what our users tell us, fix what gets in their way, and say clearly what we changed.</span></li>
+            <li class="reveal reveal-left" style="--i:0;--reveal-delay:0.20s"><svg class="about-rule-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16 9.6"/></g></svg><strong>Build what people use</strong><span>We build the features our customers actually use, and we build them correctly.</span></li>
+            <li class="reveal reveal-left" style="--i:1;--reveal-delay:0.45s"><svg class="about-rule-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></g></svg><strong>Keep our promises</strong><span>We keep the schedule and quality we promise. However small the job, we take responsibility for it to the end.</span></li>
+            <li class="reveal reveal-left" style="--i:2;--reveal-delay:0.70s"><svg class="about-rule-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/></g></svg><strong>Say what changed</strong><span>We listen first to what our users tell us and fix what gets in their way. Then we say clearly what we changed.</span></li>
           </ol>
         </div>
       </div>
@@ -200,7 +209,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="assets/ceo-shin-mingyu.jpg?v=20261231ee" alt="" width="400" height="400" loading="lazy">
+                <img src="assets/ceo-shin-mingyu.jpg?v=20261231ef" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">Mingyu Shin</span>
                   <span class="greeting-role">CEO</span>
@@ -220,7 +229,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="assets/vp-hong-wooyeon.jpg?v=20261231ee" alt="" width="400" height="400" loading="lazy">
+                <img src="assets/vp-hong-wooyeon.jpg?v=20261231ef" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">Wooyeon Hong</span>
                   <span class="greeting-role">Technical Director</span>
@@ -367,8 +376,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231ee" data-part="footer" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231ef" data-part="footer" data-page="home"></script>
 
-  <script src="assets/main.js?v=20261231ee"></script>
+  <script src="assets/main.js?v=20261231ef"></script>
 </body>
 </html>

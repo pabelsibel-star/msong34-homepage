@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="../favicon.ico" sizes="48x48">
-  <link rel="icon" href="../assets/mark.svg?v=20261231ee" type="image/svg+xml">
+  <link rel="icon" href="../assets/mark.svg?v=20261231ef" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="../assets/icon.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=20261231ee">
+  <link rel="stylesheet" href="../assets/style.css?v=20261231ef">
 </head>
 <body>
   <!--
@@ -49,7 +49,7 @@
   <a class="skip" href="#main">본문 바로가기</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../assets/layout.js?v=20261231ee" data-part="header" data-page="home"></script>
+  <script src="../assets/layout.js?v=20261231ef" data-part="header" data-page="home"></script>
 
   <main id="main">
     <section class="hero" id="top">
@@ -151,16 +151,17 @@
       <div class="wrap block-row">
         <h2 id="about-title">회사소개</h2>
         <div class="block-body">
-          <!-- 회사 소개 글: 회사가 하는 일과 일하는 원칙. 원칙 세 가지는 아래 인사말에 있는 말과 같다 -->
+          <!-- 회사 소개 글: 큰 첫 문장과 설명 → 기술 목표 셋 → 일하는 원칙 셋. 목표와 원칙은 아래 인사말에 있는 말과 같다 -->
           <div class="about-intro reveal-on">
             <div class="reveal reveal-down" style="--reveal-delay:0.2s">
-              <p class="about-lead">매일 쓰는 소프트웨어를, <span class="phrase">오래 믿고 쓸 수 있게 만듭니다.</span></p>
-              <p>엠송삼사는 사람들이 매일 쓰는 소프트웨어와 온라인 서비스를 만들고 운영하는 회사입니다. 음악을 듣는 일, 동네 소식을 나누는 일, 발표를 준비하는 일, 좋은 인연을 만나는 일처럼 생활 가까이에 있는 일을 다룹니다.</p>
-              <p>좋은 소프트웨어는 화려한 기능이 아니라 날마다 어긋나지 않는 기본에서 나온다고 믿습니다. 그래서 만드는 데서 끝내지 않습니다. 쓰는 사람의 이야기를 듣고, 고치고, 다시 내놓는 일을 되풀이합니다.</p>
+              <p class="about-lead">매일 쓰는 소프트웨어를, <span class="phrase"><em>오래 믿고 쓸 수 있게</em> 만듭니다.</span></p>
+              <p>엠송삼사는 사람들이 날마다 쓰는 소프트웨어와 온라인 서비스를 만들고 운영합니다. 음악을 듣고, 동네 소식을 나누고, 발표를 준비하고, 좋은 인연을 만나는 일. 우리가 다루는 것은 생활 가까이에 있는 일입니다.</p>
+              <p>좋은 소프트웨어는 화려한 기능이 아니라 날마다 어긋나지 않는 기본에서 나온다고 믿습니다. 그래서 만드는 데서 끝내지 않습니다. 쓰는 사람의 이야기를 듣고, 고치고, 다시 내놓습니다.</p>
 
-              <!-- 숫자 셋: 설립, 솔루션, 운영 중인 서비스. 숫자가 바뀌면 여기와 영어판(또는 한국어판)을 함께 고친다 -->
-              <h3 class="sr-only">숫자로 보는 엠송삼사</h3>
-              <dl class="about-facts">
+              <!-- 숫자 셋: 설립, 솔루션, 운영 중인 서비스. 지우지 않고 숨겨 둔다. 다시 보이려면 아래 두 줄의 hidden 을 지운다.
+                   숫자가 바뀌면 여기와 영어판(또는 한국어판)을 함께 고친다 -->
+              <h3 class="sr-only" hidden>숫자로 보는 엠송삼사</h3>
+              <dl class="about-facts" hidden>
                 <div><dt>설립</dt><dd>2026<small>11월, 서울</small></dd></div>
                 <div><dt>솔루션</dt><dd>4<small>오디오, 지역 커뮤니티, 발표, 만남</small></dd></div>
                 <div><dt>운영 중인 서비스</dt><dd>2<small>Levityfi, Chumsaidee</small></dd></div>
@@ -180,12 +181,20 @@
             </div>
           </div>
 
-          <!-- 원칙 카드 셋: 화면에 들어오면 첫 카드 자리에서 오른쪽으로 차례로 펼쳐진다 (style.css 의 .about-rules). 제목은 화면에 보이지 않고 화면 낭독기에만 읽힌다 -->
-          <h3 class="sr-only">일하는 원칙</h3>
+          <!-- 기술 목표 셋: 위에 굵은 선, 큰 낱말, 그 아래 한 문장. 대표이사 인사말의 세 목표와 같은 말이다 -->
+          <h3 class="about-label">기술 목표</h3>
+          <dl class="about-goals reveal-on">
+            <div class="reveal reveal-down" style="--reveal-delay:0.10s"><dt>정확성</dt><dd>같은 입력에는 언제나 같은 결과를 냅니다.</dd></div>
+            <div class="reveal reveal-down" style="--reveal-delay:0.22s"><dt>지속성</dt><dd>몇 해 뒤에도 고칠 수 있는 구조로 만듭니다.</dd></div>
+            <div class="reveal reveal-down" style="--reveal-delay:0.34s"><dt>투명성</dt><dd>무엇이 어떻게 처리되는지 쓰는 사람이 확인할 수 있게 합니다.</dd></div>
+          </dl>
+
+          <!-- 원칙 카드 셋: 화면에 들어오면 첫 카드 자리에서 오른쪽으로 차례로 펼쳐진다 (style.css 의 .about-rules). 카드마다 위에 작은 그림이 있다 -->
+          <h3 class="about-label">일하는 원칙</h3>
           <ol class="about-rules reveal-on">
-            <li class="reveal reveal-left" style="--i:0;--reveal-delay:0.20s"><strong>쓰는 기능을 정확하게</strong><span>고객이 실제로 쓰는 기능을 정확하게 만듭니다.</span></li>
-            <li class="reveal reveal-left" style="--i:1;--reveal-delay:0.45s"><strong>약속한 일정과 품질</strong><span>약속한 일정과 품질을 지킵니다. 작은 일도 끝까지 책임집니다.</span></li>
-            <li class="reveal reveal-left" style="--i:2;--reveal-delay:0.70s"><strong>먼저 듣고, 고치고, 알립니다</strong><span>사용자의 이야기를 먼저 듣고, 불편한 점부터 고치고, 무엇을 바꿨는지 분명하게 알립니다.</span></li>
+            <li class="reveal reveal-left" style="--i:0;--reveal-delay:0.20s"><svg class="about-rule-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16 9.6"/></g></svg><strong>쓰는 기능을 정확하게</strong><span>고객이 실제로 쓰는 기능부터 정확하게 만듭니다.</span></li>
+            <li class="reveal reveal-left" style="--i:1;--reveal-delay:0.45s"><svg class="about-rule-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></g></svg><strong>약속한 일을 끝까지</strong><span>약속한 일정과 품질을 지킵니다. 작은 일도 끝까지 책임집니다.</span></li>
+            <li class="reveal reveal-left" style="--i:2;--reveal-delay:0.70s"><svg class="about-rule-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/></g></svg><strong>바꾼 것을 분명하게</strong><span>사용자의 이야기를 먼저 듣고, 불편한 점부터 고칩니다. 무엇을 바꿨는지 분명하게 알립니다.</span></li>
           </ol>
         </div>
       </div>
@@ -199,7 +208,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="../assets/ceo-shin-mingyu.jpg?v=20261231ee" alt="" width="400" height="400" loading="lazy">
+                <img src="../assets/ceo-shin-mingyu.jpg?v=20261231ef" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">신민규</span>
                   <span class="greeting-role">대표이사</span>
@@ -219,7 +228,7 @@
           <div class="greeting-slot reveal-on">
             <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
               <figure class="greeting-who">
-                <img src="../assets/vp-hong-wooyeon.jpg?v=20261231ee" alt="" width="400" height="400" loading="lazy">
+                <img src="../assets/vp-hong-wooyeon.jpg?v=20261231ef" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">홍우연</span>
                   <span class="greeting-role">기술이사</span>
@@ -366,8 +375,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../assets/layout.js?v=20261231ee" data-part="footer" data-page="home"></script>
+  <script src="../assets/layout.js?v=20261231ef" data-part="footer" data-page="home"></script>
 
-  <script src="../assets/main.js?v=20261231ee"></script>
+  <script src="../assets/main.js?v=20261231ef"></script>
 </body>
 </html>
