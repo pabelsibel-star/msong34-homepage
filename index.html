@@ -6,7 +6,7 @@
   <!-- 밝은 화면과 어두운 화면이 모두 있다: 스타일을 읽기 전의 빈 바탕도 기기 설정을 따른다 -->
   <meta name="color-scheme" content="light dark">
   <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
-  <script src="assets/lang.js?v=20261231fv" data-ko="ko/"></script>
+  <script src="assets/lang.js?v=20261231fw" data-ko="ko/"></script>
   <title>MSong34 Inc.</title>
   <meta name="description" content="MSong34 Inc. company introduction and apps.">
   <link rel="canonical" href="https://msong34.com/">
@@ -28,7 +28,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" href="assets/mark.svg?v=20261231fv" type="image/svg+xml">
+  <link rel="icon" href="assets/mark.svg?v=20261231fw" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="manifest" href="site.webmanifest">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=20261231fv">
+  <link rel="stylesheet" href="assets/style.css?v=20261231fw">
 </head>
 <body>
   <!--
@@ -53,7 +53,7 @@
   <a class="skip" href="#main">Skip to main content</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231fv" data-part="header" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231fw" data-part="header" data-page="home"></script>
 
   <main id="main">
     <section class="hero" id="top">
@@ -213,18 +213,20 @@
         <h2 id="greeting-title">Messages</h2>
         <div class="block-body">
           <!-- 인사말: 사람마다 사진과 글을 한 묶음으로 나란히 둔다. 화면에 들어오면 위에서 아래로 내려오며 펼쳐진다 -->
+          <!-- The photo and the text appear one after the other: first the photo from the left, then the text from below.
+               Before, the whole greeting (.greeting) came down as one piece. -->
           <div class="greeting-slot reveal-on">
-            <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
-              <figure class="greeting-who">
+            <div class="greeting">
+              <figure class="greeting-who reveal reveal-left" style="--reveal-delay:0.15s">
                 <!-- 대표이사 그림: 전의 사진(assets/ceo-shin-mingyu.jpg)의 배경과 분위기는 그대로 두고, 얼굴을 우리가 그린 가상의 서양인 얼굴로 바꾼 뒤 유화 느낌으로 만들었다.
                      실제 인물이 아니다. 전의 파일(ceo-shin-mingyu.jpg, ceo-paint.jpg)은 그대로 있다 -->
-                <img src="assets/ceo-west-paint.jpg?v=20261231fv" alt="" width="400" height="400" loading="lazy">
+                <img src="assets/ceo-west-paint.jpg?v=20261231fw" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">Pabel</span>
                   <span class="greeting-role">CEO</span>
                 </figcaption>
               </figure>
-              <div class="greeting-text">
+              <div class="greeting-text reveal reveal-up" style="--reveal-delay:0.55s">
                 <h3 class="sr-only">Message from the CEO</h3>
                 <p class="greeting-quote">We will make software in which the screen <span class="phrase">and the real behavior are the same.</span></p>
                 <p>Software loses trust when the screen says one thing and the program does another. The screen says "saved", but the data is not there. The screen says "done", but the work is not finished. At MSong34, removing this difference comes first.</p>
@@ -236,17 +238,17 @@
           </div>
 
           <div class="greeting-slot reveal-on">
-            <div class="greeting reveal reveal-down" style="--reveal-delay:0.2s">
-              <figure class="greeting-who">
+            <div class="greeting">
+              <figure class="greeting-who reveal reveal-left" style="--reveal-delay:0.15s">
                 <!-- 기술이사: 이름은 Jone cena 로 바꿨다. 그림은 전의 사진(assets/vp-hong-wooyeon.jpg)의 배경과 분위기는 그대로 두고, 얼굴을 우리가 그린 가상의 서양인 얼굴로 바꾼 뒤 유화 느낌으로 만들었다.
                      실제 인물이 아니다. 전의 파일(vp-hong-wooyeon.jpg, cto-paint.jpg)과 강아지 그림(assets/cto-dog.svg)도 그대로 있다 -->
-                <img src="assets/cto-west-paint.jpg?v=20261231fv" alt="" width="400" height="400" loading="lazy">
+                <img src="assets/cto-west-paint.jpg?v=20261231fw" alt="" width="400" height="400" loading="lazy">
                 <figcaption>
                   <span class="greeting-name">Jone cena</span>
                   <span class="greeting-role">Technical Director</span>
                 </figcaption>
               </figure>
-              <div class="greeting-text">
+              <div class="greeting-text reveal reveal-up" style="--reveal-delay:0.55s">
                 <h3 class="sr-only">Message from the Technical Director</h3>
                 <p class="greeting-quote">We do not guess. We measure. <span class="phrase">And we say clearly what we changed.</span></p>
                 <p>We believe that good technology stays out of sight. If a person finishes the task without thinking about the technology, the system did its job. That quiet does not come by itself. It comes from design.</p>
@@ -388,8 +390,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231fv" data-part="footer" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231fw" data-part="footer" data-page="home"></script>
 
-  <script src="assets/main.js?v=20261231fv"></script>
+  <script src="assets/main.js?v=20261231fw"></script>
 </body>
 </html>

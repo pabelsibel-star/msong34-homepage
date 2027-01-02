@@ -1441,8 +1441,8 @@ main > .block:first-child { padding-top: var(--page-top); }
  * 움직이지 않는 바깥 상자(.reveal-on)가 화면에 들어오면 .is-in 이 붙고, 그 안의 .reveal 이 움직인다.
  * 스크립트가 꺼졌거나 움직임 줄이기를 켠 사람에게는 처음부터 보인다.
  */
-/* 인사말·연혁은 세로로 쌓여 있어서 위에서 아래로 내려오며 차례로 펼쳐진다. 거리는 묶음 크기에 맞춘다 */
-.greeting.reveal { --reveal-y: -24px; }
+/* 연혁은 세로로 쌓여 있어서 위에서 아래로 내려오며 차례로 펼쳐진다. 거리는 묶음 크기에 맞춘다.
+   인사말은 사진(.greeting-who)과 글(.greeting-text)이 따로 나타난다: 사진이 먼저 왼쪽에서, 글이 그 뒤에 아래에서 (기다림은 HTML 에 있다) */
 .timeline-item.reveal { --reveal-y: -16px; }
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal-on .reveal {
