@@ -198,13 +198,25 @@
       window.setTimeout(autoShow, 1500);
       return;
     }
+    // 칸이 떨어지는 중이거나 그 파동이 지나가는 중이면 다 끝난 뒤에 넘어간다 (map.dropUntil 은 칸 떨어뜨리기 묶음이 적는다).
+    // 전에는 떨어지는 중에도 넘어가서 그 칸이 사라졌다
+    if (map.dropUntil > Date.now()) {
+      window.setTimeout(autoShow, 300);
+      return;
+    }
     map.classList.add('is-show');
     tell('mouseenter');
-    window.setTimeout(function () {
-      map.classList.remove('is-show');
-      tell('mouseleave');
-      window.setTimeout(autoShow, 14000); // 전에는 7000
-    }, 6400);
+    window.setTimeout(autoHide, 6400);
+  }
+  function autoHide() {
+    // 점 화면에서 떨어진 것의 파동도 끝난 뒤에 돌아온다
+    if (map.dropUntil > Date.now()) {
+      window.setTimeout(autoHide, 200);
+      return;
+    }
+    map.classList.remove('is-show');
+    tell('mouseleave');
+    window.setTimeout(autoShow, 14000); // 전에는 7000
   }
   // 판이 다 나타나고(3.3초) 지나가는 그림이 몇 번 보인 뒤에 처음 넘어간다. 전에는 6000
   window.setTimeout(autoShow, 12000);
@@ -463,9 +475,10 @@
     run.onfinish = run.oncancel = done;
   }
   // 칸 하나가 앉았다고 판에 알린다. 아래 기둥 묶음이 듣고 그 자리를 가운데로 둘레의 칸을 들썩이게 한다
-  function landed(map, c, r) {
+  // dot 은 점 화면(마우스를 올렸을 때의 모습)으로 떨어진 것인가
+  function landed(map, c, r, dot) {
     var ev = document.createEvent('CustomEvent');
-    ev.initCustomEvent('drop-land', false, false, { c: c, r: r });
+    ev.initCustomEvent('drop-land', false, false, { c: c, r: r, dot: !!dot });
     map.dispatchEvent(ev);
   }
 
@@ -478,11 +491,61 @@
       if (!box) return;
       heroItems.push({ el: el, c: Math.round(box.getAttribute('x') / 120), r: Math.round(box.getAttribute('y') / 120) });
     });
+    // 점 화면인가: 마우스를 올렸거나(마우스가 있는 기기), 좁은 화면에서 저절로 넘어갔거나(is-show). 이때 판의 칸은 보이지 않고 점 열다섯 개가 보인다
+    var canHover = window.matchMedia('(hover: hover)');
+    var dotView = function () { return map.classList.contains('is-show') || (canHover.matches && map.matches(':hover')); };
+    // 칸이 떨어지고 그 파동이 다 지나갈 때를 판에 적어 둔다 (map.dropUntil). 점 표시 묶음의 autoShow 가 이것을 보고,
+    // 떨어지는 중에는 화면을 바꾸지 않는다
+    var busy = function (count) {
+      map.dropUntil = Math.max(map.dropUntil || 0, Date.now() + (count - 1) * 450 + AGAIN * 0.8 + 3000);
+    };
+    // 점 화면에서도 판과 똑같이 떨어진다: 점 하나만 한 파란 네모가 화면의 두 배 크기에서 그 점의 자리로 떨어지고,
+    // 닿으면 둘레의 점들이 들썩인다 (기둥 묶음이 drop-land 의 dot 을 보고 점을 움직인다)
+    var dropDots = function (count) {
+      busy(count);
+      shuffle(15).slice(0, count).forEach(function (n, j) {
+        window.setTimeout(function () {
+          var m = map.getBoundingClientRect();
+          if (!dotView() || !m.width) return;
+          var k = m.width / 584, c = n % 5, r = Math.floor(n / 5);
+          var wrap = document.createElementNS(ns, 'g');
+          wrap.setAttribute('class', 'netmap__fall netmap__fall--dot');
+          var tile = document.createElementNS(ns, 'rect');
+          tile.setAttribute('class', 'netmap__drop');
+          tile.setAttribute('x', c * 120);
+          tile.setAttribute('y', r * 120);
+          tile.setAttribute('width', 104);
+          tile.setAttribute('height', 104);
+          wrap.appendChild(tile);
+          map.appendChild(wrap);
+          var f = from(pick(15), 5, 3, m.left + (c * 120 + 52) * k, m.top + (r * 120 + 52) * k, 104 * k);
+          fall(tile, { x: f.x / k, y: f.y / k, scale: f.scale }, 0.5, function () { gone(wrap); });
+          window.setTimeout(function () { landed(map, c, r, true); }, AGAIN * 0.8);
+        }, j * 450);
+      });
+    };
+    // 점 화면으로 넘어가면 점이 다 찍힌 뒤(1.2초)에 한 번 떨어진다: 마우스를 잠깐만 올려도, 좁은 화면의 6.4초 안에도 볼 수 있다
+    var enterTimer = 0;
+    map.addEventListener('mouseenter', function () {
+      window.clearTimeout(enterTimer);
+      enterTimer = window.setTimeout(function () {
+        if (!document.hidden && dotView() && inView(map)) dropDots(Math.random() < 0.3 ? 2 : 1);
+      }, 1200);
+    });
+    map.addEventListener('mouseleave', function () { window.clearTimeout(enterTimer); });
     var heroAgain = function () {
       window.setTimeout(heroAgain, 7000 + pick(5000)); // 7~12초마다. 전에는 4~8초마다였다: 조금 더 드물게 해 달라고 했다
-      if (document.hidden || map.matches(':hover, .is-show') || !inView(map)) return;
+      if (document.hidden || !inView(map)) return;
       // 열에 일곱은 하나, 셋은 둘
-      shuffle(heroItems.length).slice(0, Math.random() < 0.3 ? 2 : 1).forEach(function (n, j) {
+      var count = Math.random() < 0.3 ? 2 : 1;
+      // 전에는 점 화면인 동안에는 쉬었다 (map.matches(':hover, .is-show') 이면 돌아갔다)
+      if (dotView()) {
+        // 좁은 화면에서 저절로 넘어간 동안에는 넘어갈 때의 한 번만 떨어진다 (위): 6.4초 안에 파동까지 끝나야 한다
+        if (!map.classList.contains('is-show')) dropDots(count);
+        return;
+      }
+      busy(count);
+      shuffle(heroItems.length).slice(0, count).forEach(function (n, j) {
         window.setTimeout(function () {
           var it = heroItems[n];
           var m = map.getBoundingClientRect(), b = it.el.getBoundingClientRect();
@@ -1364,6 +1427,7 @@
 
   // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
   // 평소의 물결은 껐다 (2027-01-03): 판은 가만히 있고, 칸이 떨어져 앉을 때만 그 자리에서 파동이 퍼진다 (아래의 drop-land).
+  // 마우스를 올렸을 때의 점 물결(dotWave)도 같은 값으로 껐다.
   // 다시 켜려면 EVERYDAY 를 true 로 한다. 코드는 지우지 않았다
   var EVERYDAY = false;
   if (EVERYDAY) {
@@ -1425,9 +1489,15 @@
       if (spot.mover) spot.mover.classList.remove('is-up');
     };
   }
+  var canHover = window.matchMedia('(hover: hover)');
   map.addEventListener('drop-land', function (e) {
-    if (resting() || !e.detail) return;
-    if (!movers) findMovers();
+    if (document.hidden || !e.detail) return;
+    // 점 화면(마우스를 올렸거나 좁은 화면에서 저절로 넘어간 동안)에서는 점 열다섯 개가, 아니면 판의 칸이 들썩인다.
+    // 판의 칸이 떨어지는 사이에 점 화면으로 바뀌었으면 하지 않는다 (그 칸은 보이지 않는다).
+    // 전에는 점 화면인 동안에는 아무것도 하지 않았다 (resting() 이면 돌아갔다)
+    var dotView = map.classList.contains('is-show') || (canHover.matches && map.matches(':hover'));
+    if (dotView && (!e.detail.dot || !dots)) return;
+    if (!dotView && !movers) findMovers();
     // 퍼지는 모양이 매번 같지 않게 한다: 파동마다 퍼지는 빠르기(거리 1 에 120~230ms)와 솟는 시간(560~840ms), 꺼지는 시간(820~1200ms)을
     // 무작위로 고르고, 칸마다 때(±60ms)와 높이(±15%)를 조금씩 흩는다. 전에는 언제나 거리 1 에 170ms, 솟기 700ms, 꺼짐 1000ms 였다
     var step = 120 + pick(111), up = 560 + pick(281), down = 820 + pick(381);
@@ -1435,9 +1505,9 @@
       for (var c = 0; c < 5; c++) {
         if (c === e.detail.c && r === e.detail.r) continue;
         var far = Math.sqrt((c - e.detail.c) * (c - e.detail.c) + (r - e.detail.r) * (r - e.detail.r));
-        var spot = anyAt(c + ',' + r);
+        var spot = dotView ? dots[c + ',' + r] : anyAt(c + ',' + r);
         // 자리를 바꾸는 중의 글자 칸은 건너뛴다. 이미 솟아 있는 칸에는 높이를 더한다
-        if (!spot || (!spot.pulses && spot.mover && moving())) continue;
+        if (!spot || (!dotView && !spot.pulses && spot.mover && moving())) continue;
         rise(spot, Math.max(5, 14 - far * 2) * (0.85 + Math.random() * 0.3), up, 0, down,
           Math.max(0, Math.round((far - 1) * step + Math.random() * 120 - 60)));
       }
@@ -1479,7 +1549,8 @@
   map.addEventListener('mouseenter', function () {
     window.clearTimeout(dotTimer);
     dotTurn = 0;
-    dotTimer = window.setTimeout(dotWave, 1000);
+    // 점의 평소 물결도 껐다 (2027-01-03, EVERYDAY): 점 화면에서도 칸이 떨어져 앉을 때만 파동이 퍼진다
+    if (EVERYDAY) dotTimer = window.setTimeout(dotWave, 1000);
   });
   map.addEventListener('mouseleave', function () {
     window.clearTimeout(dotTimer);

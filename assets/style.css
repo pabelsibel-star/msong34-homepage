@@ -697,6 +697,8 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 /* .netmap__fall 은 가끔 다시 떨어지는 칸의 복사본을 담는 묶음이다 (main.js).
    칸이 앉으면 둘레의 칸이 솟았다 꺼진다 (main.js 의 기둥 묶음, 인사말 그림은 bump). 전에는 동심원 고리가 퍼졌다: 뺐다 */
 .netmap__fall { pointer-events: none; }
+/* 점 화면(마우스를 올렸을 때의 모습)에서 떨어지는 파란 네모. 점 하나와 같은 자리, 같은 크기다 (main.js 의 dropDots) */
+.netmap__drop { fill: var(--card-cell); transform-box: fill-box; transform-origin: center; }
 @keyframes cell-drop {
   0% {
     opacity: 0;
@@ -759,6 +761,8 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .netmap:hover > :not(.netmap__mark) { visibility: hidden; }
   .netmap:hover .netmap__mark { visibility: visible; }
+  /* 점 화면으로 떨어지는 네모는 보인다 (판의 칸의 복사본은 위의 규칙으로 숨는다) */
+  .netmap:hover .netmap__fall--dot { visibility: visible; }
   /* 점은 보는 사람 쪽에서 하나씩 떨어져 앉는다: 크게 나타나 제 크기로 줄어든다 (0.32초, 26ms 간격: 마지막 점이 0.7초 안에 앉는다).
      전에는 제자리에서 커지며 찍혔다 (0.14s cubic-bezier(0.2, 1.5, 0.4, 1), 38ms 간격, scale(0.3) 에서) */
   .netmap:hover .netmap__stamps rect { animation: netmap-stamp 0.32s var(--drop-ease) calc(var(--i, 0) * 26ms) both; }
@@ -772,6 +776,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
   .netmap.is-show > :not(.netmap__mark) { visibility: hidden; }
   .netmap.is-show .netmap__mark { visibility: visible; }
+  .netmap.is-show .netmap__fall--dot { visibility: visible; }
   .netmap.is-show .netmap__stamps rect { animation: netmap-stamp 0.32s var(--drop-ease) calc(var(--i, 0) * 26ms) both; }
   .netmap.is-show .netmap__fx { animation: netmap-show 0.01s linear 0.7s both; }
   .netmap.is-show .netmap__film { animation: netmap-film 12s 0.7s infinite; }
