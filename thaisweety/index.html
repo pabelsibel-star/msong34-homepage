@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
+  <script src="../assets/lang.js?v=20261231dk" data-ko="../ko/thaisweety/"></script>
+  <title>ThaiSweety | MSong34 Inc.</title>
+  <meta name="description" content="ThaiSweety is a local guide to Thailand that MSong34 Inc. is preparing.">
+  <link rel="canonical" href="https://msong34.com/thaisweety/">
+  <link rel="alternate" hreflang="en" href="https://msong34.com/thaisweety/">
+  <link rel="alternate" hreflang="ko" href="https://msong34.com/ko/thaisweety/">
+  <link rel="alternate" hreflang="x-default" href="https://msong34.com/thaisweety/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MSong34 Inc.">
+  <meta property="og:title" content="ThaiSweety | MSong34 Inc.">
+  <meta property="og:description" content="ThaiSweety is a local guide to Thailand that MSong34 Inc. is preparing.">
+  <meta property="og:url" content="https://msong34.com/thaisweety/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <!-- 링크를 공유할 때 보이는 그림 (1200 × 630). 메신저와 SNS 가 읽는다 -->
+  <meta property="og:image" content="https://msong34.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MSong34 Inc. mark and the names of its four apps">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/mark.svg?v=20261231dk" type="image/svg+xml">
+  <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261231dk">
+</head>
+<body>
+  <!--
+    ThaiSweety 소개 페이지(영어). 한국어판은 ../ko/thaisweety/index.html — 내용을 고치면 두 파일을 함께 고친다.
+    로드맵에 ThaiSweety 는 앞으로 할 일로 적혀 있다. 서비스가 열리면 기능과 사양을 채운다.
+    네 앱의 페이지는 모양이 같다: levityfi/, chumsaidee/, nativeppt/, thaisweety/. 목록은 business/ 에 있다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다.
+  -->
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231dk" data-part="header" data-page="thaisweety"></script>
+
+  <main id="main">
+    <!-- 맨 위: 왼쪽에 이름과 소개, 오른쪽에 APP 페이지의 카드와 같은 그림 (style.css 의 .app-art) -->
+    <section class="block app-top is-thaisweety" aria-labelledby="app-title">
+      <div class="wrap">
+        <p class="app-back"><a href="../business/">Apps</a><span aria-hidden="true"> / </span>ThaiSweety</p>
+        <div class="app-hero reveal-on">
+          <div class="app-hero-text reveal reveal-up">
+            <p class="app-kind">Local guide to Thailand</p>
+            <h1 id="app-title">ThaiSweety</h1>
+            <p class="app-lead">ThaiSweety is the fourth MSong34 solution, a local guide to Thailand. Its service is being prepared, and we will post the details here when it opens.</p>
+            <div class="app-actions">
+              <a class="btn btn-primary" href="https://thaisweety.com/" target="_blank" rel="noopener">Open thaisweety.com<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="btn btn-line" href="../inquiry/">Ask a question</a>
+            </div>
+          </div>
+          <div class="app-art" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 앱의 화면 사진은 아직 없다. 사진을 받으면 이 자리에 구획을 하나 더 넣는다 (docs/owner-todo.md) -->
+
+    <section class="block block-line" aria-labelledby="app-facts-title">
+      <div class="wrap block-row">
+        <h2 id="app-facts-title">At a glance</h2>
+        <div class="block-body">
+          <dl class="app-facts">
+            <div><dt>Type</dt><dd>Local guide to Thailand</dd></div>
+            <div><dt>Status</dt><dd>In preparation.</dd></div>
+            <div><dt>Website</dt><dd><a href="https://thaisweety.com/" target="_blank" rel="noopener">thaisweety.com<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
+          </dl>
+          <p class="app-note">The schedule is on the <a href="../#history">roadmap</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-line" aria-labelledby="app-support-title">
+      <div class="wrap block-row">
+        <h2 id="app-support-title">Support</h2>
+        <div class="block-body">
+          <p>If you have a question, post on the <a href="../inquiry/">Inquiries board</a> or write to <a href="mailto:admin@msong34.com">admin@msong34.com</a>.</p>
+          <h3 id="app-others-title">Other apps</h3>
+          <ul class="app-others" aria-labelledby="app-others-title">
+            <li><a href="../levityfi/"><strong>Levityfi</strong><span>Hi-fi audio player for Windows</span></a></li>
+            <li><a href="../chumsaidee/"><strong>Chumsaidee</strong><span>Local community</span></a></li>
+            <li><a href="../nativeppt/"><strong>NativePPT</strong><span>Presentation tool</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231dk" data-part="footer" data-page="thaisweety"></script>
+
+  <script src="../assets/main.js?v=20261231dk"></script>
+</body>
+</html>

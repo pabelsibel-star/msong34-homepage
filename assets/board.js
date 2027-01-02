@@ -83,7 +83,8 @@
           '전화번호, 주소 같은 개인정보는 적지 마세요.',
           isInquiry ? '비밀글이 아니면 누구나 볼 수 있습니다.' : '쓴 글은 누구나 볼 수 있습니다.',
           '글은 클라우드 데이터베이스 Supabase(일본 도쿄 리전)에 저장됩니다.',
-          '광고·불법 글은 엠송삼사가 지울 수 있습니다.'
+          '광고·불법 글은 엠송삼사가 지울 수 있습니다.',
+          '글을 올리면 이용약관에 동의한 것으로 봅니다. 이용약관은 바닥글에 있습니다.'
         ],
         submit: '글 올리기',
         submitting: '올리는 중…',
@@ -187,7 +188,8 @@
           'Do not include personal information such as phone numbers or addresses.',
           isInquiry ? 'Unless it is a secret post, anyone can read it.' : 'Anyone can read what you post.',
           'Posts are stored on Supabase, a cloud database (Tokyo region).',
-          'MSong34 may delete spam or illegal posts.'
+          'MSong34 may delete spam or illegal posts.',
+          'When you post, you agree to the Terms of Use. The link is in the footer.'
         ],
         submit: 'Post',
         submitting: 'Posting…',

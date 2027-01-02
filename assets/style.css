@@ -251,7 +251,7 @@ a { color: inherit; }
 }
 .site-nav a.nav-cta:hover { background: var(--accent-press); }
 /* 지금 보고 있는 페이지의 메뉴 */
-.site-nav a[aria-current="page"]:not(.nav-cta) { color: var(--accent-deep); background-size: calc(100% - var(--nav-pad) * 2) 1px; }
+.site-nav a[aria-current]:not(.nav-cta) { color: var(--accent-deep); background-size: calc(100% - var(--nav-pad) * 2) 1px; }
 /* 언어 전환 */
 .site-nav a.lang-switch {
   margin-left: 8px;
@@ -747,6 +747,121 @@ html:not([lang="ko"]) .only-ko { display: none; }
 }
 .doc a { color: var(--accent-deep); }
 
+/* ── 앱 소개 페이지 (levityfi/, chumsaidee/, nativeppt/, thaisweety/) ─────────────────────────────── */
+/*
+ * 맨 위(.app-top): 왼쪽에 이름과 소개, 오른쪽에 그림. 그 아래 구획들은 첫 화면의 회사소개처럼 왼쪽에 제목, 오른쪽에 내용이다 (.block-row).
+ * 그림은 APP 페이지의 카드와 같은 파일이다 (assets/art/). 그림 파일을 바꾸면 위 .biz-card-top 의 주소와 함께 ?v= 숫자를 올린다.
+ */
+.app-top { padding-bottom: var(--page-top); }
+.app-top ~ .block { padding-block: var(--page-top); }
+.app-back { font-size: 0.875rem; color: var(--ink-soft); }
+.app-back a { text-underline-offset: 4px; }
+.app-back a:hover { color: var(--ink); }
+.app-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: center;
+  margin-top: 20px;
+}
+.app-kind { font-size: 0.9375rem; font-weight: 600; color: var(--accent-deep); }
+.app-hero h1 { margin-top: 8px; overflow-wrap: anywhere; }
+.app-lead { margin-top: 18px; color: var(--ink-soft); }
+.app-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.app-art {
+  aspect-ratio: 560 / 264;
+  border-radius: var(--radius-card);
+  background: var(--accent) center / cover no-repeat;
+}
+.is-levityfi .app-art { background-image: url("art/levityfi.svg?v=2"); }
+.is-chumsaidee .app-art { background-image: url("art/chumsaidee.svg?v=3"); }
+.is-nativeppt .app-art { background-image: url("art/nativeppt.svg?v=2"); }
+.is-thaisweety .app-art { background-image: url("art/thaisweety.svg?v=3"); }
+
+/* 주요 기능: 두 열. 항목마다 위에 가는 선, 굵은 이름, 옅은 설명 */
+.app-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.app-features li { padding-top: 14px; border-top: 1px solid var(--line); }
+.app-features strong { display: block; font-weight: 600; line-height: 1.35; }
+.app-features span { display: block; margin-top: 6px; font-size: 0.9375rem; color: var(--ink-soft); }
+
+/* 한눈에 보기: 왼쪽에 항목 이름, 오른쪽에 값. 줄마다 가는 선 */
+.app-facts > div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.app-facts > div:last-child { border-bottom: 1px solid var(--line); }
+.app-facts dt { font-size: 0.9375rem; color: var(--ink-soft); }
+.app-facts dd { margin: 0; overflow-wrap: anywhere; }
+.app-facts a,
+.app-note a,
+.app-top ~ .block .block-body > p a { color: var(--accent-deep); text-underline-offset: 4px; }
+.app-note { margin-top: 14px; font-size: 0.9375rem; color: var(--ink-soft); }
+
+/* 다른 앱: 세 칸. 칸마다 앱 이름과 종류. 칸 전체가 링크다 */
+.app-others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.app-others a {
+  display: block;
+  height: 100%;
+  padding: 14px 16px;
+  text-decoration: none;
+  background: var(--mist);
+  border-radius: var(--radius-card);
+}
+.app-others a:hover { background: var(--btn-soft); }
+.app-others strong { display: block; font-weight: 600; }
+.app-others span { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--ink-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-others a { transition: background-color 0.3s var(--ease); }
+}
+@media (max-width: 1023px) {
+  .app-hero { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 767px) {
+  .app-features,
+  .app-others { grid-template-columns: 1fr; }
+  .app-features { gap: 20px; }
+  .app-facts > div { grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; }
+}
+
+/* ── 자주 묻는 질문 (faq/) ─────────────────────────────── */
+/* 질문 하나가 <details> 하나다. 질문을 누르면 답이 펼쳐지고, 오른쪽의 + 가 − 로 바뀐다 */
+.faq-lead { margin-top: 12px; color: var(--ink-soft); }
+.doc h2 + .faq-list { margin-top: 14px; }
+.faq-item { border-top: 1px solid var(--line); }
+.faq-item:last-child { border-bottom: 1px solid var(--line); }
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  font-weight: 600;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { color: var(--accent-deep); }
+.faq-item summary::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+.faq-item[open] summary::after { background-size: 100% 2px, 2px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item summary::after { transition: background-size 0.2s var(--ease); }
+}
+.faq-answer { padding: 0 30px 18px 0; color: var(--ink-soft); }
+.faq-answer p + ul,
+.faq-answer ul + p { margin-top: 8px; }
+
 /* ── 구획 공통 ─────────────────────────────── */
 .block { padding-block: clamp(64px, 9vw, 112px); }
 /* 첫 페이지(맨 위에 .hero 가 있는 페이지)의 구획은 위아래 여백을 줄인다 */
@@ -1040,6 +1155,12 @@ main > .block:first-child { padding-top: var(--page-top); }
   border-top: 1px solid var(--line);
 }
 .biz-card-go a { color: var(--accent-deep); text-underline-offset: 4px; }
+/* 카드의 이름과 "자세히 보기"는 그 앱의 소개 페이지로 간다. 줄의 왼쪽에 "자세히 보기", 오른쪽에 앱의 사이트 주소가 온다 */
+.biz-card-name { text-decoration: none; }
+.biz-card-name:hover { text-decoration: underline; text-underline-offset: 4px; }
+.biz-card-go { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+.biz-card-go .biz-card-more { color: var(--ink); }
+.biz-card-go .biz-card-more::after { content: none; }
 .biz-card-go.is-soon { color: var(--ink-soft); }
 /*
  * 파란 화살표 단추: 카드 테두리의 아래 가운데에 걸친다. 테두리와 함께 나타난다.

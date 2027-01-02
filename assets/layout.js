@@ -4,7 +4,8 @@
 // 페이지에서 쓰는 법: 머리글·바닥글이 들어갈 자리에 아래 줄을 그대로 넣는다.
 //   <script src="…/assets/layout.js" data-part="header" data-page="home"></script>
 //   <script src="…/assets/layout.js" data-part="footer" data-page="home"></script>
-//   data-page 는 지금 페이지 이름: home | business | notice | community | inquiry | privacy | notfound (404.html)
+//   data-page 는 지금 페이지 이름: home | business | notice | community | inquiry | privacy | terms | faq | notfound (404.html)
+//   앱 페이지는 앱 이름이다: levityfi | chumsaidee | nativeppt | thaisweety (아래 apps). 페이지의 폴더 이름과 같아야 한다
 //   (메뉴에서 현재 위치를 표시하고 링크 경로를 정하는 데 쓴다. 머리글과 바닥글에 같은 값을 넣는다)
 // 언어는 <html lang> 을 따른다 (ko 또는 en).
 //
@@ -25,6 +26,8 @@
   // 공지 게시판은 숨겨 두었다: 메뉴와 바닥글에 링크를 넣지 않는다. 페이지(notice/, ko/notice/)와 글은 그대로 있다.
   // 다시 보이려면 true 로 바꾸고, sitemap.xml 에서 주석으로 막아 둔 두 주소를 되살린다
   var showNotice = false;
+  // 앱마다 소개 페이지가 하나씩 있다 (levityfi/ …). 그 페이지에서는 메뉴의 APP 에 현재 위치 표시를 붙인다
+  var apps = ['levityfi', 'chumsaidee', 'nativeppt', 'thaisweety'];
 
   // ── 머리글에 쓰는 글자 ───────────────────────────────
   // otherHome: 이 언어의 첫 화면에서 다른 언어의 첫 화면으로 가는 경로
@@ -76,6 +79,8 @@
       company: '회사',
       history: '로드맵',
       privacy: '개인정보 처리방침',
+      terms: '이용약관',
+      faq: '자주 묻는 질문',
       boards: '게시판',
       contact: '연락처',
       soon: '준비 중',
@@ -96,6 +101,8 @@
       company: 'Company',
       history: 'Roadmap',
       privacy: 'Privacy',
+      terms: 'Terms',
+      faq: 'FAQ',
       boards: 'Boards',
       contact: 'Contact',
       soon: 'Soon',
@@ -150,7 +157,6 @@
   function footerHtml() {
     var t = footerText[lang];
     var h = headerText[lang];
-    var newTab = '<span class="sr-only">' + t.newTab + '</span>';
     var soonTag = ' <span class="footer-tag">' + t.soon + '</span>';
 
     // 링크 묶음 하나: 제목과 그 아래 링크 목록
@@ -158,30 +164,32 @@
       return '<div class="footer-col"><h2 class="footer-head">' + title + '</h2><ul><li>' +
         links.join('</li><li>') + '</li></ul></div>';
     }
-    // 다른 사이트로 가는 링크는 새 탭에서 연다
-    function outside(name, url) {
-      return '<a href="' + url + '" target="_blank" rel="noopener">' + name + newTab + '</a>';
+    // 이 사이트 안의 페이지로 가는 링크. 지금 보고 있는 페이지에는 현재 위치 표시를 붙인다
+    function inside(name, label) {
+      return '<a href="' + home + name + '/"' + (page === name ? ' aria-current="page"' : '') + '>' + label + '</a>';
     }
 
     var columns = [
       column(t.company, [
         '<a href="' + home + '#about">' + h.about + '</a>',
         '<a href="' + home + '#history">' + t.history + '</a>',
-        '<a href="' + home + 'privacy/"' + (page === 'privacy' ? ' aria-current="page"' : '') + '>' + t.privacy + '</a>'
+        inside('privacy', t.privacy),
+        inside('terms', t.terms)
       ]),
       column(h.business, [
-        outside('Levityfi', 'https://levitfy.com/'),
-        outside('Chumsaidee', 'https://chumsaidee.com/'),
-        // nativeppt.com 은 아직 준비 중 화면이다. https 인증서가 없어서 http 주소로 건다
-        outside('NativePPT' + soonTag, 'http://nativeppt.com/'),
-        outside('ThaiSweety', 'https://thaisweety.com/')
+        // 앱의 소개 페이지로 간다. 앱의 사이트 주소는 그 페이지에 있다
+        inside('levityfi', 'Levityfi'),
+        inside('chumsaidee', 'Chumsaidee'),
+        inside('nativeppt', 'NativePPT' + soonTag),
+        inside('thaisweety', 'ThaiSweety' + soonTag)
       ]),
       column(t.boards, (showNotice ? ['<a href="' + home + 'notice/">' + h.notice + '</a>'] : []).concat([
         '<a href="' + home + 'community/">' + h.community + '</a>',
         '<a href="' + home + 'inquiry/">' + h.inquiry + '</a>'
       ])),
       column(t.contact, [
-        '<a href="mailto:admin@msong34.com">admin@msong34.com</a>'
+        '<a href="mailto:admin@msong34.com">admin@msong34.com</a>',
+        inside('faq', t.faq)
       ])
     ].join('\n        ');
 
@@ -280,7 +288,9 @@
 
     // 다른 페이지로 가는 메뉴 한 줄. 지금 보고 있는 페이지에는 현재 위치 표시를 붙인다
     function item(name) {
-      var current = page === name ? ' aria-current="page"' : '';
+      // 앱 페이지(levityfi/ …)는 APP 에 딸린 페이지다
+      var current = page === name ? ' aria-current="page"' :
+        (name === 'business' && apps.indexOf(page) > -1 ? ' aria-current="true"' : '');
       return '<li><a href="' + home + name + '/"' + current + '>' + t[name] + '</a></li>';
     }
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
-  <script src="../assets/lang.js?v=20261231dj" data-ko="../ko/business/"></script>
+  <script src="../assets/lang.js?v=20261231dk" data-ko="../ko/business/"></script>
   <title>Apps | MSong34 Inc.</title>
   <meta name="description" content="The four solutions of MSong34 Inc.: Levityfi, Chumsaidee, NativePPT, and ThaiSweety.">
   <link rel="canonical" href="https://msong34.com/business/">
@@ -26,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="../favicon.ico" sizes="48x48">
-  <link rel="icon" href="../assets/mark.svg?v=20261231dj" type="image/svg+xml">
+  <link rel="icon" href="../assets/mark.svg?v=20261231dk" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="../assets/icon.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=20261231dj">
+  <link rel="stylesheet" href="../assets/style.css?v=20261231dk">
 </head>
 <body>
   <!--
@@ -44,7 +44,7 @@
   <a class="skip" href="#main">Skip to main content</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../assets/layout.js?v=20261231dj" data-part="header" data-page="business"></script>
+  <script src="../assets/layout.js?v=20261231dk" data-part="header" data-page="business"></script>
 
   <main id="main">
     <section class="block block-tint" id="business" aria-labelledby="business-title">
@@ -55,59 +55,60 @@
             <p class="biz-lead">MSong34 builds and runs software and online services through its solutions.</p>
           </div>
         </div>
-        <!-- 네 사업영역 카드: 가로 한 줄, 화면에 들어오면 왼쪽에서 차례로 밀려 들어온다. 카드 윗부분은 로고의 네모와 같은 색. 번호 문구(.biz-no)는 숨겼다 (hidden) -->
+        <!-- 네 사업영역 카드: 가로 한 줄, 화면에 들어오면 왼쪽에서 차례로 밀려 들어온다. 카드 윗부분은 로고의 네모와 같은 색. 번호 문구(.biz-no)는 숨겼다 (hidden).
+             카드의 이름과 "Details"는 그 앱의 소개 페이지(../levityfi/ …)로 가고, 오른쪽의 주소는 앱의 사이트를 새 창에서 연다 -->
         <ul class="biz-cards">
           <li class="reveal-on">
             <article class="biz-card reveal reveal-left" style="--reveal-delay:0.2s">
               <div class="biz-card-top">
                 <span class="biz-no" hidden>Business 01</span>
-                <h2>Levityfi</h2>
+                <h2><a class="biz-card-name" href="../levityfi/">Levityfi</a></h2>
               </div>
               <div class="biz-card-body">
                 <p class="biz-kind">Hi-fi audio player for Windows</p>
                 <p>A Windows audio player that plays music from your PC, NAS, and UPnP/DLNA devices through a single signal path. It shows the playback path and the state of each file on screen, so you can check that the original data reaches your DAC unchanged.</p>
               </div>
-              <p class="biz-card-go"><a href="https://levitfy.com/" target="_blank" rel="noopener">levitfy.com<span class="sr-only"> (opens in a new tab)</span></a></p>
+              <p class="biz-card-go"><a class="biz-card-more" href="../levityfi/">Details</a><a href="https://levitfy.com/" target="_blank" rel="noopener">levitfy.com<span class="sr-only"> (opens in a new tab)</span></a></p>
             </article>
           </li>
           <li class="reveal-on">
             <article class="biz-card reveal reveal-left" style="--reveal-delay:0.5s">
               <div class="biz-card-top">
                 <span class="biz-no" hidden>Business 02</span>
-                <h2>Chumsaidee</h2>
+                <h2><a class="biz-card-name" href="../chumsaidee/">Chumsaidee</a></h2>
               </div>
               <div class="biz-card-body">
                 <p class="biz-kind">Local community</p>
                 <p>A local community service where neighbors trade second-hand goods, post job openings, and share housing listings. You can also find walking videos of each area on a map.</p>
               </div>
-              <p class="biz-card-go"><a href="https://chumsaidee.com/" target="_blank" rel="noopener">chumsaidee.com<span class="sr-only"> (opens in a new tab)</span></a></p>
+              <p class="biz-card-go"><a class="biz-card-more" href="../chumsaidee/">Details</a><a href="https://chumsaidee.com/" target="_blank" rel="noopener">chumsaidee.com<span class="sr-only"> (opens in a new tab)</span></a></p>
             </article>
           </li>
           <li class="reveal-on">
             <article class="biz-card reveal reveal-left" style="--reveal-delay:0.8s">
               <div class="biz-card-top">
                 <span class="biz-no" hidden>Business 03</span>
-                <h2>NativePPT</h2>
+                <h2><a class="biz-card-name" href="../nativeppt/">NativePPT</a></h2>
               </div>
               <div class="biz-card-body">
                 <p class="biz-kind">Presentation tool</p>
                 <p>NativePPT is the third MSong34 solution. Its service is being prepared, and we will post the details here when it opens.</p>
               </div>
               <!-- nativeppt.com 은 아직 준비 중 화면이다. https 인증서가 없어서 http 주소로 건다 -->
-              <p class="biz-card-go"><a href="http://nativeppt.com/" target="_blank" rel="noopener">nativeppt.com<span class="sr-only"> (opens in a new tab)</span></a></p>
+              <p class="biz-card-go"><a class="biz-card-more" href="../nativeppt/">Details</a><a href="http://nativeppt.com/" target="_blank" rel="noopener">nativeppt.com<span class="sr-only"> (opens in a new tab)</span></a></p>
             </article>
           </li>
           <li class="reveal-on">
             <article class="biz-card reveal reveal-left" style="--reveal-delay:1.1s">
               <div class="biz-card-top">
                 <span class="biz-no" hidden>Business 04</span>
-                <h2>ThaiSweety</h2>
+                <h2><a class="biz-card-name" href="../thaisweety/">ThaiSweety</a></h2>
               </div>
               <div class="biz-card-body">
                 <p class="biz-kind">Local guide to Thailand</p>
-                <p>ThaiSweety is the fourth MSong34 solution. You can see the service at thaisweety.com.</p>
+                <p>ThaiSweety is the fourth MSong34 solution. Its service is being prepared, and we will post the details here when it opens.</p>
               </div>
-              <p class="biz-card-go"><a href="https://thaisweety.com/" target="_blank" rel="noopener">thaisweety.com<span class="sr-only"> (opens in a new tab)</span></a></p>
+              <p class="biz-card-go"><a class="biz-card-more" href="../thaisweety/">Details</a><a href="https://thaisweety.com/" target="_blank" rel="noopener">thaisweety.com<span class="sr-only"> (opens in a new tab)</span></a></p>
             </article>
           </li>
         </ul>
@@ -116,8 +117,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../assets/layout.js?v=20261231dj" data-part="footer" data-page="business"></script>
+  <script src="../assets/layout.js?v=20261231dk" data-part="footer" data-page="business"></script>
 
-  <script src="../assets/main.js?v=20261231dj"></script>
+  <script src="../assets/main.js?v=20261231dk"></script>
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
+  <script src="../assets/lang.js?v=20261231dk" data-ko="../ko/chumsaidee/"></script>
+  <title>Chumsaidee | MSong34 Inc.</title>
+  <meta name="description" content="Chumsaidee is a local community service where neighbors trade second-hand goods, post job openings, and share housing listings.">
+  <link rel="canonical" href="https://msong34.com/chumsaidee/">
+  <link rel="alternate" hreflang="en" href="https://msong34.com/chumsaidee/">
+  <link rel="alternate" hreflang="ko" href="https://msong34.com/ko/chumsaidee/">
+  <link rel="alternate" hreflang="x-default" href="https://msong34.com/chumsaidee/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MSong34 Inc.">
+  <meta property="og:title" content="Chumsaidee | MSong34 Inc.">
+  <meta property="og:description" content="Chumsaidee is a local community service where neighbors trade second-hand goods, post job openings, and share housing listings.">
+  <meta property="og:url" content="https://msong34.com/chumsaidee/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <!-- 링크를 공유할 때 보이는 그림 (1200 × 630). 메신저와 SNS 가 읽는다 -->
+  <meta property="og:image" content="https://msong34.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MSong34 Inc. mark and the names of its four apps">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/mark.svg?v=20261231dk" type="image/svg+xml">
+  <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261231dk">
+</head>
+<body>
+  <!--
+    Chumsaidee 소개 페이지(영어). 한국어판은 ../ko/chumsaidee/index.html — 내용을 고치면 두 파일을 함께 고친다.
+    아래 사실은 2027-01-02 에 chumsaidee.com 의 메뉴(중고 거래, 구인, 매매, 전세, 월세)와 APP 페이지의 글에서 가져왔다.
+    네 앱의 페이지는 모양이 같다: levityfi/, chumsaidee/, nativeppt/, thaisweety/. 목록은 business/ 에 있다.
+    머리글·바닥글은 모든 페이지가 함께 쓰는 assets/layout.js 에서 가져온다.
+  -->
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231dk" data-part="header" data-page="chumsaidee"></script>
+
+  <main id="main">
+    <!-- 맨 위: 왼쪽에 이름과 소개, 오른쪽에 APP 페이지의 카드와 같은 그림 (style.css 의 .app-art) -->
+    <section class="block app-top is-chumsaidee" aria-labelledby="app-title">
+      <div class="wrap">
+        <p class="app-back"><a href="../business/">Apps</a><span aria-hidden="true"> / </span>Chumsaidee</p>
+        <div class="app-hero reveal-on">
+          <div class="app-hero-text reveal reveal-up">
+            <p class="app-kind">Local community</p>
+            <h1 id="app-title">Chumsaidee</h1>
+            <p class="app-lead">A local community service where neighbors trade second-hand goods, post job openings, and share housing listings. You can also find walking videos of each area on a map.</p>
+            <div class="app-actions">
+              <a class="btn btn-primary" href="https://chumsaidee.com/" target="_blank" rel="noopener">Open chumsaidee.com<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="btn btn-line" href="../inquiry/">Ask a question</a>
+            </div>
+          </div>
+          <div class="app-art" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-line" aria-labelledby="app-features-title">
+      <div class="wrap block-row">
+        <h2 id="app-features-title">Features</h2>
+        <div class="block-body">
+          <ul class="app-features">
+            <li><strong>Second-hand trade</strong><span>Buy and sell used goods with people in your area.</span></li>
+            <li><strong>Jobs</strong><span>Post and find job openings in your area.</span></li>
+            <li><strong>Housing</strong><span>Share listings for sale, for deposit lease (jeonse) and for monthly rent.</span></li>
+            <li><strong>Videos on a map</strong><span>Find walking videos of each area on a map.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 앱의 화면 사진은 아직 없다. 사진을 받으면 이 자리에 구획을 하나 더 넣는다 (docs/owner-todo.md) -->
+
+    <section class="block block-line" aria-labelledby="app-facts-title">
+      <div class="wrap block-row">
+        <h2 id="app-facts-title">At a glance</h2>
+        <div class="block-body">
+          <dl class="app-facts">
+            <div><dt>Type</dt><dd>Local community</dd></div>
+            <div><dt>Where</dt><dd>Web (chumsaidee.com)</dd></div>
+            <div><dt>Status</dt><dd>Available on the web. The app is in preparation.</dd></div>
+            <div><dt>Website</dt><dd><a href="https://chumsaidee.com/" target="_blank" rel="noopener">chumsaidee.com<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
+          </dl>
+          <p class="app-note">The schedule is on the <a href="../#history">roadmap</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-line" aria-labelledby="app-support-title">
+      <div class="wrap block-row">
+        <h2 id="app-support-title">Support</h2>
+        <div class="block-body">
+          <p>If you need help, post on the <a href="../inquiry/">Inquiries board</a> or write to <a href="mailto:admin@msong34.com">admin@msong34.com</a>.</p>
+          <h3 id="app-others-title">Other apps</h3>
+          <ul class="app-others" aria-labelledby="app-others-title">
+            <li><a href="../levityfi/"><strong>Levityfi</strong><span>Hi-fi audio player for Windows</span></a></li>
+            <li><a href="../nativeppt/"><strong>NativePPT</strong><span>Presentation tool</span></a></li>
+            <li><a href="../thaisweety/"><strong>ThaiSweety</strong><span>Local guide to Thailand</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
+  <script src="../assets/layout.js?v=20261231dk" data-part="footer" data-page="chumsaidee"></script>
+
+  <script src="../assets/main.js?v=20261231dk"></script>
+</body>
+</html>
