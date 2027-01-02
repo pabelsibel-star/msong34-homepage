@@ -2,7 +2,7 @@
 
 이 문서는 msong34.com 저장소의 지도다. 작업을 시작할 때 코드를 다시 훑지 말고 이 문서를 먼저 읽는다.
 
-- 기준: 2027-01-03, 버전 `20261231gj`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
+- 기준: 2027-01-03, 버전 `20261231gk`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
 - 줄 번호는 적지 않는다. 파일 이름, 선택자, 함수 이름, 주석 제목, id 로 찾는다. 구조를 바꾸면 이 문서의 그 절도 같이 고친다. 이 문서와 코드가 다르면 코드가 맞다.
 - 빌드 단계는 없다. GitHub Pages 가 저장소를 그대로 올린다. 영어가 기본 주소(`/`)이고 한국어는 `/ko/` 아래에 있다. 이 문서는 코드를 읽고 적었다. 움직임을 브라우저에서 확인한 것은 아니다.
 
@@ -49,7 +49,7 @@
 
 - `data-part` 는 `header` 또는 `footer` 이다. `data-page` 는 머리글과 바닥글에 같은 값을 넣는다. `layout.js` 는 이 값으로 현재 위치 표시와 링크 경로를 정한다.
 - `404.html` 은 `/assets/…` 처럼 `/` 로 시작하는 경로를 쓴다. `<head>` 의 inline 스크립트가 주소와 `localStorage.lang` 을 보고 `<html lang>` 을 정한다.
-- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231gj`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
+- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231gk`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
 - 앱 그림의 `?v=` 는 따로다. `style.css` 의 `.biz-card-top::before` 와 `.is-<앱> .app-art` 두 곳에 `art/levityfi.svg?v=6` 같은 값이 있다. 그림 파일을 바꾸면 두 곳을 같이 올린다. `layout.js` 와 `main.js` 는 앱 그림 주소를 자기 주소(`layout.js` 의 `src`, `style.css` 의 `href`)에서 만든다. 그래서 그 주소에는 사이트 공통 `?v=` 값이 붙는다. CSS 의 주소(`?v=6` 등)와는 다른 주소다.
 - ld+json: 첫 화면은 Organization, 앱 페이지는 BreadcrumbList(쓸 수 있는 앱에는 앱 정보도 있다: Levityfi 는 SoftwareApplication, Chumsaidee 는 WebApplication), 자주 묻는 질문은 FAQPage 다. APP 목록, 게시판, 처리방침, 약관에는 없다.
 
@@ -185,6 +185,7 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 - 카드의 빈 칸이 다시 떨어질 때: '창문' 묶음의 `map.peekFall(c, r)` 이 그 창문에 나올 그림을 정한다. 떨어지는 묶음(`g` > 칸의 복사본 + `g.netmap__peek.netmap__peek--fall` > `svg` > `g`)에 그 그림이 흐리게 실리고, 닿으면 `peek.land()` 가 창문에 같은 그림을 0.7~1.4초 보였다가 0.9초에 끈다. 글자 칸은 전처럼 복사본만 떨어진다. 창문마다 `win.free`, `win.run` 이 있다.
 - 카드의 동심원(`.netmap__ripple`), X자 선(`.netmap__link`), 선의 빛(`.netmap__pulse`), 번쩍임(`netmap-hit`)은 2027-01-03 에 숨겼다: style.css 의 `@keyframes netmap-ripple` 바로 위 묶음. HTML 과 규칙은 그대로 있다.
 - 카드의 글자 칸 다섯 개는 열다섯 자리 어디로나 옮겨 다닌다 (2027-01-03 부터. 전에는 귀퉁이 넷과 한가운데뿐이었다). '자리 바꾸기' 묶음: `SEATS` 15곳(번호 = 세로 × 5 + 가로), 다 앉은 뒤 0.9초에 `scatter()` 로 흩어지고 3~5.5초마다 `move()`(오가기, 숨었다 나오기, 미끄러지기, 바꿔 나오기). 자리는 `.netmap__mover` 의 `data-seat`(0~14)와 `data-at`('가로,세로')에 적는다. '창문'의 `pass()`, '기둥'의 `moverAt()`/`spotAt()`/`anyAt()`, '칸 떨어뜨리기'의 `itemAt()` 이 `data-at` 을 본다. 글자 칸의 처음 자리 밑에는 빈 칸 `rect.netmap__cell.netmap__cell--under` 다섯 개가 깔려 있다 (창문 묶음 바로 앞의 묶음이 만든다. `.is-set` 뒤에 보인다). 그래서 빈 칸, 창문, 기둥 자리는 모두 15개다. `.netmap__seat` 는 이제 만들지 않는다 (규칙은 남아 있다).
+- 글자 칸의 처음 자리도 무작위다 (2027-01-03). '칸 떨어뜨리기' 앞의 '처음 자리 섞기' 묶음이 다섯 자리를 골라 글자 칸의 `data-start`('가로,세로')에 적고, 문서의 자리에서 그 자리까지를 칸의 CSS `translate` 로 준다. 그 자리에 있던 빈 칸 `rect.netmap__cell` 은 글자 칸이 비운 자리로 `x`, `y` 를 바꾼다. `heroItems`, 밑의 빈 칸(`--under`), 자리 바꾸기의 첫 `seatAt()`(이때 `translate` 를 지운다), 기둥의 `anyAt()` 이 `data-start` 를 본다. `translate` 를 모르는 브라우저는 문서의 자리에 나온다.
 - 첫 화면의 점 무늬: '칸 떨어뜨리기' 바로 앞의 묶음이 `.hero` 의 첫 자식으로 `div.hero-dots` 를 넣고 `.hero.has-dots` 를 붙인다. 녹색(`--hero-dot`: 밝은 화면 `#169c52`, 어두운 화면 `#3ddc84`), 지름 0.7px 쯤(보일락 말락), 16px 간격. 넓고 부드러운 띠 모양의 mask(구역의 세 배 크기, `--wave-angle`)를 씌우고 14~22초에 걸쳐 아주 천천히 켰다 끈다 (`opacity` 0 → 0.8 → 0, 그 사이 mask 자리 72% ↔ 28% 로 천천히 흐른다. 여덟 방향, 1.2~3.6초 쉰다). 전에는 지름 1.7px, 24px 간격, 좁은 띠가 3.2~5.8초에 지나갔다. 평소 `opacity: 0`. 움직임 줄이기에는 `.is-still`(옅게 가만히). `.hero-text`, `.hero-visual` 은 `position: relative` (z-index 없음). 카드의 `.netmap__dot` 은 숨긴다.
 - 떨어지는 칸의 투명도: 40% 까지 0.1, 62% 에 0.28, 80% 에 1 (밑의 글이 읽혀야 한다). `cell-drop` 과 main.js 의 `fall()` 이 같은 값을 쓴다: 바꾸면 둘 다 바꾼다.
 - `autoShow` 의 8400ms 는 점이 찍히는 0.7s 와 그림 두 장(3.7s + 0.3s + 3.7s)이다. CSS 의 시간을 바꾸면 이 값도 바꾼다.

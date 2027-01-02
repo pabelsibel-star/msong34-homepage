@@ -447,6 +447,47 @@
   window.setTimeout(pass, 1200);
 })();
 
+// 첫 화면 카드: 글자 칸 다섯 개(앱 넷, 회사 하나)가 처음 나올 때의 자리를 무작위로 정한다.
+// 전에는 언제나 문서에 적힌 자리(귀퉁이 넷, 한가운데)에 떨어진 뒤에야 흩어졌다: 처음부터 무작위 자리에 나와야 한다고 해서 바꿨다.
+// 글자 칸은 문서의 자리에 그려져 있으므로, 고른 자리까지의 거리를 CSS 의 translate 로 준다 (떨어지는 움직임은 transform 을 쓴다: 둘은 겹쳐진다).
+// 고른 자리는 data-start('가로 번호,세로 번호')에 적는다: 칸 떨어뜨리기, 밑의 빈 칸, 자리 바꾸기가 이것을 본다.
+// 자리 바꾸기가 칸을 옮기는 묶음으로 쌀 때(3.3초) translate 를 지우고 묶음의 transform 으로 넘긴다.
+// 글자 칸이 고른 자리에 있던 빈 칸은, 글자 칸이 비운 문서의 자리로 옮긴다 (x, y 를 바꾼다): 빈 칸 열 개가 나머지 열 자리에 떨어진다.
+// translate 를 모르는 브라우저와 움직임을 줄인 사람에게는 전처럼 문서의 자리에 나온다.
+// 이 묶음은 칸 떨어뜨리기, 창문, 기둥 묶음보다 앞에 있어야 한다: 셋 다 칸의 자리를 읽는다.
+(function () {
+  var map = document.querySelector('.netmap');
+  var cells = map ? map.querySelector('.netmap__cells') : null;
+  if (!map || !cells || !map.animate || !window.matchMedia) return;
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var tiles = map.querySelectorAll('.netmap__node, .netmap__hub');
+  var blanks = cells.querySelectorAll('.netmap__cell');
+  if (tiles.length !== 5) return;
+  var homes = Array.prototype.map.call(tiles, function (tile) {
+    var box = tile.querySelector('.netmap__box');
+    return Math.round(box.getAttribute('y') / 120) * 5 + Math.round(box.getAttribute('x') / 120);
+  });
+  var random = blanks.length === 10 && window.CSS && CSS.supports && CSS.supports('translate', '1px 1px');
+  var all = [], starts = [], i;
+  for (i = 0; i < 15; i++) all.push(i);
+  for (i = 0; i < 5; i++) starts.push(random ? all.splice(Math.floor(Math.random() * all.length), 1)[0] : homes[i]);
+  Array.prototype.forEach.call(tiles, function (tile, n) {
+    var c = starts[n] % 5, r = Math.floor(starts[n] / 5);
+    tile.setAttribute('data-start', c + ',' + r);
+    if (starts[n] !== homes[n]) tile.style.translate = ((c - homes[n] % 5) * 120) + 'px ' + ((r - Math.floor(homes[n] / 5)) * 120) + 'px';
+  });
+  if (!random) return;
+  // 글자 칸이 비운 문서의 자리들. 글자 칸이 앉을 자리에 있는 빈 칸을 하나씩 이리로 옮긴다
+  var empty = homes.filter(function (h) { return starts.indexOf(h) < 0; });
+  Array.prototype.forEach.call(blanks, function (cell) {
+    var at = Math.round(cell.getAttribute('y') / 120) * 5 + Math.round(cell.getAttribute('x') / 120);
+    if (starts.indexOf(at) < 0 || !empty.length) return;
+    var to = empty.shift();
+    cell.setAttribute('x', (to % 5) * 120);
+    cell.setAttribute('y', Math.floor(to / 5) * 120);
+  });
+})();
+
 // 칸 열다섯 개가 화면 전체에서 제자리로 떨어지게 한다 (style.css 의 cell-drop).
 // 보는 사람이 위에서 내려다볼 때 칸이 눈앞에 있다가 화면으로 떨어지는 모습이다: 처음에는 칸 열다섯 개가 화면(모니터나 휴대폰) 전체를
 // 빈틈없이 덮고 있고, 무작위 차례로 하나씩 제자리로 줄어들며 천천히 내려앉는다. 어느 칸이 화면의 어느 자리에서 오는지도 무작위다.
@@ -549,7 +590,10 @@
     Array.prototype.forEach.call(map.querySelectorAll('.netmap__cell, .netmap__node, .netmap__hub'), function (el) {
       var box = el.classList.contains('netmap__cell') ? el : el.querySelector('.netmap__box');
       if (!box) return;
-      heroItems.push({ el: el, c: Math.round(box.getAttribute('x') / 120), r: Math.round(box.getAttribute('y') / 120) });
+      // 글자 칸이 처음 앉는 자리는 위의 묶음이 무작위로 골라 data-start 에 적어 둔다. 없으면 문서의 자리다
+      var at = (el.getAttribute('data-start') || '').split(',');
+      if (at.length === 2) heroItems.push({ el: el, c: Number(at[0]), r: Number(at[1]) });
+      else heroItems.push({ el: el, c: Math.round(box.getAttribute('x') / 120), r: Math.round(box.getAttribute('y') / 120) });
     });
     // 점 화면인가: 마우스를 올렸거나(마우스가 있는 기기), 좁은 화면에서 저절로 넘어갔거나(is-show). 이때 판의 칸은 보이지 않고 점 열다섯 개가 보인다
     var canHover = window.matchMedia('(hover: hover)');
@@ -935,7 +979,7 @@
   });
 })();
 
-// 첫 화면 연결 그림: 글자 칸 다섯 개(귀퉁이 넷, 한가운데)의 밑에도 빈 칸을 하나씩 깐다 (.netmap__cell--under).
+// 첫 화면 연결 그림: 글자 칸 다섯 개가 처음 앉는 자리의 밑에도 빈 칸을 하나씩 깐다 (.netmap__cell--under).
 // 글자 칸은 열다섯 자리 어디로나 옮겨 다닌다 (아래의 자리 바꾸기). 그래서 글자 칸이 떠난 자리에도 다른 자리와 같은 빈 칸이 있어야 한다:
 // 그림이 비치는 창문이 있고, 기둥처럼 솟고, 다시 떨어지기도 한다. 빈 칸은 모두 열다섯 개가 된다.
 // 이 다섯은 처음에 떨어지지 않고, 판이 다 앉은 뒤(.netmap.is-set)에야 보인다 (style.css).
@@ -946,12 +990,14 @@
   var cells = map ? map.querySelector('.netmap__cells') : null;
   if (!map || !cells || !map.animate || !window.matchMedia) return;
   if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-  var boxes = map.querySelectorAll('.netmap__node .netmap__box, .netmap__hub .netmap__box');
-  if (boxes.length !== 5) return;
-  Array.prototype.forEach.call(boxes, function (box) {
+  var tiles = map.querySelectorAll('.netmap__node, .netmap__hub');
+  if (tiles.length !== 5) return;
+  Array.prototype.forEach.call(tiles, function (tile) {
+    // 글자 칸이 처음 앉는 자리 (data-start: 처음 자리 섞기 묶음이 적는다). 전에는 문서에 적힌 자리(.netmap__box 의 x, y)였다
+    var box = tile.querySelector('.netmap__box'), at = (tile.getAttribute('data-start') || '').split(',');
     var cell = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    cell.setAttribute('x', box.getAttribute('x'));
-    cell.setAttribute('y', box.getAttribute('y'));
+    cell.setAttribute('x', at.length === 2 ? at[0] * 120 : box.getAttribute('x'));
+    cell.setAttribute('y', at.length === 2 ? at[1] * 120 : box.getAttribute('y'));
     cell.setAttribute('width', '104');
     cell.setAttribute('height', '104');
     cell.setAttribute('class', 'netmap__cell netmap__cell--under');
@@ -1301,7 +1347,8 @@
 })();
 
 // 홈 카드의 글자 칸 다섯 개(앱 넷, 회사 하나)가 열다섯 자리 어디로나 옮겨 다닌다. 칸의 모양은 그대로다.
-// 처음에는 문서에 적힌 자리(귀퉁이 넷, 한가운데)에 떨어져 앉고, 다 앉은 뒤에 다섯이 한꺼번에 무작위 자리로 흩어진다.
+// 처음부터 무작위 자리에 떨어져 앉는다 (위의 처음 자리 섞기 묶음). 다 앉은 뒤에 다섯이 한꺼번에 다시 무작위 자리로 흩어진다.
+// 처음에는 문서에 적힌 자리(귀퉁이 넷, 한가운데)에 떨어져 앉았다가 흩어졌다.
 // 그 뒤로 3~5.5초마다 한 번 옮긴다. 옮기는 방식은 넷이고 그때그때 무작위로 고른다:
 //   오가기: 두 칸이 서로 엇갈려 지나가 자리를 바꾼다 (하나는 앞으로 조금 커지고, 하나는 뒤로 작아진다)
 //   숨었다 나오기: 한 칸(열에 넷은 두 칸)이 작아지며 사라졌다가 빈 자리에서 다시 나타난다
@@ -1443,7 +1490,11 @@
       mover.appendChild(node);
       var it = { mover: mover, home: home, seat: 0 };
       items.push(it);
-      seatAt(it, Math.round(home[1] / 120) * 5 + Math.round(home[0] / 120));
+      // 처음 앉은 자리: 처음 자리 섞기 묶음이 무작위로 골라 data-start 에 적었다 (없으면 문서의 자리).
+      // 그 자리까지는 칸의 translate 로 가 있었다: 이제 묶음의 transform 이 맡는다
+      var at = (node.getAttribute('data-start') || '').split(',');
+      node.style.translate = '';
+      seatAt(it, at.length === 2 ? Number(at[1]) * 5 + Number(at[0]) : Math.round(home[1] / 120) * 5 + Math.round(home[0] / 120));
     });
     window.setTimeout(tick, 900);
   }, 3300);
@@ -1676,6 +1727,8 @@
   function tame(sum, top) { var e = Math.exp(2 * sum / top); return top * (e - 1) / (e + 1); }
   // 그 자리에 지금 앉아 있는 것 (솟아 있어도 돌려준다)
   function anyAt(name) {
+    // 옮기는 묶음이 생기기 전(처음 떨어진 바로 뒤)에는 글자 칸이 덮은 자리를 건너뛴다: 글자 칸은 아직 솟지 못하고, 그 밑의 빈 칸만 솟으면 삐져나온다
+    if (!movers && map.querySelector('[data-start="' + name + '"]')) return null;
     return moverAt(name) || spots[name] || null;
   }
   // 칸 하나를 그 칸의 파동들(spot.pulses)을 더한 높이로 움직인다. 파동이 더해질 때마다 지금부터의 움직임을 다시 적는다 (50ms 마다 자른다).
