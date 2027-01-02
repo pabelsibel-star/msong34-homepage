@@ -377,7 +377,8 @@
 })();
 
 // 바닥글 연도
-document.getElementById('year').textContent = new Date().getFullYear();
+// 바닥글 저작권 글의 연도는 2026 으로 둔다 (회사를 세운 해). 전에는 아래 줄로 올해로 바꿨다.
+// document.getElementById('year').textContent = new Date().getFullYear();
 
 // 밝게·어둡게 바꾸기 (머리글의 단추).
 // 고른 값은 기억해 둔다(localStorage 의 theme). 다음에 들어오면 각 페이지 <head> 의 짧은 스크립트가
@@ -1808,4 +1809,25 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (inEurope()) { showBar(true); return; }
   start();
   showBar(false);
+})();
+
+// 바닥글 아이콘 줄의 왼쪽 끝을 위 링크 묶음의 둘째 묶음(APP)에 맞춘다.
+// 묶음의 폭은 글 길이(언어)에 따라 달라서 그때마다 다시 잰다. 넓은 화면에서만 쓴다 (style.css 의 .footer-bar).
+(function () {
+  var bar = document.querySelector('.footer-bar');
+  var cols = document.querySelectorAll('.footer-links .footer-col');
+  if (!bar || cols.length < 2 || !window.ResizeObserver) return;
+  function place() {
+    var first = cols[0].getBoundingClientRect();
+    var second = cols[1].getBoundingClientRect();
+    // 칸 사이 간격(16px)을 뺀 값이 첫 칸의 폭이다
+    var width = Math.round(second.left - bar.getBoundingClientRect().left) - 16;
+    // 둘째 묶음이 다음 줄로 내려갔거나 너무 왼쪽이면 맞추지 않는다
+    if (Math.abs(second.top - first.top) < 2 && width >= 60) bar.style.setProperty('--icons-col', width + 'px');
+    else bar.style.removeProperty('--icons-col');
+  }
+  var watch = new ResizeObserver(place);
+  watch.observe(cols[0]);
+  watch.observe(cols[0].parentNode);
+  place();
 })();

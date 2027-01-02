@@ -103,7 +103,8 @@
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
-  // facts: 회사 개요. 연도(#year)는 main.js 가 올해로 바꾼다.
+  // facts: 회사 개요. reg: 맨 아래 줄의 저작권 글 왼쪽에 쓰는 사업자등록번호의 이름.
+  // 저작권 글의 연도는 2026 으로 둔다 (회사를 세운 해). 전에는 main.js 가 올해로 바꿨다.
   var footerText = {
     ko: {
       navLabel: '바닥글 메뉴',
@@ -118,6 +119,7 @@
       newTab: ' (새 탭에서 열림)',
       choose: '언어 고르기',
       pickLabel: '번역할 언어',
+      reg: '사업자등록번호',
       name: '(주)엠송삼사 <span>MSong34 Inc.</span>',
       facts: `
         <div><dt>대표자</dt><dd>신민규</dd></div>
@@ -141,6 +143,7 @@
       newTab: ' (opens in a new tab)',
       choose: 'Choose a language',
       pickLabel: 'Translation language',
+      reg: 'Business registration no.',
       name: 'MSong34 Inc.',
       facts: `
         <div><dt>CEO</dt><dd>Mingyu Shin</dd></div>
@@ -267,7 +270,10 @@
           <span class="footer-translate-box notranslate" id="translate-box" aria-hidden="true"></span>
         </div>
         <ul class="footer-social">${homeItem}${socialItems}</ul>
-        <p class="footer-copy">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</p>
+        <p class="footer-copy">
+          <span class="footer-reg">${t.reg} <span class="notranslate">182-81-04312</span></span>
+          <span class="footer-rights">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</span>
+        </p>
       </div>
     </div>
   </footer>`;

@@ -2240,7 +2240,10 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
 /* 맨 아래 줄: 왼쪽에 언어, 가운데에 소셜 아이콘, 오른쪽에 저작권 */
 .footer-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* 아이콘 줄은 가운데보다 왼쪽에 둔다: 오른쪽 칸에 사업자등록번호와 저작권 글이 들어가서 오른쪽이 더 넓다.
+     왼쪽 끝은 위 링크 묶음의 둘째 묶음(APP)에 맞춘다. 그 자리는 main.js 가 재서 --icons-col 에 넣는다 (못 재면 1fr).
+     전에는 양쪽이 같은 폭(1fr, 1fr)이어서 아이콘이 한가운데에 있었다 */
+  grid-template-columns: var(--icons-col, minmax(0, 1fr)) auto minmax(0, 2fr);
   align-items: center;
   gap: 16px;
   position: relative;
@@ -2377,7 +2380,12 @@ a.footer-social-item:hover { color: var(--ink); }
 .footer-facts dt { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .footer-facts dd { min-width: 0; overflow-wrap: anywhere; }
 .footer-facts a { text-underline-offset: 3px; }
+/* 왼쪽에 사업자등록번호, 오른쪽에 저작권 글. 폭이 모자라면 두 줄이 된다 */
 .footer-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 20px;
   justify-self: end;
   font-size: 0.875rem;
   text-align: right;
@@ -2404,7 +2412,9 @@ a.footer-social-item:hover { color: var(--ink); }
   /* 바닥글: 이메일 주소가 한 줄에 들어가게 넷째 묶음을 넓히고, 저작권 줄이 꺾이지 않게 한다 */
   .footer-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
   .footer-social { justify-self: center; }
-  .footer-copy { white-space: nowrap; }
+  /* 이 폭에서는 사업자등록번호와 저작권 글을 두 줄로 쌓는다: 한 줄로 두면 아이콘이 왼쪽의 지구본과 겹친다 */
+  .footer-copy { flex-direction: column; align-items: flex-end; }
+  .footer-copy > span { white-space: nowrap; }
 }
 
 @media (max-width: 767px) {
@@ -2492,7 +2502,7 @@ a.footer-social-item:hover { color: var(--ink); }
   .footer-col ul { margin-top: 0; gap: 0 16px; }
   .footer-col a { display: inline-block; padding-block: 4px; }
   .footer-bar { grid-template-columns: 1fr; justify-items: start; gap: 14px; }
-  .footer-copy { justify-self: start; text-align: left; }
+  .footer-copy { justify-self: start; justify-content: flex-start; text-align: left; }
 }
 
 /* ── 글 링크와 같은 모양을 쓰는 곳 ───────────────────────────────
