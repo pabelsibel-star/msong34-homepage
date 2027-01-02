@@ -96,15 +96,9 @@
       return '<option value="' + one[0] + '" lang="' + one[0] + '">' + one[1] + '</option>';
     }).join('');
   }
+  // 머리글의 칸과 바닥글의 칸에 같은 목록을 넣는다: 묶음 이름 없이 모든 언어를 한 줄씩 이어서 보인다.
+  // 목록에 없는 언어로 번역하고 있으면 main.js 가 그 언어를 두 칸에 한 줄 더한다
   var translateOptions = optionsOf(translateList);
-  // 머리글의 칸: 기본 다섯 언어(한국어, 영어, 중국어 간체, 중국어 번체, 일본어)를 먼저 두고,
-  // 그 아래에 "다른 언어" 묶음으로 나머지 언어를 모두 넣는다. 바닥글의 칸과 같은 언어를 고를 수 있다.
-  // 목록에 없는 언어로 번역하고 있으면 main.js 가 그 언어를 이 칸에 한 줄 더한다
-  var topLangs = ['ko', 'en', 'zh-CN', 'zh-TW', 'ja'];
-  var translateTopOptions = optionsOf(topLangs.map(function (code) {
-    return translateList.filter(function (one) { return one[0] === code; })[0];
-  })) + '<optgroup label="' + (lang === 'ko' ? '다른 언어' : 'Other languages') + '">' +
-    optionsOf(translateList.filter(function (one) { return topLangs.indexOf(one[0]) === -1; })) + '</optgroup>';
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
@@ -121,9 +115,6 @@
       contact: '연락처',
       soon: '준비 중',
       newTab: ' (새 탭에서 열림)',
-      langLabel: '언어 바꾸기: ',
-      translate: '다른 언어로 보기',
-      original: '원문 보기',
       choose: '언어 고르기',
       pickLabel: '번역할 언어',
       name: '(주)엠송삼사 <span>MSong34 Inc.</span>',
@@ -147,9 +138,6 @@
       contact: 'Contact',
       soon: 'Soon',
       newTab: ' (opens in a new tab)',
-      langLabel: 'Change language: ',
-      translate: 'Other languages',
-      original: 'Show original',
       choose: 'Choose a language',
       pickLabel: 'Translation language',
       name: 'MSong34 Inc.',
@@ -197,7 +185,8 @@
   ];
 
   // ── 바닥글 ───────────────────────────────
-  // 위에서부터: 링크 묶음 네 개, 회사 개요, 맨 아래 줄(언어와 다른 언어로 보기·소셜 아이콘·저작권)
+  // 위에서부터: 링크 묶음 네 개, 회사 개요, 맨 아래 줄(지구본 단추와 언어 고르기 칸·소셜 아이콘·저작권)
+  // 지구본을 누르면 그 오른쪽에 언어 고르기 칸이 나온다 (main.js). 글자는 없고 그림만 있다
   function footerHtml() {
     var t = footerText[lang];
     var h = headerText[lang];
@@ -267,11 +256,9 @@
       ${aboutHtml}
       <div class="footer-bar">
         <div class="footer-langs">
-          <a class="footer-lang lang-switch notranslate" href="${otherUrl}" lang="${h.otherLang}" hreflang="${h.otherLang}">
+          <button class="footer-lang footer-translate" type="button" data-target="${translateTo}" aria-label="${t.choose}" title="${t.choose}" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg>
-            <span class="sr-only" lang="${lang}">${t.langLabel}</span>${h.otherName}
-          </a>
-          <button class="footer-lang footer-translate" type="button" data-target="${translateTo}" data-on="${t.original}">${t.translate}</button>
+          </button>
           <select class="footer-translate-pick notranslate" aria-label="${t.pickLabel}" hidden>${translateOptions}</select>
           <span class="footer-translate-note" hidden></span>
           <span class="footer-translate-box notranslate" id="translate-box" aria-hidden="true"></span>
@@ -367,7 +354,7 @@
           ${item('inquiry')}
           <li class="nav-lang">
             <a class="lang-switch notranslate" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}" hidden>${t.otherName}</a>
-            <select class="lang-pick notranslate" aria-label="${lang === 'ko' ? '언어' : 'Language'}">${translateTopOptions}</select>
+            <select class="lang-pick notranslate" aria-label="${lang === 'ko' ? '언어' : 'Language'}">${translateOptions}</select>
           </li>
           <li>
             <button class="theme-toggle" type="button" data-to-dark="${t.toDark}" data-to-light="${t.toLight}">

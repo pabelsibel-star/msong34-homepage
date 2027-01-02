@@ -1049,10 +1049,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // 게시판에 방문자가 쓴 글도 함께 번역한다. 그래서 원래 언어를 정하지 않고 Google 이 알아보게 한다(auto):
 // 영어 페이지에 한국어로 쓴 글이 있어도 그 글까지 번역된다.
 // 켜지는 때는 둘이다.
-//   1) 방문자가 머리글의 언어 칸에서, 또는 바닥글의 "다른 언어로 보기"를 누르고 그 오른쪽에 나오는 칸에서 언어를 고른 때.
+//   1) 방문자가 머리글의 언어 칸에서, 또는 바닥글의 지구본을 누르고 그 오른쪽에 나오는 칸에서 언어를 고른 때.
 //      고른 언어를 기억한다 (localStorage 의 translateTo).
 //   2) 브라우저 언어가 한국어도 영어도 아닌 때. 묻지 않고 그 언어로 번역하고, 화면 아래의 띠로 알린다.
-// 끄는 곳: 번역하는 동안 바닥글의 단추가 "원문 보기"로 바뀐다. 끈 것도 기억해서(translateTo 가 off) 다시 자동으로 번역하지 않는다.
+// 끄는 곳: 두 언어 칸에서 한국어나 영어를 고른다. 자동으로 번역한 때에는 화면 아래 띠의 "Show original"로도 끈다.
+// 끈 것도 기억해서(translateTo 가 off) 다시 자동으로 번역하지 않는다.
 // Google 번역은 googtrans 쿠키(/원래 언어/바꿀 언어)를 보고, 스크립트를 읽자마자 번역한다. 그래서 켤 때 이 쿠키를 적는다.
 // Google 이 만드는 고르기 칸은 쓰지 않는다 (모양을 맞출 수 없다). 보이지 않는 곳(#translate-box)에 둔다.
 (function () {
@@ -1066,8 +1067,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
   var failText = pageLang === 'ko' ?
     '번역을 불러오지 못했습니다. 브라우저의 번역 기능을 써 주세요.' :
     'The translation did not load. Use the translate feature of your browser.';
-  var offLabel = button.textContent;
-  var onLabel = button.getAttribute('data-on');
   var target = button.getAttribute('data-target');   // 브라우저 언어. 한국어나 영어면 빈 값
   var asked = false;   // Google 의 스크립트를 이미 불렀는지
   var bar = null;
@@ -1105,9 +1104,13 @@ document.getElementById('year').textContent = new Date().getFullYear();
     option.textContent = name;
     select.appendChild(option);
   }
-  // 단추의 글과 두 고르기 칸을 지금 상태에 맞춘다. to 가 비면 번역하지 않는 상태다
+  // 바닥글의 칸을 보였다 감췄다 한다. 지구본 단추에도 펼쳤는지를 적는다 (화면 낭독기)
+  function showPick(on) {
+    pick.hidden = !on;
+    button.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  // 두 고르기 칸을 지금 상태에 맞춘다. to 가 비면 번역하지 않는 상태다
   function showState(to) {
-    button.textContent = to ? onLabel : offLabel;
     // 바닥글의 칸도 머리글의 칸과 같은 언어를 보여 준다
     if (to) addOption(pick, to);
     if (top) {
@@ -1115,7 +1118,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
       top.value = to || pageLang;
     }
     pick.value = to || pageLang;
-    if (to) pick.hidden = false;
+    if (to) showPick(true);   // 번역하는 동안에는 칸을 보여 둔다: 무슨 언어인지 보이고, 여기서 끈다
   }
   function fail() {
     note.hidden = false;
@@ -1154,11 +1157,12 @@ document.getElementById('year').textContent = new Date().getFullYear();
     location.reload();
   }
 
+  // 지구본: 고르기 칸을 단추 오른쪽에 보였다 감췄다 한다. 보일 때는 목록까지 바로 펼친다 (되는 브라우저에서만)
   button.addEventListener('click', function () {
-    if (current()) { turnOff(); return; }
-    // 고르기 칸을 단추 오른쪽에 보였다 감췄다 한다
-    pick.hidden = !pick.hidden;
-    if (!pick.hidden) pick.focus();
+    showPick(pick.hidden);
+    if (pick.hidden) return;
+    pick.focus();
+    try { if (pick.showPicker) pick.showPicker(); } catch (err) {}
   });
 
   // 언어를 골랐을 때. 머리글의 칸과 바닥글의 칸이 함께 쓴다
@@ -1168,7 +1172,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     if (to === pageLang) {
       // 이 페이지의 언어를 골랐다: 번역하고 있었으면 끈다
       if (current()) turnOff();
-      else { showState(''); pick.hidden = true; }
+      else { showState(''); showPick(false); }
       return;
     }
     if (other && to === other.getAttribute('hreflang')) {
