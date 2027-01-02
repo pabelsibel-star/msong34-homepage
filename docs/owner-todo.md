@@ -16,21 +16,17 @@
   - 값: `v=DMARC1; p=none; rua=mailto:admin@msong34.com`
 - 넣은 뒤: Claude 에게 "DMARC 넣었어" 라고 말하면 Claude 가 조회해서 확인합니다.
 
-### 1-2. 구글 서치 콘솔에 사이트 등록
+### 1-2. 구글 서치 콘솔에 사이트 등록 (끝남, 2027-01-02)
 
-- 왜: 구글 검색에 사이트가 빨리, 빠짐없이 나옵니다. 검색어와 클릭 수도 볼 수 있습니다.
-- 하는 곳: <https://search.google.com/search-console> (구글 계정으로 로그인)
-- 순서
-  1. 속성 추가에서 "URL 접두어"를 고르고 `https://msong34.com/` 을 넣습니다.
-  2. 확인 방법에서 "HTML 태그"를 고릅니다.
-  3. 나온 `<meta name="google-site-verification" content="…">` 한 줄을 Claude 에게 줍니다.
-  4. Claude 가 홈페이지에 넣고 올렸다고 말하면, 서치 콘솔에서 "확인"을 누릅니다.
-  5. 왼쪽의 Sitemaps 에서 `https://msong34.com/sitemap.xml` 을 제출합니다.
+- 끝난 것: 크롬에 로그인되어 있던 구글 계정으로 Claude 가 등록했습니다. 속성은 `https://msong34.com/` (URL 접두어)이고,
+  소유권 확인과 사이트맵(`sitemap.xml`, 22쪽 발견) 제출까지 마쳤습니다.
+- 지우면 안 되는 것: 홈페이지 폴더의 `google052c5a80851cd074.html`. 이 파일이 소유권의 증거입니다. 지우면 확인이 풀립니다.
+- 보는 곳: <https://search.google.com/search-console> 검색에 나오기까지는 며칠이 걸립니다.
 
 ### 1-3. 네이버 서치어드바이저에 사이트 등록
 
 - 왜: 네이버 검색에 사이트가 나옵니다.
-- 하는 곳: <https://searchadvisor.naver.com> 의 웹마스터 도구 (네이버 계정으로 로그인)
+- 하는 곳: <https://searchadvisor.naver.com> 의 웹마스터 도구 (네이버 계정으로 로그인). Claude 는 이 사이트를 열 수 없어서 대표님이 직접 하셔야 합니다.
 - 순서: 1-2 와 같습니다. 사이트 `https://msong34.com` 을 등록하고, "HTML 태그" 확인 방법에서 나온
   `<meta name="naver-site-verification" content="…">` 한 줄을 Claude 에게 줍니다. 확인이 끝나면 사이트맵
   `https://msong34.com/sitemap.xml` 을 제출합니다.
