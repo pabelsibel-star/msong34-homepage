@@ -1864,6 +1864,55 @@ main > .block:first-child { padding-top: var(--page-top); }
 /* 위 2px: 높이 24px 인 칸을 28px 인 이름·날짜 줄의 가운데에 둔다 */
 .board-comment-delete { margin: 2px 0 0 auto; }
 /*
+ * 신고 칸 (board.js 의 reportForm): 이유 고르기, 짧은 설명, 신고하기, 취소. 글 지우기 칸과 같은 자리, 같은 크기다.
+ */
+.board-report { justify-content: flex-end; text-align: right; }
+.board-mini.board-report .field { flex: 0 1 180px; }
+.board-report-pick { flex: none; margin-right: 2px; }
+.board-page .board-report select,
+.board-page .board-report .field input[type="text"] {
+  height: 24px;
+  margin-top: 0;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--mist);
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+.board-page .board-report select { padding-right: 4px; cursor: pointer; }
+/* 신고를 받았다는 말: 단추 줄의 왼쪽 끝 */
+.board-report-said { align-self: center; margin-right: auto; font-size: 0.8125rem; color: var(--ink-soft); }
+.board-post-actions .board-report-said + .board-text-btn { margin-left: 0; }
+/* 댓글 줄: 신고가 오른쪽으로 밀리고 지우기는 그 옆에 붙는다 */
+.board-comment-report + .board-comment-del { margin-left: 0; }
+.board-comment-report[hidden] { display: none; }
+.board-text-btn:disabled { opacity: 0.6; cursor: default; text-decoration: none; }
+/*
+ * 관리자에게 보이는 신고 목록 (board.js 의 drawReports): 검색 칸 아래, 글 목록 위.
+ */
+.board-reports {
+  margin-top: 16px;
+  padding: 12px 16px;
+  font-size: 0.8125rem;
+  background: var(--mist);
+  border-radius: 10px;
+}
+.board-reports[hidden] { display: none; }
+.board-reports-title { font-size: 0.875rem; font-weight: 600; }
+.board-reports-empty { margin-top: 4px; color: var(--ink-soft); }
+.board-reports-list { margin-top: 8px; display: grid; gap: 8px; }
+.board-reports-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.board-reports-list .badge { align-self: center; }
+.board-reports-what { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.board-reports-quote,
+.board-reports-note { display: block; color: var(--ink-soft); }
+.board-reports-note::before { content: "“"; }
+.board-reports-note::after { content: "”"; }
+.board-reports-date { color: var(--ink-soft); white-space: nowrap; }
+/*
  * 더 작은 한 줄 (.board-mini): 댓글 지우기, 글 지우기, 관리자 로그인, 비밀글 열기.
  * 높이 24px, 너비 76px 의 비밀번호 칸 옆에 글자만 있는 단추(.board-mini-btn)가 놓인다. 상자 모양 단추는 쓰지 않는다.
  */

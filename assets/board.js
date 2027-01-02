@@ -128,6 +128,26 @@
         adminOut: '로그아웃',
         adminConfirm: '로그인',
         adminExpired: '관리자 로그인이 끝났습니다. 다시 로그인해 주세요.',
+        report: '신고',
+        reported: '신고함',
+        reportSend: '신고하기',
+        reportReason: '신고 이유',
+        reportReasons: { spam: '광고·스팸', abuse: '욕설·비방', privacy: '개인정보 노출', other: '기타' },
+        reportNote: '설명 (없어도 됩니다)',
+        reportLead: '관리자가 확인한 뒤 처리합니다. 신고한 사람의 정보는 남지 않습니다.',
+        reportSending: '보내는 중…',
+        reportDone: '신고를 받았습니다.',
+        reportBusy: '지금은 신고가 너무 많이 들어오고 있습니다. 10분쯤 뒤에 다시 해 주세요.',
+        reportFailed: '신고를 보내지 못했습니다. 잠시 뒤 다시 해 주세요.',
+        rTitle: function (n) { return '신고 ' + n + '건'; },
+        rEmpty: '들어온 신고가 없습니다.',
+        rPost: '글',
+        rComment: '댓글',
+        rDone: '처리 완료',
+        rLoadFailed: '신고 목록을 불러오지 못했습니다. 잠시 뒤 페이지를 새로 고쳐 주세요.',
+        rDoneFailed: '처리하지 못했습니다. 잠시 뒤 다시 해 주세요.',
+        tooManyLinks: '링크가 너무 많습니다. 글에는 2개까지, 댓글에는 1개까지 넣을 수 있습니다. 제목과 이름에는 넣을 수 없습니다.',
+        duplicate: '같은 내용이 이미 올라와 있습니다.',
         adminFailed: '로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.'
       }
     : {
@@ -234,6 +254,26 @@
         adminOut: 'Sign out',
         adminConfirm: 'Sign in',
         adminExpired: 'The admin sign-in has ended. Sign in again.',
+        report: 'Report',
+        reported: 'Reported',
+        reportSend: 'Send report',
+        reportReason: 'Reason for the report',
+        reportReasons: { spam: 'Spam or ads', abuse: 'Abuse or insults', privacy: 'Personal data shown', other: 'Other' },
+        reportNote: 'Details (optional)',
+        reportLead: 'The admin checks each report and then acts on it. No data about you is kept.',
+        reportSending: 'Sending…',
+        reportDone: 'Your report is received.',
+        reportBusy: 'Too many reports are coming in right now. Try again in about 10 minutes.',
+        reportFailed: 'The report was not sent. Try again in a moment.',
+        rTitle: function (n) { return 'Reports: ' + n; },
+        rEmpty: 'There are no open reports.',
+        rPost: 'Post',
+        rComment: 'Comment',
+        rDone: 'Mark as handled',
+        rLoadFailed: 'The reports could not be loaded. Refresh the page in a moment.',
+        rDoneFailed: 'That did not work. Try again in a moment.',
+        tooManyLinks: 'Too many links. A post can have 2 links and a comment can have 1. The title and the name cannot have links.',
+        duplicate: 'The same text is already posted.',
         adminFailed: 'The sign-in did not work. Try again in a moment.'
       };
 
@@ -777,15 +817,18 @@
     });
 
     forgetPanels();
+    reportsHost = isNotice ? null : el('section', { class: 'board-reports', hidden: true });
     show(
       el('div', { class: 'board-bar' }, [
         form,
         // 공지 쓰기 단추는 로그인한 관리자에게만 보인다
         isNotice && !adminToken ? null : el('a', { class: 'btn btn-primary btn-small', href: '?write=1', text: text.write })
       ]),
+      reportsHost,   // 로그인한 관리자에게만 보이는 신고 목록
       area,
       isNotice ? adminLine() : null   // 공지사항은 목록 아래에도 관리자 줄이 있다 (공지를 쓰려고 로그인하는 자리)
     );
+    drawReports();
     draw('');
   }
 
@@ -914,6 +957,7 @@
   function adminExpired() {
     setAdminToken(null);
     adminNote = text.adminExpired;
+    drawReports();   // 신고 목록도 숨긴다
   }
 
   // 관리자가 로그인하거나 로그아웃한 뒤에 화면을 다시 그린다.
@@ -928,6 +972,7 @@
       showPost(one.id);
     });
     panel = null;
+    drawReports();   // 신고 목록은 로그인한 동안에만 보인다
   }
 
   // 글을 읽어 와서 지금의 칸(panel)에 그린다. 읽는 동안 그 글을 접었으면 늦게 온 답은 버린다
@@ -1174,7 +1219,8 @@
   }
 
   // 글 아래의 작은 단추 줄: 링크 복사, 글 지우기. 글 지우기를 누르면 이 줄 자리에 비밀번호 칸이 열린다
-  // 글 아래 오른쪽의 단추 줄: 링크 복사 · 글 고치기 · 글 지우기
+  // 글 아래 오른쪽의 단추 줄: 링크 복사 · 신고 · 글 고치기 · 글 지우기
+  //   신고: 비밀글과 공지에는 없다. 로그인한 관리자에게도 없다
   //   글 고치기: 손님 글은 글 비밀번호가 있고 답변이 아직 없을 때, 공지는 관리자가 로그인해 있을 때 보인다
   //   글 지우기: 공지는 관리자가 로그인해 있을 때만 보인다
   function deleteBox(id, post) {
@@ -1182,6 +1228,27 @@
     var box = el('div', { class: 'board-post-actions' });
     var openButton = el('button', { class: 'board-text-btn', type: 'button', text: text.del });
     box.appendChild(copyLinkButton(id));
+    if (!noticePost && !post.is_secret && !adminToken) {
+      var reportOpen = reportButton(id, null, 'board-text-btn');
+      reportOpen.addEventListener('click', function () {
+        var made = reportForm(id, null, 'board-delete', function (back, message) {
+          var next = deleteBox(id, post);
+          made.form.replaceWith(next);
+          miniClosed(closeReport);
+          // 받았다는 말은 단추 줄 앞에 잠깐 보인다 (화면 낭독기도 읽는다)
+          if (message) next.insertBefore(el('span', { class: 'board-report-said', role: 'status', text: message }), next.firstChild);
+          if (back) {
+            var again = next.querySelector('.board-text-btn:not(:disabled)');
+            if (again) again.focus({ preventScroll: true });
+          }
+        });
+        function closeReport() { made.form.replaceWith(deleteBox(id, post)); miniClosed(closeReport); }
+        openMini(closeReport);
+        box.replaceWith(made.form);
+        made.first.focus();
+      });
+      box.appendChild(reportOpen);
+    }
     if (noticePost ? !!adminToken : (post.has_password && !post.answer)) {
       var editButton = el('button', { class: 'board-text-btn', type: 'button', text: text.edit });
       editButton.addEventListener('click', function () { showWrite({ id: id, post: post }); });
@@ -1265,6 +1332,174 @@
     return box;
   }
 
+  // ── 신고 ───────────────────────────────
+
+  // 글과 댓글 옆의 "신고". 누르면 그 자리에 작은 칸이 열린다: 이유 고르기, 짧은 설명(없어도 된다), 신고하기, 취소.
+  // DB 함수 board_report 가 받는다 (supabase/board_reports.sql). 신고한 사람의 정보는 보내지 않고 남기지 않는다.
+  // 비밀글과 공지에는 신고 단추가 없다. 로그인한 관리자에게도 없다 (관리자는 바로 지운다).
+  // 이 탭에서 이미 신고한 글·댓글은 "신고함"으로 보이고 다시 눌리지 않는다 (sessionStorage)
+  var REPORT_KEY = 'msong34.boardReported';
+  function reportedList() {
+    try {
+      var list = JSON.parse(window.sessionStorage.getItem(REPORT_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function markReported(key) {
+    try {
+      var list = reportedList();
+      if (list.indexOf(key) < 0) list.push(key);
+      window.sessionStorage.setItem(REPORT_KEY, JSON.stringify(list.slice(-200)));
+    } catch (e) { /* 저장하지 못하면 이 화면에서만 기억한다 */ }
+  }
+  function reportKey(postId, commentId) { return postId + ':' + (commentId || 0); }
+
+  // 신고 단추. 이미 신고한 것이면 "신고함"으로 나오고 눌리지 않는다
+  function reportButton(postId, commentId, className) {
+    var button = el('button', { class: className, type: 'button', text: text.report });
+    if (reportedList().indexOf(reportKey(postId, commentId)) > -1) {
+      button.textContent = text.reported;
+      button.disabled = true;
+    }
+    return button;
+  }
+
+  // 신고 칸. close 는 칸을 닫고 단추 줄을 되돌리는 함수다 (부르는 쪽이 만든다)
+  function reportForm(postId, commentId, className, close) {
+    var pickId = fieldId('report-reason');
+    var pick = el('select', { id: pickId, name: 'report-reason' },
+      ['spam', 'abuse', 'privacy', 'other'].map(function (key) {
+        return el('option', { value: key, text: text.reportReasons[key] });
+      }));
+    var note = field({ name: 'report-note', label: text.reportNote, max: 200 });
+    note.wrap.querySelector('label').className = 'sr-only';
+    note.input.setAttribute('placeholder', text.reportNote);
+    note.input.removeAttribute('required');   // 설명은 없어도 된다
+    var send = el('button', { class: 'board-mini-btn is-danger', type: 'submit', text: text.reportSend });
+    var cancel = el('button', { class: 'board-mini-btn', type: 'button', text: text.cancel });
+    var status = statusLine('');
+    var form = el('form', { class: className + ' board-report board-inline board-mini', novalidate: true }, [
+      el('div', { class: 'board-report-pick' }, [el('label', { class: 'sr-only', for: pickId, text: text.reportReason }), pick]),
+      note.wrap,
+      send,
+      cancel,
+      el('p', { class: 'field-hint', text: text.reportLead }),
+      status
+    ]);
+    cancel.addEventListener('click', function () { close(true); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (send.disabled) return;
+      send.disabled = true;
+      send.textContent = text.reportSending;
+      status.textContent = '';
+      status.classList.remove('is-error');
+      rpc('board_report', {
+        p_post_id: postId,
+        p_comment_id: commentId || null,
+        p_reason: pick.value,
+        p_note: note.input.value.trim() || null
+      }).then(function (result) {
+        if (result === 'OK') {
+          markReported(reportKey(postId, commentId));
+          close(true, text.reportDone);
+          return;
+        }
+        status.textContent = result === 'RATE_LIMIT' ? text.reportBusy : result === 'NOT_FOUND' ? text.notFound : text.reportFailed;
+        status.classList.add('is-error');
+      }).catch(function () {
+        status.textContent = text.reportFailed;
+        status.classList.add('is-error');
+      }).then(function () {
+        send.disabled = false;
+        send.textContent = text.reportSend;
+      });
+    });
+    return { form: form, first: pick };
+  }
+
+  // 관리자에게 보이는 신고 목록. 목록 화면의 검색 칸 아래에 있다 (reportsHost).
+  // 로그인한 관리자에게만 보인다: 처리 전 신고를 새것부터 보이고, 글을 여는 링크와 "처리 완료" 단추가 있다.
+  // 글이나 댓글을 지우면 그 신고는 DB 에서 저절로 지워진다
+  var reportsHost = null;
+  var reportsRun = 0;
+  function drawReports() {
+    var host = reportsHost;
+    if (!host || !host.isConnected) return;
+    var run = ++reportsRun;
+    if (!adminToken) {
+      host.textContent = '';
+      host.hidden = true;
+      return;
+    }
+    rpc('board_report_list', { p_token: adminToken }).then(function (data) {
+      if (run !== reportsRun || !host.isConnected) return;
+      if (data.status !== 'OK') {
+        host.textContent = '';
+        host.hidden = true;
+        return;
+      }
+      var rows = data.rows || [];
+      var status = statusLine('');
+      var list = el('ul', { class: 'board-reports-list' }, rows.map(function (row) {
+        var done = el('button', { class: 'board-mini-btn is-primary', type: 'button', text: text.rDone });
+        var where = (row.board === board ? './' : '../' + row.board + '/') + '?id=' + row.post_id;
+        var item = el('li', {}, [
+          el('span', { class: 'badge badge-wait', text: text.reportReasons[row.reason] || row.reason }),
+          el('span', { class: 'board-reports-what' }, [
+            el('span', { text: (row.comment_id ? text.rComment : text.rPost) + ' · ' }),
+            el('a', { class: 'notranslate', href: where, text: shownTitle(row.post_title) }),
+            row.comment_id
+              ? el('span', { class: 'board-reports-quote notranslate', text: (row.comment_author || '') + ': ' + (row.comment_body || '') })
+              : null,
+            row.note ? el('span', { class: 'board-reports-note notranslate', text: row.note }) : null
+          ]),
+          el('span', { class: 'board-reports-date notranslate', text: formatDate(row.created_at) }),
+          done
+        ]);
+        done.addEventListener('click', function () {
+          if (done.disabled) return;
+          done.disabled = true;
+          status.textContent = '';
+          status.classList.remove('is-error');
+          rpc('board_report_done', { p_id: row.id, p_token: adminToken }).then(function (result) {
+            if (result === 'EXPIRED') {
+              adminExpired();
+              refresh();
+              return;
+            }
+            drawReports();   // 같은 글·댓글의 다른 신고도 함께 처리되므로 목록을 다시 읽는다
+          }).catch(function () {
+            done.disabled = false;
+            status.textContent = text.rDoneFailed;
+            status.classList.add('is-error');
+          });
+        });
+        return item;
+      }));
+      host.textContent = '';
+      host.hidden = false;
+      host.appendChild(el('h3', { class: 'board-reports-title', text: text.rTitle(rows.length) }));
+      if (rows.length) host.appendChild(list);
+      else host.appendChild(el('p', { class: 'board-reports-empty', text: text.rEmpty }));
+      host.appendChild(status);
+    }).catch(function () {
+      if (run !== reportsRun || !host.isConnected) return;
+      host.textContent = '';
+      host.hidden = false;
+      host.appendChild(statusLine(text.rLoadFailed, true));
+    });
+  }
+
+  // 글쓰기·댓글 쓰기를 DB 가 받지 않았을 때의 말. fallback 은 그 밖의 잘못에 쓰는 말이다
+  function writeError(error, fallback) {
+    var code = error && error.message;
+    if (code === 'RATE_LIMIT') return text.rateLimit;
+    if (code === 'TOO_MANY_LINKS') return text.tooManyLinks;
+    if (code === 'DUPLICATE') return text.duplicate;
+    return fallback;
+  }
+
   // ── 댓글 (커뮤니티) ───────────────────────────────
 
   // 커뮤니티 글 아래에 붙는다. 누구나 로그인 없이 쓴다: 이름과 댓글 비밀번호를 적고, 지울 때 그 비밀번호를 쓴다.
@@ -1305,11 +1540,39 @@
 
     function commentItem(row) {
       var delButton = el('button', { class: 'board-comment-del', type: 'button', text: text.cDel });
+      // 신고 단추는 지우기 앞에 있다. 로그인한 관리자에게는 없다
+      var reportOpen = adminToken ? null : reportButton(postId, row.id, 'board-text-btn board-comment-report');
       var meta = el('div', { class: 'board-item-meta' }, [
         el('span', { class: 'board-comment-author notranslate', text: row.author }),
         el('span', { class: 'notranslate', text: formatDate(row.created_at) }),
+        reportOpen,
         delButton
       ]);
+      if (reportOpen) {
+        reportOpen.addEventListener('click', function () {
+          var made = reportForm(postId, row.id, 'board-comment-delete', function (back, message) {
+            made.form.remove();
+            reportOpen.hidden = false;
+            delButton.hidden = false;
+            miniClosed(closeReport);
+            if (message) {
+              reportOpen.textContent = text.reported;
+              reportOpen.disabled = true;
+              said.textContent = message;
+            }
+            if (back) (reportOpen.disabled ? delButton : reportOpen).focus({ preventScroll: true });
+          });
+          function closeReport() { made.form.remove(); reportOpen.hidden = false; delButton.hidden = false; miniClosed(closeReport); }
+          openMini(closeReport);
+          meta.appendChild(made.form);
+          reportOpen.hidden = true;
+          delButton.hidden = true;
+          made.first.focus();
+        });
+      }
+      // 신고를 받았다는 말 (화면 낭독기만 읽는다. 눈에는 단추가 "신고함"으로 바뀐다)
+      var said = el('span', { class: 'sr-only', role: 'status' });
+      meta.appendChild(said);
       var main = el('div', { class: 'board-comment-main' }, [
         meta,
         el('p', { class: 'board-comment-body board-words notranslate', text: row.body })
@@ -1334,11 +1597,13 @@
         function close() {
           form.remove();
           delButton.hidden = false;
+          if (reportOpen) reportOpen.hidden = false;
           miniClosed(close);
         }
         openMini(close);
         meta.appendChild(form);
         delButton.hidden = true;
+        if (reportOpen) reportOpen.hidden = true;
         (pw ? pw.input : confirm).focus();
 
         cancel.addEventListener('click', function () {
@@ -1509,7 +1774,7 @@
         status.textContent = text.cDone;
         return load();
       }, function (error) {
-        status.textContent = error.message === 'RATE_LIMIT' ? text.rateLimit : text.cFailed;
+        status.textContent = writeError(error, text.cFailed);
         status.classList.add('is-error');
       }).then(function () {
         button.disabled = false;
@@ -1679,7 +1944,8 @@
             password.input.focus();
             return;
           }
-          fail(result === 'ANSWERED' ? text.editAnswered : result === 'NOT_FOUND' ? text.notFound : text.editFailed);
+          fail(result === 'ANSWERED' ? text.editAnswered : result === 'NOT_FOUND' ? text.notFound
+            : result === 'TOO_MANY_LINKS' ? text.tooManyLinks : text.editFailed);
         }).catch(function () {
           fail(text.editFailed);
         });
@@ -1713,7 +1979,7 @@
         leaving = true;
         window.location.href = '?id=' + newId;
       }).catch(function (error) {
-        fail(error.message === 'RATE_LIMIT' ? text.rateLimit : text.writeFailed);
+        fail(writeError(error, text.writeFailed));
       });
     });
 
