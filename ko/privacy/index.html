@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="../../favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/mark.svg?v=20261231ea" type="image/svg+xml">
+  <link rel="icon" href="../../assets/mark.svg?v=20261231eb" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="../../assets/icon.png">
   <link rel="manifest" href="../../site.webmanifest">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=20261231ea">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261231eb">
 </head>
 <body>
   <!--
@@ -43,7 +43,7 @@
   <a class="skip" href="#main">본문 바로가기</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../../assets/layout.js?v=20261231ea" data-part="header" data-page="privacy"></script>
+  <script src="../../assets/layout.js?v=20261231eb" data-part="header" data-page="privacy"></script>
 
   <main id="main">
     <section class="block" aria-labelledby="doc-title">
@@ -75,6 +75,7 @@
           <li>Supabase(데이터베이스, 일본 도쿄): 게시판의 글과 댓글을 저장합니다.</li>
           <li>GitHub Pages(미국): 홈페이지 파일을 보냅니다.</li>
           <li>jsDelivr: 글꼴 파일을 보냅니다.</li>
+          <li>Google Analytics(방문 통계): 몇 명이 어느 페이지를 보는지 셉니다. 본 페이지의 주소, 브라우저와 기기의 종류, 대략의 지역, 쿠키에 적은 임의의 번호가 Google 에 전해집니다. 이름이나 게시판에 쓴 글은 보내지 않습니다.</li>
           <li>Google 번역: 브라우저의 언어가 한국어나 영어가 아닌 때와 "다른 언어로 보기"에서 언어를 고른 때에 씁니다. 그때 보고 있는 페이지의 글(게시판의 글 포함)이 Google 에 전해져 번역됩니다. "원문 보기"로 끌 때까지 다른 페이지에도 적용됩니다.</li>
         </ul>
         <p>이 서비스들은 운영을 위해 접속 기록(IP 주소 등)을 남길 수 있습니다.</p>
@@ -89,6 +90,7 @@
           <li>목적과 기간: 게시판의 글을 저장합니다. 글을 지울 때까지 보관합니다.</li>
           <li>원하지 않으면 글을 쓰지 않으면 됩니다. 이미 쓴 글은 지울 수 있습니다.</li>
         </ul>
+        <p>방문 통계의 정보는 Google LLC 가 미국 등 국외에 있는 서버에서 처리합니다 (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 의 개인정보 안내<span class="sr-only"> (새 창)</span></a>). 원하지 않으면 화면 아래의 쿠키 띠에서 "거부"를 누르면 됩니다.</p>
 
         <h2>만 14세 미만 어린이</h2>
         <p>게시판은 나이를 묻지 않습니다. 만 14세 미만은 보호자의 동의를 받은 뒤 글을 써 주세요. 보호자가 요청하면 그 어린이가 쓴 글을 지웁니다.</p>
@@ -100,9 +102,16 @@
           <li>데이터베이스는 회사의 관리자만 다룹니다.</li>
         </ul>
 
-        <h2>브라우저에 저장하는 것</h2>
-        <p>방문 분석 도구는 쓰지 않습니다. 고른 언어, 밝게·어둡게 설정, 번역할 언어, 번역 안내를 닫았는지만 방문자의 브라우저에 저장합니다.</p>
-        <p>쿠키는 번역하는 동안에만 씁니다. 번역할 언어를 적은 쿠키(googtrans) 하나이고, Google 번역이 자기 쿠키를 더 쓸 수 있습니다. 번역을 끄면 이 쿠키를 지웁니다.</p>
+        <h2 id="cookies">쿠키와 브라우저에 저장하는 것</h2>
+        <p>방문 통계를 내려고 Google Analytics 를 씁니다. 통계 쿠키는 이름이 _ga 로 시작하고, 방문자를 구별하는 임의의 번호를 최대 2년 동안 적어 둡니다. 광고에는 쓰지 않습니다.</p>
+        <ul>
+          <li>화면 아래의 쿠키 띠에서 "거부"를 누르면 통계를 끄고 통계 쿠키를 지웁니다.</li>
+          <li>유럽경제지역, 영국, 스위스에서는 "동의"를 누르기 전에는 통계 쿠키를 쓰지 않습니다.</li>
+          <li>브라우저가 추적 거부 신호(Global Privacy Control, Do Not Track)를 보내면 통계를 켜지 않습니다.</li>
+          <li>선택은 언제든지 바꿀 수 있습니다. <button type="button" class="board-text-btn" data-consent-reset>쿠키 선택 다시 하기</button></li>
+        </ul>
+        <p>고른 언어, 밝게·어둡게 설정, 번역할 언어, 번역 안내를 닫았는지, 쿠키 선택은 방문자의 브라우저에 저장합니다.</p>
+        <p>번역 쿠키는 번역하는 동안에만 씁니다. 번역할 언어를 적은 쿠키(googtrans) 하나이고, Google 번역이 자기 쿠키를 더 쓸 수 있습니다. 번역을 끄면 이 쿠키를 지웁니다.</p>
 
         <h2>이용자의 권리와 지우기</h2>
         <ul>
@@ -126,14 +135,15 @@
 
         <h2>방침이 바뀔 때</h2>
         <p>이 방침이 바뀌면 이 페이지에 알립니다.</p>
-        <ul><li>2027년 1월 2일: 파기, 국외 보관, 만 14세 미만 어린이, 안전하게 지키는 방법, 이용자의 권리, 개인정보 보호책임자 항목을 더했습니다. "다른 언어로 보기"(Google 번역)를 더했습니다. 브라우저의 언어가 한국어나 영어가 아니면 자동으로 번역합니다.</li></ul>
+        <ul><li>2027년 1월 2일: 방문 통계(Google Analytics)와 쿠키 띠를 더했습니다.</li>
+        <li>2027년 1월 2일: 파기, 국외 보관, 만 14세 미만 어린이, 안전하게 지키는 방법, 이용자의 권리, 개인정보 보호책임자 항목을 더했습니다. "다른 언어로 보기"(Google 번역)를 더했습니다. 브라우저의 언어가 한국어나 영어가 아니면 자동으로 번역합니다.</li></ul>
       </div>
     </section>
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../../assets/layout.js?v=20261231ea" data-part="footer" data-page="privacy"></script>
+  <script src="../../assets/layout.js?v=20261231eb" data-part="footer" data-page="privacy"></script>
 
-  <script src="../../assets/main.js?v=20261231ea"></script>
+  <script src="../../assets/main.js?v=20261231eb"></script>
 </body>
 </html>

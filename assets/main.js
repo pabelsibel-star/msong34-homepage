@@ -1247,3 +1247,132 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
   load();
 })();
+
+// ── 방문 통계 (Google Analytics) ──
+// 쿠키 띠를 화면 아래에 띄우고, 방문자의 선택을 localStorage 의 analytics 에 적는다 ('on' 동의, 'off' 거부).
+// - 유럽(시간대로 짐작한다)에서는 "동의"를 누르기 전에는 Google 태그를 부르지 않는다.
+// - 그 밖의 곳에서는 바로 세고, "거부"를 누르면 끄고 쿠키를 지운다.
+// - 브라우저가 추적 거부 신호(Global Privacy Control, Do Not Track)를 보내면 켜지 않는다.
+// - 실제 사이트(msong34.com)에서만 센다. 로컬 미리보기에서는 띠만 뜬다.
+(function () {
+  var TAG = 'GTM-WLD434WG';       // Google 태그. Google Analytics 가 준 설치 코드에 있는 값이다
+  var MEASURE = 'G-X638FYJCZW';   // 측정 ID (스트림 msong34.com)
+  // 유럽경제지역 + 영국 + 스위스. Google 이 접속한 나라를 보고 이 나라들에서는 동의 전에 쿠키를 쓰지 않는다
+  var EUROPE = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV',
+    'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
+  var live = /(^|\.)msong34\.com$/.test(window.location.hostname);
+  var ko = document.documentElement.lang === 'ko';
+  var started = false;
+  var bar = null;
+
+  function choice() {
+    try { return window.localStorage.getItem('analytics') || ''; } catch (err) { return ''; }
+  }
+  function save(value) {
+    try {
+      if (value) window.localStorage.setItem('analytics', value);
+      else window.localStorage.removeItem('analytics');
+    } catch (err) {}
+  }
+  function gtag() { window.dataLayer.push(arguments); }
+
+  // 시간대가 유럽이면 동의를 먼저 받는다
+  function inEurope() {
+    try {
+      return /^(Europe|Atlantic|Arctic)\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+    } catch (err) { return false; }
+  }
+  // 브라우저의 추적 거부 신호
+  function refused() {
+    return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  }
+
+  function start() {
+    if (started || !live) return;
+    started = true;
+    window.dataLayer = window.dataLayer || [];
+    // 광고에는 쓰지 않는다
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted'
+    });
+    if (choice() !== 'on') gtag('consent', 'default', { analytics_storage: 'denied', region: EUROPE });
+    // 게시판의 글 제목이 Google 로 가지 않게, 페이지의 원래 제목만 보낸다
+    gtag('set', 'page_title', document.title);
+    gtag('js', new Date());
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=' + TAG;
+    document.head.appendChild(script);
+  }
+
+  function stop() {
+    window['ga-disable-' + MEASURE] = true;
+    if (started) gtag('consent', 'update', { analytics_storage: 'denied' });
+    // 통계 쿠키(_ga 로 시작한다)를 지운다
+    document.cookie.split(';').forEach(function (one) {
+      var name = one.split('=')[0].trim();
+      if (name.indexOf('_ga') !== 0) return;
+      var end = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+      document.cookie = end;
+      document.cookie = end + '; domain=' + window.location.hostname;
+      document.cookie = end + '; domain=.' + window.location.hostname.replace(/^www\./, '');
+    });
+  }
+
+  function closeBar() {
+    if (bar) bar.remove();
+    bar = null;
+  }
+
+  function showBar(ask) {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.className = 'consent-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', ko ? '쿠키' : 'Cookies');
+    var text = document.createElement('p');
+    if (ko) text.textContent = ask ? '방문 통계를 내려고 쿠키를 써도 될까요? ' : '방문 통계를 내려고 쿠키를 씁니다. ';
+    else text.textContent = ask ? 'Can we use cookies to count visits? ' : 'We use cookies to count visits. ';
+    var more = document.createElement('a');
+    more.href = (ko ? '/ko/privacy/' : '/privacy/') + '#cookies';
+    more.textContent = ko ? '자세히' : 'Details';
+    text.appendChild(more);
+    var yes = document.createElement('button');
+    yes.type = 'button';
+    yes.className = 'consent-bar-yes';
+    yes.textContent = ko ? '동의' : 'Accept';
+    var no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'consent-bar-no';
+    no.textContent = ko ? '거부' : 'Decline';
+    bar.append(text, yes, no);
+    document.body.appendChild(bar);
+    yes.addEventListener('click', function () {
+      save('on');
+      window['ga-disable-' + MEASURE] = false;
+      if (started) gtag('consent', 'update', { analytics_storage: 'granted' });
+      else start();
+      closeBar();
+    });
+    no.addEventListener('click', function () {
+      save('off');
+      stop();
+      closeBar();
+    });
+  }
+
+  // 개인정보 처리방침의 "쿠키 선택 다시 하기": 선택을 지우고 띠를 다시 띄운다
+  document.addEventListener('click', function (event) {
+    var again = event.target.closest ? event.target.closest('[data-consent-reset]') : null;
+    if (!again) return;
+    save('');
+    showBar(!started);
+  });
+
+  var now = choice();
+  if (now === 'off' || (now !== 'on' && refused())) { stop(); return; }
+  if (now === 'on') { start(); return; }
+  if (inEurope()) { showBar(true); return; }
+  start();
+  showBar(false);
+})();

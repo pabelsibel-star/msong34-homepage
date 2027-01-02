@@ -704,7 +704,8 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 
 /* ── 번역 안내 띠 (main.js 가 만든다) ─────────────────────────────── */
 /* 브라우저 언어가 한국어도 영어도 아니어서 자동으로 번역했을 때 화면 아래 가운데에 뜬다 */
-.translate-bar {
+.translate-bar,
+.consent-bar {
   position: fixed;
   left: 50%;
   bottom: 20px;
@@ -756,6 +757,42 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 }
 @media print {
   .translate-bar { display: none; }
+}
+
+/* ── 쿠키 띠 (main.js 가 만든다) ─────────────────────────────── */
+/* 방문 통계 쿠키를 알리고 동의·거부를 받는다. 모양은 번역 안내 띠와 같다 */
+.consent-bar { flex-wrap: wrap; row-gap: 8px; }
+.consent-bar p { flex: 1 1 14rem; }
+.consent-bar a { font-style: italic; color: var(--accent-deep); }
+/* 개인정보 처리방침의 "쿠키 선택 다시 하기": 본문과 같은 크기로 쓴다 */
+.doc [data-consent-reset] { font-size: inherit; }
+.consent-bar-yes,
+.consent-bar-no {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.consent-bar-yes { color: #fff; background: var(--accent); }
+.consent-bar-yes:hover { background: var(--accent-press); }
+.consent-bar-no { color: var(--ink); background: var(--btn-soft); }
+.consent-bar-no:hover { background: var(--btn-soft-hover); }
+/* 번역 안내 띠와 함께 뜨면 그 위에 둔다 */
+.translate-bar ~ .consent-bar { bottom: 84px; }
+@media (max-width: 560px) {
+  .consent-bar { bottom: 64px; width: calc(100vw - 24px); padding: 12px; }
+  /* 글은 한 줄을 다 쓰고, 단추 둘은 그 아래에 나란히 둔다 */
+  .consent-bar p { flex-basis: 100%; }
+  .consent-bar-yes,
+  .consent-bar-no { flex: 1 1 0; min-height: 44px; }
+  .translate-bar ~ .consent-bar { bottom: 156px; }
+}
+@media print {
+  .consent-bar { display: none; }
 }
 
 /* ── 맨 위로 가는 단추 (main.js 가 만든다) ─────────────────────────────── */
