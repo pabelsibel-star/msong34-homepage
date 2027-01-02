@@ -1577,7 +1577,7 @@ main { overflow-x: clip; }
  */
 /* 연혁은 세로로 쌓여 있어서 위에서 아래로 내려오며 차례로 펼쳐진다. 거리는 묶음 크기에 맞춘다.
    인사말은 사진과 글(.greeting-text)이 따로 나타난다: 사진은 칸 열다섯 개가 하나씩 떨어져 앉고 (.greeting-cell),
-   이름(figcaption)과 글이 그 뒤에 아래에서 올라온다 (기다림은 HTML 에 있다) */
+   글은 사진과 거의 같이(0.3초 뒤), 이름(figcaption)은 사진이 앉을 때(1.2초 뒤) 아래에서 올라온다 (기다림은 HTML 에 있다) */
 .timeline-item.reveal { --reveal-y: -16px; }
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal-on .reveal {
@@ -1590,6 +1590,10 @@ main { overflow-x: clip; }
   .js .reveal-on .reveal-down { transform: translate3d(0, var(--reveal-y, -24px), 0); }
   .js .reveal-on .reveal-up { transform: translate3d(0, 24px, 0); }
   .js .reveal-on.is-in .reveal { opacity: 1; transform: none; }
+  /* 인사말의 글과 이름은 더 빨리 나타난다: 0.6초 (다른 것은 1.2초). 글은 0.3초 뒤에 시작한다: 사진이 다 앉기를 기다리지 않는다.
+     전에는 글이 2.1초 뒤에 시작해서 1.2초 동안 나타났다: 너무 느리다고 했다. 이름은 사진이 거의 앉은 1.2초 뒤다 (전에는 1.9초) */
+  .js .reveal-on .greeting-text.reveal,
+  .js .reveal-on .greeting-who figcaption.reveal { transition-duration: 0.6s, 0.6s, 0.3s; }
   /* 효과를 다시 보여 주려고 숨기는 순간에는 움직임 없이 바로 숨긴다 (main.js 의 replay) */
   .js .reveal-on.reveal-reset .reveal { transition: none; }
 }

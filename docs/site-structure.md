@@ -2,7 +2,7 @@
 
 이 문서는 msong34.com 저장소의 지도다. 작업을 시작할 때 코드를 다시 훑지 말고 이 문서를 먼저 읽는다.
 
-- 기준: 2027-01-03, 버전 `20261231gg`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
+- 기준: 2027-01-03, 버전 `20261231gh`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
 - 줄 번호는 적지 않는다. 파일 이름, 선택자, 함수 이름, 주석 제목, id 로 찾는다. 구조를 바꾸면 이 문서의 그 절도 같이 고친다. 이 문서와 코드가 다르면 코드가 맞다.
 - 빌드 단계는 없다. GitHub Pages 가 저장소를 그대로 올린다. 영어가 기본 주소(`/`)이고 한국어는 `/ko/` 아래에 있다. 이 문서는 코드를 읽고 적었다. 움직임을 브라우저에서 확인한 것은 아니다.
 
@@ -49,7 +49,7 @@
 
 - `data-part` 는 `header` 또는 `footer` 이다. `data-page` 는 머리글과 바닥글에 같은 값을 넣는다. `layout.js` 는 이 값으로 현재 위치 표시와 링크 경로를 정한다.
 - `404.html` 은 `/assets/…` 처럼 `/` 로 시작하는 경로를 쓴다. `<head>` 의 inline 스크립트가 주소와 `localStorage.lang` 을 보고 `<html lang>` 을 정한다.
-- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231gg`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
+- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231gh`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
 - 앱 그림의 `?v=` 는 따로다. `style.css` 의 `.biz-card-top::before` 와 `.is-<앱> .app-art` 두 곳에 `art/levityfi.svg?v=6` 같은 값이 있다. 그림 파일을 바꾸면 두 곳을 같이 올린다. `layout.js` 와 `main.js` 는 앱 그림 주소를 자기 주소(`layout.js` 의 `src`, `style.css` 의 `href`)에서 만든다. 그래서 그 주소에는 사이트 공통 `?v=` 값이 붙는다. CSS 의 주소(`?v=6` 등)와는 다른 주소다.
 - ld+json: 첫 화면은 Organization, 앱 페이지는 BreadcrumbList(쓸 수 있는 앱에는 앱 정보도 있다: Levityfi 는 SoftwareApplication, Chumsaidee 는 WebApplication), 자주 묻는 질문은 FAQPage 다. APP 목록, 게시판, 처리방침, 약관에는 없다.
 
@@ -201,7 +201,7 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 | 첫 화면 `#about` | `.about-intro` | 안쪽 `div.reveal.reveal-down` 0.2s |
 | | `dl.about-goals` | `div.reveal.reveal-down` 0.10s, 0.22s, 0.34s |
 | | `ol.about-rules` | `li.reveal.reveal-left` `--i` 0~2, 0.20s, 0.45s, 0.70s. 넓은 화면에서는 0.15s 로 덮고 3.2s 동안 부채처럼 펼친다 (`(min-width: 768px) and (prefers-reduced-motion: no-preference)`) |
-| 첫 화면 `#greeting` | `.greeting-slot` | `figcaption.reveal.reveal-up` 1.9s, `.greeting-text.reveal.reveal-up` 2.1s, `.greeting-cell`(cell-drop) |
+| 첫 화면 `#greeting` | `.greeting-slot` | `figcaption.reveal.reveal-up` 1.2s, `.greeting-text.reveal.reveal-up` 0.3s (둘 다 0.6s 동안 나타난다: style.css 의 `.js .reveal-on .greeting-text.reveal` 규칙), `.greeting-cell`(cell-drop) |
 | 첫 화면 `#history` | `.timeline-wrap` | `.timeline-item.reveal.reveal-down`. 기다림은 `--n` 또는 `--f` 로 CSS 가 계산한다 |
 | APP 목록 | `.biz-head`, 카드의 `li` | `div.reveal.reveal-up`; `article.biz-card.reveal.reveal-left` 0.2s, 0.5s, 0.8s, 1.1s (좁은 화면은 0.1s) |
 | 게시판 | `.board-head` 를 감싼 `div` | `.board-head.reveal.reveal-up` |
