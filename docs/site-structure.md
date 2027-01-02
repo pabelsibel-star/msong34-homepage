@@ -2,7 +2,7 @@
 
 이 문서는 msong34.com 저장소의 지도다. 작업을 시작할 때 코드를 다시 훑지 말고 이 문서를 먼저 읽는다.
 
-- 기준: 2027-01-03 의 작업 폴더. 커밋 `07a64c3` 위에 "칸이 떨어져 앉는 효과"(`cell-drop`, `mark-drop`, `.greeting-cell`, '칸 떨어뜨리기' 묶음)가 올라간 상태다. 이 효과는 그날 조정하는 중이었다. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
+- 기준: 2027-01-03, 커밋 `d6fad77` (버전 `20261231fx`). 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
 - 줄 번호는 적지 않는다. 파일 이름, 선택자, 함수 이름, 주석 제목, id 로 찾는다. 구조를 바꾸면 이 문서의 그 절도 같이 고친다. 이 문서와 코드가 다르면 코드가 맞다.
 - 빌드 단계는 없다. GitHub Pages 가 저장소를 그대로 올린다. 영어가 기본 주소(`/`)이고 한국어는 `/ko/` 아래에 있다. 이 문서는 코드를 읽고 적었다. 움직임을 브라우저에서 확인한 것은 아니다.
 
@@ -91,13 +91,13 @@
 | 흐르는 줄 | 사업분야 카드: 옆으로 천천히 흐르며 | `.biz-cards` 를 `div.biz-marquee` 로 감싼다. 카드를 복사한다 | `li.is-copy`, `.is-dragging`, `--page-w`. `SPEED 30`px/초, 끌기 기준 4px. 조건 `flows` 는 CSS 와 같아야 한다 |
 | 머리글 높이 | 메뉴나 회사 표시를 눌러 구획으로 갈 때 | `.site-header` 의 `clientHeight` 를 `<html>` 의 `--header-real` 에 넣는다. `ResizeObserver` 로 다시 잰다 | CSS 의 `html { scroll-padding-top: var(--header-real, var(--header-h)) }` 가 쓴다 |
 | 그림 칸 | 인사말의 그림을 칸 열다섯 개로 나눈다 | `.greeting-who img` 를 `span.greeting-pic.has-cells` 로 감싸고 `span.greeting-cell` 15개를 넣는다 | `COLS 3, ROWS 5, STEP 9.2, W 26.4, H 44.8`. 칸마다 `left`, `top`, `background-position`, `--d`, `--cx`, `--cy` |
-| 칸 떨어뜨리기 | 칸 열다섯 개가 화면 전체에서 제자리로 떨어지게 한다 | `aim(items, cols, rows, box, pitch, cell, unit, name)` 이 칸마다 `--tx`, `--ty`, `--from` 과 무작위 차례를 넣는다. 첫 화면 카드는 페이지가 열릴 때, `.greeting-pic` 은 `reveal-in` 이벤트 때 | `.hero-visual` 에 `.is-dropping` 을 1900ms 붙인다. 차례의 이름은 카드 `--drop`, 인사말 `--d` |
+| 칸 떨어뜨리기 | 칸 열다섯 개가 화면 전체에서 제자리로 떨어지게 한다 | `aim(items, cols, rows, box, pitch, cell, unit, name, step, land)` 이 칸마다 `--tx`, `--ty`, `--from` 과 무작위 차례를 넣는다 (처음 자리도 무작위: 화면을 덮은 큰 칸 열다섯 자리를 섞는다). 첫 화면 카드는 페이지가 열릴 때, `.greeting-pic` 은 `reveal-in` 이벤트 때. 칸이 바닥에 닿으면(움직임의 80%) 물결을 낸다: `rings()` 가 고리 둘(`circle.netmap__splash`, `span.greeting-splash`)을 넣고 1100ms 동안 퍼뜨린다. 다 나온 뒤에는 `heroAgain`(4~8초마다), `picAgain`(5~9초마다)이 열다섯 칸 가운데 한두 개의 복사본(`g.netmap__fall`, `.greeting-cell.is-copy`)을 화면 어딘가에서 다시 떨어뜨린다 (`fall()`, 2200ms) | 상수 `WAIT` 150, `LENGTH` 1300, `AGAIN` 2200, 간격 카드 110ms·인사말 90ms: CSS 의 `cell-drop` 규칙과 같아야 한다. `.hero-visual` 에 `.is-dropping` 을 3100ms 붙인다. 차례의 이름은 카드 `--drop`, 인사말 `--d`. 카드의 다시 떨어지기는 7~10초 뒤에 시작하고, 마우스를 올렸거나 `.is-show` 이거나 화면 밖이면 쉰다 |
 | 나타나기 | 화면에 들어오면 밀려 들어오는 효과 | `.reveal-on` 을 `IntersectionObserver` 로 본다. `show(el)` 은 `reveal-in` 이벤트를 낸 뒤 `.is-in` 을 붙인다. `replay(section)` | `.is-in`, `.reveal-reset`. `threshold 0.15` (6절) |
 | 밝게·어둡게 | 밝게·어둡게 바꾸기 | `.theme-toggle`, `<html data-theme>`, `meta[name="color-scheme"]`, `meta[name="theme-color"]` | `data-mode`, `localStorage.theme` |
 | 맨 위로 | 맨 위로 가는 단추 | `button.to-top` 을 `body` 끝에 만든다 | `.is-on` (`scrollY > innerHeight`) |
-| 창문 | 첫 화면 연결 그림: 글자가 없는 빈 칸 열 개는 창문이다 | `.netmap__cells` 바로 뒤에 `g.netmap__peek` 를 넣는다. `pictures`, `passWide`, `passLine`, `pass` | 시작 2000ms, `setInterval(pass, 280)`, `MAX 4`. 한 줄은 3000~7000ms 마다, 큰 그림은 6000~11000ms 마다 |
-| 자리 바꾸기 | 홈 카드의 글자 칸 다섯 개(앱 넷, 회사 하나)가 서로 자리를 바꾼다 | `.netmap__node`, `.netmap__hub` 를 `g.netmap__mover` 로 감싼다. `rect.netmap__seat` 5개. `slide`, `hop`, `cross`, `move`, `tick` | 준비 2000ms (이때 `.netmap` 에 `.is-set` 을 붙인다), 첫 이동은 그 2000ms 뒤, 다음은 3000~5500ms 마다. `data-seat` 0~4 |
-| 기둥 | 홈 카드의 칸 열다섯 개가 기둥처럼 솟았다 꺼진다 | `.netmap__cells` 맨 앞에 옆면과 받침을 넣는다. `.netmap__mover` 안에도 옆면을 넣는다. `rise`, `play`, `single`, `wave`, `dotWave` | `wave` 시작 3200ms, `single` 시작 5200ms. `.is-up` (5절) |
+| 창문 | 첫 화면 연결 그림: 글자가 없는 빈 칸 열 개는 창문이다 | `.netmap__cells` 바로 뒤에 `g.netmap__peek` 를 넣는다. `pictures`, `passWide`, `passLine`, `pass` | 시작 3300ms, `setInterval(pass, 280)`, `MAX 4`. 한 줄은 3000~7000ms 마다, 큰 그림은 6000~11000ms 마다 |
+| 자리 바꾸기 | 홈 카드의 글자 칸 다섯 개(앱 넷, 회사 하나)가 서로 자리를 바꾼다 | `.netmap__node`, `.netmap__hub` 를 `g.netmap__mover` 로 감싼다. `rect.netmap__seat` 5개. `slide`, `hop`, `cross`, `move`, `tick` | 준비 3300ms (이때 `.netmap` 에 `.is-set` 을 붙인다), 첫 이동은 그 2000ms 뒤, 다음은 3000~5500ms 마다. `data-seat` 0~4 |
+| 기둥 | 홈 카드의 칸 열다섯 개가 기둥처럼 솟았다 꺼진다 | `.netmap__cells` 맨 앞에 옆면과 받침을 넣는다. `.netmap__mover` 안에도 옆면을 넣는다. `rise`, `play`, `single`, `wave`, `dotWave` | `wave` 시작 4400ms, `single` 시작 5200ms. `.is-up` (5절) |
 | # 펼치기 | 주소의 # 자리가 접힌 질문이면 펼친다 | `location.hash` 의 `details` | `open` |
 | 이름 보호 | 회사와 제품의 이름은 번역하지 않는다 | 본문 글 속의 `MSong34`, `Levityfi`, `Chumsaidee`, `NativePPT`, `ThaiSweety` 를 `span.notranslate` 로 감싼다 | `translate="no"` |
 | 번역 | 다른 언어로 보기 (자동 번역) | `.footer-translate`, `.footer-translate-pick`, `.lang-pick`, `.footer-translate-note`, `#translate-box`. 안에 "보던 자리"와 "게시판의 글" 묶음이 있다 | `localStorage.translateTo`, `translateBar`, 쿠키 `googtrans`, `sessionStorage` 의 `msong34.boardBack`. `.translate-bar`, `.board-translate.is-floating`, `.board-cover` |
@@ -164,9 +164,9 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 
 | keyframes | 쓰는 규칙 | 길이, 기다림 |
 | --- | --- | --- |
-| `cell-drop` | `.netmap__hub`, `.netmap__node`, `.netmap__cell` (인사말의 `.greeting-cell` 도 쓴다) | 0.65s, `0.15s + --drop × 55ms`, `both`. 보는 사람 쪽에서 떨어진다: `--tx`, `--ty` 만큼 떨어진 자리에서 `--from` 배로 옅게 나타나 0.96 까지 줄었다가 제 크기가 된다. `.netmap.is-set` 이 붙으면 `animation: none` |
+| `cell-drop` | `.netmap__hub`, `.netmap__node`, `.netmap__cell` (인사말의 `.greeting-cell` 도 쓴다) | 1.3s, `0.15s + --drop × 110ms`, `both`. 보는 사람 쪽에서 떨어진다: `--tx`, `--ty` 만큼 떨어진 자리에서 `--from` 배로 옅게 나타나 0.96 까지 줄었다가 제 크기가 된다. `.netmap.is-set` 이 붙으면 `animation: none` |
 | `netmap-mix` | `.netmap__cell--x` (cell-drop 과 함께. `.is-set` 뒤에는 혼자) | 2.6s ease-in-out, `--i × 0.3s`, infinite |
-| `netmap-draw` | `.netmap__link` (`stroke-dasharray: 269`) | 0.6s ease-out, 1.05s |
+| `netmap-draw` | `.netmap__link` (`stroke-dasharray: 269`) | 0.6s ease-out, 2.6s |
 | `netmap-fade` | `.netmap__found` | 0.5s ease-out, 1.8s |
 | `netmap-ripple` | `.netmap__ripple` | 3.2s ease-out infinite. `--late` 는 1.6s |
 | `netmap-pulse` | `.netmap__pulse` | 2.6s linear infinite. 기다림 1.5s, `--b` 1.7s, `--c` 1.9s, `--d` 2.1s. `--late` 는 각각 2.8s, 3s, 3.2s, 3.4s |
@@ -179,7 +179,7 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 | `netmap-pop` | 지금은 쓰지 않는다 (되돌릴 때를 위해 둔다) | — |
 
 - 떨어지는 값은 두 겹이다. CSS 의 기본값: `--drop`, `--cx`, `--cy` 는 글자 칸은 CSS 에(`.netmap__node` 0, `--b` 4, `.netmap__hub` 7, `--c` 10, `--d` 14), 빈 칸은 HTML 의 inline 값에 있다. `--pitch`, `--from` 은 `.netmap` 과 `.greeting-pic` 에 있다. 그 위에 main.js 의 '칸 떨어뜨리기' 묶음이 `--tx`, `--ty`, `--from`, `--drop` 을 inline 으로 덮어쓴다: 칸 15개가 처음에 화면 전체를 덮고, 차례와 처음 자리는 무작위다. `--drop-ease` 는 `:root` 에 있다.
-- 떨어지는 동안(1900ms) `.hero-visual.is-dropping` 이 판을 머리글 위로 올리고(`z-index: 60`) 마우스를 받지 않게 한다. 커진 칸이 가로 스크롤을 만들지 않게 `main { overflow-x: clip }` 이 있다 ("── 구획 공통 ──").
+- 떨어지는 동안(3100ms) `.hero-visual.is-dropping` 이 판을 머리글 위로 올리고(`z-index: 60`) 마우스를 받지 않게 한다. 커진 칸이 가로 스크롤을 만들지 않게 `main { overflow-x: clip }` 이 있다 ("── 구획 공통 ──").
 - 마우스 규칙은 `@media (hover: hover) and (prefers-reduced-motion: no-preference)` 의 `.netmap:hover …` 에 있다. 휴대폰 규칙은 바로 아래 `.netmap.is-show …` 에 있다. 두 묶음은 값이 같아야 한다. 두 묶음 모두 `.netmap > :not(.netmap__mark)` 를 `visibility: hidden` 으로, `.netmap__mark` 를 `visible` 로 바꾼다.
 - `autoShow` 의 6400ms 는 점이 찍히는 0.7s 와 그림 두 장(2.7s + 0.3s + 2.7s)이다. CSS 의 시간을 바꾸면 이 값도 바꾼다.
 - 카드의 색 변수(`--card-dot`, `--card-cell`, `--card-hit`, `--aqua`, `--spark`)는 `.netmap` 에 있다. 어두운 화면 값은 그 아래 두 묶음에 있다.
@@ -197,7 +197,7 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 | 첫 화면 `#about` | `.about-intro` | 안쪽 `div.reveal.reveal-down` 0.2s |
 | | `dl.about-goals` | `div.reveal.reveal-down` 0.10s, 0.22s, 0.34s |
 | | `ol.about-rules` | `li.reveal.reveal-left` `--i` 0~2, 0.20s, 0.45s, 0.70s. 넓은 화면에서는 0.15s 로 덮고 3.2s 동안 부채처럼 펼친다 (`(min-width: 768px) and (prefers-reduced-motion: no-preference)`) |
-| 첫 화면 `#greeting` | `.greeting-slot` | `figcaption.reveal.reveal-up` 0.85s, `.greeting-text.reveal.reveal-up` 0.95s, `.greeting-cell`(cell-drop) |
+| 첫 화면 `#greeting` | `.greeting-slot` | `figcaption.reveal.reveal-up` 1.9s, `.greeting-text.reveal.reveal-up` 2.1s, `.greeting-cell`(cell-drop) |
 | 첫 화면 `#history` | `.timeline-wrap` | `.timeline-item.reveal.reveal-down`. 기다림은 `--n` 또는 `--f` 로 CSS 가 계산한다 |
 | APP 목록 | `.biz-head`, 카드의 `li` | `div.reveal.reveal-up`; `article.biz-card.reveal.reveal-left` 0.2s, 0.5s, 0.8s, 1.1s (좁은 화면은 0.1s) |
 | 게시판 | `.board-head` 를 감싼 `div` | `.board-head.reveal.reveal-up` |
@@ -221,7 +221,7 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 - 그림은 가로 3칸, 세로 5칸으로 보인다. 칸 8, 틈 1.2 (칸에서 칸까지 9.2), 그림 자리 26.4 × 44.8 이다.
 - 스크립트가 없을 때: `.greeting-who img` 에 `aspect-ratio: 26.4 / 44.8`, `object-fit: cover` 와 15칸 `mask`(data URI SVG, `-webkit-mask` 와 `mask` 두 줄)가 걸린다.
 - 스크립트가 있을 때: `img` 는 `visibility: hidden` 이 되고 칸 15개가 같은 그림의 제 부분을 바탕으로 깐다. 칸의 크기는 `width: 30.303%`, `height: 17.857%`, `background-size: 560% 560%` 다.
-- 떨어지는 규칙: `.js .reveal-on .greeting-cell { opacity: 0 }`, `.js .reveal-on.is-in .greeting-cell { animation: cell-drop 0.65s calc(0.15s + var(--d, 0) * 45ms) both }`. `.is-in` 이 붙기 바로 앞에 '칸 떨어뜨리기' 묶음이 `--tx`, `--ty`, `--from`, `--d` 를 화면에 맞춰 넣는다.
+- 떨어지는 규칙: `.js .reveal-on .greeting-cell { opacity: 0 }`, `.js .reveal-on.is-in .greeting-cell { animation: cell-drop 1.3s calc(0.15s + var(--d, 0) * 90ms) both }`. `.is-in` 이 붙기 바로 앞에 '칸 떨어뜨리기' 묶음이 `--tx`, `--ty`, `--from`, `--d` 를 화면에 맞춰 넣는다.
 - 칸의 수와 크기는 여러 곳에 있다: CSS 의 `mask` 두 줄, CSS 의 `.greeting-cell` 과 `.greeting-pic` 의 `--pitch`, main.js 의 '그림 칸' 묶음의 상수, '칸 떨어뜨리기' 묶음에 적힌 수. 하나를 바꾸면 모두 바꾼다.
 - `.greeting` 은 `176px` 과 나머지의 두 단이다. `.greeting-slot + .greeting-slot` 에 구분선이 있다. 휴대폰(`(max-width: 767.98px)`): `.greeting` 은 한 단(`gap: 16px`)이 된다. `.greeting-who` 는 `grid-template-columns: 88px minmax(0, 1fr)` 로 작은 그림과 이름을 한 줄에 둔다.
 
@@ -245,7 +245,7 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 
 | 클래스 | keyframes | 규칙 |
 | --- | --- | --- |
-| `.mark-dot` | `mark-drop` | `.js .mark-dot`: 0.55s `var(--drop-ease)`, `0.2s + --d × 45ms`, `both`. `--cx`, `--cy` 의 625% 만큼 벌어진 자리에서 `scale(6)` 으로 나타나 제자리로 모인다. `.js .reveal-on:not(.is-in) .mark-dot` 는 `animation: none; fill-opacity: 0` |
+| `.mark-dot` | `mark-drop` | `.js .mark-dot`: 0.9s `var(--drop-ease)`, `0.2s + --d × 70ms`, `both`. `--cx`, `--cy` 의 625% 만큼 벌어진 자리에서 `scale(6)` 으로 나타나 제자리로 모인다. `.js .reveal-on:not(.is-in) .mark-dot` 는 `animation: none; fill-opacity: 0` |
 | `.mark-mix` | `mark-mix` | 2.6s ease-in-out infinite. `--mix-delay` 는 `nth-child(2)` 0.3s, `nth-child(3)` 0.6s. 움직임이 없을 때는 `opacity: 0.72` |
 | `.mark-show`, `.mark-film` | `mark-film` | `(hover: hover) and (prefers-reduced-motion: no-preference)`: `.brand` 와 `.footer-social-item.is-home` 에 마우스나 초점이 오면 보이고 14s 에 −384px 를 민다 |
 | 같은 것 (휴대폰) | `mark-auto`, `mark-film-auto` | `(max-width: 767.98px) and (prefers-reduced-motion: no-preference)`: 21s 마다 저절로. −336px. 바닥글의 것은 `grayscale(1)` |
