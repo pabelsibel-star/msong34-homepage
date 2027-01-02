@@ -1,5 +1,5 @@
 // 언어 고르기 — 영어 페이지(기본 주소)에서만 쓴다.
-// 한국어 브라우저로 들어온 사람은 같은 내용의 한국어 페이지로 보낸다. 그 밖의 언어는 영어를 그대로 본다.
+// 한국어 브라우저로 들어온 사람은 같은 내용의 한국어 페이지로 보낸다. 그 밖의 언어는 영어 페이지를 자동 번역해서 본다 (main.js).
 // 메뉴에서 언어를 직접 고른 사람은 브라우저 언어보다 고른 언어를 따른다
 // (main.js 가 고른 언어를 localStorage 의 'lang' 에 적어 둔다).
 // 한국어 페이지(/ko/…)는 다른 곳으로 보내지 않는다: 그 주소로 온 사람은 한국어를 보려고 온 것이다.
@@ -18,6 +18,12 @@
   // 메뉴에서 고른 언어. 저장소를 막아 둔 브라우저에서는 없는 것으로 본다
   var chosen = null;
   try { chosen = window.localStorage.getItem('lang'); } catch (e) {}
+
+  // 다른 언어로 자동 번역하고 있으면 보내지 않는다. 번역은 영어 페이지를 바탕으로 한다 (main.js 의 "다른 언어로 보기"):
+  // 회사 이름이 한국어 이름(엠송삼사)이 아니라 영어 이름(MSong34)으로 나오게 하려는 것이다
+  var translateTo = null;
+  try { translateTo = window.localStorage.getItem('translateTo'); } catch (e) {}
+  if (translateTo && translateTo !== 'off') return;
 
   // 브라우저가 가장 먼저 원하는 언어 하나만 본다 (예: ko-KR, en-US)
   var first = (navigator.languages && navigator.languages[0]) || navigator.language || '';

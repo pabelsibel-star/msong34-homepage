@@ -1049,7 +1049,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // 게시판에 방문자가 쓴 글도 함께 번역한다. 그래서 원래 언어를 정하지 않고 Google 이 알아보게 한다(auto):
 // 영어 페이지에 한국어로 쓴 글이 있어도 그 글까지 번역된다.
 // 켜지는 때는 둘이다.
-//   1) 방문자가 바닥글의 "다른 언어로 보기"를 누르고, 그 오른쪽에 나오는 칸에서 언어를 고른 때. 고른 언어를 기억한다 (localStorage 의 translateTo).
+//   1) 방문자가 머리글의 언어 칸에서, 또는 바닥글의 "다른 언어로 보기"를 누르고 그 오른쪽에 나오는 칸에서 언어를 고른 때.
+//      고른 언어를 기억한다 (localStorage 의 translateTo).
 //   2) 브라우저 언어가 한국어도 영어도 아닌 때. 묻지 않고 그 언어로 번역하고, 화면 아래의 띠로 알린다.
 // 끄는 곳: 번역하는 동안 바닥글의 단추가 "원문 보기"로 바뀐다. 끈 것도 기억해서(translateTo 가 off) 다시 자동으로 번역하지 않는다.
 // Google 번역은 googtrans 쿠키(/원래 언어/바꿀 언어)를 보고, 스크립트를 읽자마자 번역한다. 그래서 켤 때 이 쿠키를 적는다.
@@ -1057,6 +1058,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (function () {
   var button = document.querySelector('.footer-translate');
   var pick = document.querySelector('.footer-translate-pick');
+  var top = document.querySelector('.lang-pick');   // 머리글의 언어 칸. 모든 언어가 들어 있고, 지금 보는 언어를 보여 준다
   var note = document.querySelector('.footer-translate-note');
   var box = document.getElementById('translate-box');
   if (!button || !pick || !note || !box) return;
@@ -1088,22 +1090,32 @@ document.getElementById('year').textContent = new Date().getFullYear();
     document.cookie = body;
     document.cookie = body + '; domain=.' + location.hostname;
   }
-  // 단추의 글과 고르기 칸을 지금 상태에 맞춘다
+  // 목록에 없는 언어(브라우저 언어)면 그 언어의 이름으로 한 줄을 더한다
+  function addOption(select, to) {
+    if (select.querySelector('option[value="' + to + '"]')) return;
+    // 바닥글의 칸에 있는 이름을 먼저 쓴다. 없으면 브라우저가 아는 그 언어의 이름을 쓴다
+    var known = pick.querySelector('option[value="' + to + '"]');
+    var name = known ? known.textContent : to;
+    if (!known) {
+      try { name = new Intl.DisplayNames([to], { type: 'language' }).of(to) || to; } catch (err) {}
+    }
+    var option = document.createElement('option');
+    option.value = to;
+    option.lang = to;
+    option.textContent = name;
+    select.appendChild(option);
+  }
+  // 단추의 글과 두 고르기 칸을 지금 상태에 맞춘다. to 가 비면 번역하지 않는 상태다
   function showState(to) {
     button.textContent = to ? onLabel : offLabel;
-    if (!to) { pick.value = ''; return; }
-    if (!pick.querySelector('option[value="' + to + '"]')) {
-      // 목록에 없는 언어(브라우저 언어)면 그 언어의 이름으로 한 줄을 더한다
-      var name = to;
-      try { name = new Intl.DisplayNames([to], { type: 'language' }).of(to) || to; } catch (err) {}
-      var option = document.createElement('option');
-      option.value = to;
-      option.lang = to;
-      option.textContent = name;
-      pick.appendChild(option);
+    // 바닥글의 칸도 머리글의 칸과 같은 언어를 보여 준다
+    if (to) addOption(pick, to);
+    if (top) {
+      if (to) addOption(top, to);
+      top.value = to || pageLang;
     }
-    pick.value = to;
-    pick.hidden = false;
+    pick.value = to || pageLang;
+    if (to) pick.hidden = false;
   }
   function fail() {
     note.hidden = false;
@@ -1125,6 +1137,16 @@ document.getElementById('year').textContent = new Date().getFullYear();
     document.head.appendChild(script);
   }
 
+  // 번역은 영어 페이지를 바탕으로 한다: 회사 이름이 한국어 이름(엠송삼사)이 아니라 영어 이름(MSong34)으로 나온다.
+  // 한국어 페이지에 있으면 같은 내용의 영어 페이지로 간다 (글 번호와 보던 위치는 그대로). 갔으면 true.
+  // 영어 페이지의 lang.js 는 번역하는 동안에는 한국어 페이지로 되돌려 보내지 않는다
+  function toEnglish() {
+    var other = document.querySelector('.lang-switch');
+    if (pageLang !== 'ko' || !other) return false;
+    location.replace(other.href + location.search + location.hash);
+    return true;
+  }
+
   // 번역을 끄고 원문으로 돌아간다
   function turnOff() {
     save('off');
@@ -1139,14 +1161,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
     if (!pick.hidden) pick.focus();
   });
 
-  pick.addEventListener('change', function () {
-    var to = pick.value;
+  // 언어를 골랐을 때. 머리글의 칸과 바닥글의 칸이 함께 쓴다
+  function choose(to) {
     if (!to) return;
     var other = document.querySelector('.lang-switch');
     if (to === pageLang) {
-      // 이 페이지의 언어를 골랐다: 번역하지 않는다
+      // 이 페이지의 언어를 골랐다: 번역하고 있었으면 끈다
       if (current()) turnOff();
-      else { save('off'); pick.value = ''; pick.hidden = true; }
+      else { showState(''); pick.hidden = true; }
       return;
     }
     if (other && to === other.getAttribute('hreflang')) {
@@ -1154,26 +1176,39 @@ document.getElementById('year').textContent = new Date().getFullYear();
       save('off');
       setCookie('');
       try { window.localStorage.setItem('lang', to); } catch (err) {}
-      location.href = other.href;
+      // 글 번호(?id=3)와 보던 위치(#about)는 그대로 가져간다
+      location.href = other.href + location.search + location.hash;
       return;
     }
     save(to);
     setCookie(to);
+    // 번역은 영어 페이지를 바탕으로 한다. 한국어 페이지에서 골랐으면 같은 내용의 영어 페이지로 가서 번역한다
+    if (toEnglish()) return;
     // 이미 다른 언어로 번역한 화면이면 페이지를 다시 읽어서 새 언어로 번역한다
     if (asked) { location.reload(); return; }
     showState(to);
     if (bar) bar.remove();
     load();
+  }
+  pick.addEventListener('change', function () { choose(pick.value); });
+  if (top) top.addEventListener('change', function () { choose(top.value); });
+  // 바닥글의 한국어·영어 링크를 누르면 번역을 끈다. 끄지 않으면 번역이 먼저 적용되어 언어가 바뀌지 않는다
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest ? e.target.closest('a.lang-switch') : null;
+    if (!link) return;
+    save('off');
+    setCookie('');
   });
 
   var now = current();
+  showState(now);
   if (!now) {
     // 번역하지 않는데 쿠키만 남았으면 지운다
     if (document.cookie.indexOf('googtrans=') > -1) setCookie('');
     return;
   }
   setCookie(now);
-  showState(now);
+  if (toEnglish()) return;
   // 앱의 이름은 번역하지 않는다 (Levityfi 가 다른 글자로 바뀌면 찾을 수 없다)
   Array.prototype.forEach.call(document.querySelectorAll('.biz-card-name, #app-title'), function (one) {
     one.classList.add('notranslate');

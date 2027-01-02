@@ -80,7 +80,9 @@
     (/^zh(-|$)/.test(seenLang) ? (/-(tw|hk|mo|hant)/.test(seenLang) ? 'zh-TW' : 'zh-CN') :
       (googleName[seenLang.split('-')[0]] || seenLang.split('-')[0]));
 
-  // 언어 고르기 칸에 넣는 언어. 이름은 그 언어로 쓴다. 한국어와 영어는 번역하지 않고 직접 쓴 페이지로 보낸다 (main.js)
+  // 언어 고르기 칸에 넣는 언어. 이름은 그 언어로 쓴다. 한국어와 영어는 번역하지 않고 직접 쓴 페이지로 보낸다 (main.js).
+  // 머리글의 언어 칸(.lang-pick)과 바닥글의 칸(.footer-translate-pick)이 함께 쓴다.
+  // 머리글의 한국어·영어 링크(.lang-switch)는 숨겨 두었다: 그 주소를 main.js 가 가져다 쓴다
   var translateList = [
     ['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-CN', '中文 (简体)'], ['zh-TW', '中文 (繁體)'],
     ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'], ['tl', 'Filipino'],
@@ -89,9 +91,18 @@
     ['es', 'Español'], ['pt', 'Português'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'],
     ['nl', 'Nederlands'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['ar', 'العربية'], ['fa', 'فارسی']
   ];
-  var translateOptions = translateList.map(function (one) {
-    return '<option value="' + one[0] + '" lang="' + one[0] + '">' + one[1] + '</option>';
-  }).join('');
+  function optionsOf(list) {
+    return list.map(function (one) {
+      return '<option value="' + one[0] + '" lang="' + one[0] + '">' + one[1] + '</option>';
+    }).join('');
+  }
+  var translateOptions = optionsOf(translateList);
+  // 머리글의 칸에는 기본 다섯 언어만 넣는다: 한국어, 영어, 중국어(간체), 중국어(번체), 일본어. 나머지는 바닥글의 칸에 있다.
+  // 다른 언어로 번역하고 있으면 main.js 가 그 언어를 이 칸에 한 줄 더한다
+  var topLangs = ['ko', 'en', 'zh-CN', 'zh-TW', 'ja'];
+  var translateTopOptions = optionsOf(topLangs.map(function (code) {
+    return translateList.filter(function (one) { return one[0] === code; })[0];
+  }));
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
@@ -259,7 +270,7 @@
             <span class="sr-only" lang="${lang}">${t.langLabel}</span>${h.otherName}
           </a>
           <button class="footer-lang footer-translate" type="button" data-target="${translateTo}" data-on="${t.original}">${t.translate}</button>
-          <select class="footer-translate-pick notranslate" aria-label="${t.pickLabel}" hidden><option value="">${t.choose}</option>${translateOptions}</select>
+          <select class="footer-translate-pick notranslate" aria-label="${t.pickLabel}" hidden>${translateOptions}</select>
           <span class="footer-translate-note" hidden></span>
           <span class="footer-translate-box notranslate" id="translate-box" aria-hidden="true"></span>
         </div>
@@ -352,7 +363,10 @@
           ${showNotice ? item('notice') : ''}
           ${item('community')}
           ${item('inquiry')}
-          <li><a class="lang-switch notranslate" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>
+          <li class="nav-lang">
+            <a class="lang-switch notranslate" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}" hidden>${t.otherName}</a>
+            <select class="lang-pick notranslate" aria-label="${lang === 'ko' ? '언어' : 'Language'}">${translateTopOptions}</select>
+          </li>
           <li>
             <button class="theme-toggle" type="button" data-to-dark="${t.toDark}" data-to-light="${t.toLight}">
               <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
