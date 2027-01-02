@@ -175,11 +175,12 @@
   map.addEventListener('mouseenter', shuffleFilm);
 
   // 좁은 화면(767px 까지, 휴대폰)에는 마우스가 없다. 그래서 판이 저절로 넘어간다:
-  // 판을 14초 보인 뒤, 마우스를 올렸을 때의 모습(점 열다섯 개와 앱 그림 두 장)을 6.4초 보이고 판으로 돌아온다. 이것을 되풀이한다.
+  // 판을 14초 보인 뒤, 마우스를 올렸을 때의 모습(점 열다섯 개와 앱 그림 두 장)을 8.4초 보이고 판으로 돌아온다. 이것을 되풀이한다.
   // 판은 전에 7초 보였다: 판을 더 오래 보이게 해 달라고 해서 늘렸다 (칸이 떨어지는 것을 한 번은 볼 수 있는 길이다).
   // 넘어간 동안에는 판에 is-show 가 붙는다 (style.css 에서 .netmap:hover 와 같은 규칙을 쓴다).
   // 마우스가 들어오고 나갈 때의 일(그림 차례 섞기, 점이 솟는 물결)도 같이 돌도록 mouseenter, mouseleave 를 알린다.
-  // 6.4초는 점이 찍히는 0.7초와 그림 두 장(2.7초 + 넘어가는 0.3초 + 2.7초)이다. 그림이 다음 장으로 넘어가기 바로 전에 끝난다.
+  // 8.4초는 점이 찍히는 0.7초와 그림 두 장(3.7초 + 넘어가는 0.3초 + 3.7초)이다. 그림이 다음 장으로 넘어가기 바로 전에 끝난다.
+  // 전에는 6.4초였다 (그림 한 장이 2.7초이던 때). 그림 한 장을 조금 더 오래 보이게 했다: 그 그림의 조각이 떨어지는 것이 보여야 한다.
   // 판이 화면 밖에 있거나 탭이 가려져 있으면 넘어가지 않는다. 화면이 넓어지면 다음 차례부터 쉰다
   var small = window.matchMedia('(max-width: 767.98px)');
   var inView = true;
@@ -206,7 +207,7 @@
     }
     map.classList.add('is-show');
     tell('mouseenter');
-    window.setTimeout(autoHide, 6400);
+    window.setTimeout(autoHide, 8400); // 전에는 6400
   }
   function autoHide() {
     // 점 화면에서 떨어진 것의 파동도 끝난 뒤에 돌아온다
@@ -411,6 +412,9 @@
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
   var EASE = 'cubic-bezier(0.4, 0.1, 0.2, 1)'; // style.css 의 --drop-ease 와 같다
   var WAIT = 150, LENGTH = 1300;               // 첫 칸이 떨어지기까지, 한 칸이 떨어지는 시간 (ms)
+  // 인사말의 사진이 처음 떨어질 때는 조금 더 빠르다: 칸 사이 70ms, 한 칸에 1.05초 (전에는 카드와 같이 90ms, 1.3초였다).
+  // style.css 의 .greeting-cell 규칙과 같아야 한다
+  var PIC_STEP = 70, PIC_LENGTH = 1050;
   var AGAIN = 2200;                            // 다시 떨어지는 칸의 시간 (ms). 끝의 20% 는 제자리에서 사라지는 시간이다
   var ns = 'http://www.w3.org/2000/svg';
   function pick(n) { return Math.floor(Math.random() * n); }
@@ -467,8 +471,10 @@
     if (!copy.animate) { done(); return; }
     var run = copy.animate([
       { opacity: 0, filter: 'blur(' + blur + 'px)', transform: 'translate(' + f.x.toFixed(1) + 'px, ' + f.y.toFixed(1) + 'px) scale(' + f.scale.toFixed(3) + ')', easing: EASE },
-      // 화면을 덮고 있는 동안에는 반쯤 비친다 (밑의 글이 보인다). 바닥에 닿을 때 다 진해진다. 전에는 35% 에서 이미 1 이었다
-      { opacity: 0.5, offset: 0.35 },
+      // 화면을 덮고 있는 동안에는 많이 비친다 (밑의 글이 읽힌다). 바닥에 가까워지면 원래 색이 된다.
+      // 전에는 35% 에서 0.5 였다: 너무 진해서 밑의 글이 가려졌다. 그 전에는 35% 에서 이미 1 이었다. style.css 의 cell-drop 과 같은 값이다
+      { opacity: 0.18, offset: 0.4 },
+      { opacity: 0.4, offset: 0.62 },
       { opacity: 1, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)', offset: 0.8 },
       { opacity: 0, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)' }
     ], { duration: AGAIN, fill: 'both' });
@@ -496,13 +502,40 @@
     var dotView = function () { return map.classList.contains('is-show') || (canHover.matches && map.matches(':hover')); };
     // 칸이 떨어지고 그 파동이 다 지나갈 때를 판에 적어 둔다 (map.dropUntil). 점 표시 묶음의 autoShow 가 이것을 보고,
     // 떨어지는 중에는 화면을 바꾸지 않는다
-    var busy = function (count) {
-      map.dropUntil = Math.max(map.dropUntil || 0, Date.now() + (count - 1) * 450 + AGAIN * 0.8 + 3000);
+    var busy = function (count, wait) {
+      map.dropUntil = Math.max(map.dropUntil || 0, Date.now() + (wait || 0) + (count - 1) * 450 + AGAIN * 0.8 + 3000);
     };
-    // 점 화면에서도 판과 똑같이 떨어진다: 점 하나만 한 파란 네모가 화면의 두 배 크기에서 그 점의 자리로 떨어지고,
-    // 닿으면 둘레의 점들이 들썩인다 (기둥 묶음이 drop-land 의 dot 을 보고 점을 움직인다)
+    // 그림 띠는 0.7초 뒤에 돌기 시작해서 4초에 한 장씩(3.7초 머물고 0.3초에 넘어간다), 16초에 한 바퀴 돈다 (style.css 의 netmap-film).
+    // 그림 띠가 지금 몇 번째 장의 몇 ms 째인가. 돌고 있지 않으면 null
+    var FRAME = 4000;
+    var filmAt = function () {
+      var film = map.querySelector('.netmap__film');
+      var run = film && film.getAnimations ? film.getAnimations()[0] : null;
+      if (!run || run.currentTime == null) return null;
+      var t = Number(run.currentTime) - 700;
+      if (t < 0) return { n: 0, ms: t }; // 아직 점이 찍히는 중이다
+      return { n: Math.floor((t % (FRAME * 4)) / FRAME), ms: t % FRAME };
+    };
+    // 점 화면에 지금 보이는 앱 그림 (그림 띠의 image 하나). 없으면 null
+    var artNow = function () {
+      var frames = map.querySelectorAll('.netmap__film image');
+      if (!frames.length) return null;
+      var at = filmAt();
+      return frames[Math.min(at ? at.n : 0, frames.length - 1)];
+    };
+    var dropId = 0;
+    // 점 화면에서도 판과 똑같이 떨어진다: 점 하나만 한 그림 조각이 화면의 두 배 크기에서 그 점의 자리로 떨어지고,
+    // 닿으면 둘레의 점들이 들썩인다 (기둥 묶음이 drop-land 의 dot 을 보고 점을 움직인다).
+    // 떨어지는 것은 그 자리에 보이는 앱 그림의 조각이다: 색도 무늬도 밑의 그림과 같고, 닿으면 밑의 점과 이어진다.
+    // 그러려면 그림 한 장이 보이는 동안에 다 떨어져야 한다 (떨어져서 사라지기까지 2.2초, 둘이면 2.65초).
+    // 그 장이 나온 지 1초가 넘었으면 다음 장이 나올 때까지 기다렸다가 떨어진다.
+    // 처음에는 파란 네모였다 (그림을 찾지 못하면 지금도 파란 네모가 떨어진다)
     var dropDots = function (count) {
-      busy(count);
+      var at = filmAt();
+      var wait = at && at.ms > 1000 ? FRAME - at.ms + 100 : 0;
+      // 좁은 화면에서 저절로 넘어간 동안에는 기다리지 않는다 (곧 판으로 돌아간다)
+      if (wait && map.classList.contains('is-show')) return;
+      busy(count, wait);
       shuffle(15).slice(0, count).forEach(function (n, j) {
         window.setTimeout(function () {
           var m = map.getBoundingClientRect();
@@ -510,21 +543,37 @@
           var k = m.width / 584, c = n % 5, r = Math.floor(n / 5);
           var wrap = document.createElementNS(ns, 'g');
           wrap.setAttribute('class', 'netmap__fall netmap__fall--dot');
-          var tile = document.createElementNS(ns, 'rect');
+          var hole = document.createElementNS(ns, 'rect');
+          hole.setAttribute('x', c * 120);
+          hole.setAttribute('y', r * 120);
+          hole.setAttribute('width', 104);
+          hole.setAttribute('height', 104);
+          var frame = artNow(), tile = hole;
+          if (frame) {
+            // 그림 전체를 그 점의 자리만 남기고 자른다. 커지는 기준은 그 점의 가운데다
+            // (fill-box 로 두면 잘리기 전의 그림 전체가 기준이 된다)
+            var clip = document.createElementNS(ns, 'clipPath');
+            clip.setAttribute('id', 'netmap-drop-' + (++dropId));
+            clip.appendChild(hole);
+            wrap.appendChild(clip);
+            var picture = frame.cloneNode(false);
+            picture.setAttribute('x', 0);
+            tile = document.createElementNS(ns, 'g');
+            tile.setAttribute('clip-path', 'url(#netmap-drop-' + dropId + ')');
+            tile.style.transformBox = 'view-box';
+            tile.style.transformOrigin = (c * 120 + 52) + 'px ' + (r * 120 + 52) + 'px';
+            tile.appendChild(picture);
+          }
           tile.setAttribute('class', 'netmap__drop');
-          tile.setAttribute('x', c * 120);
-          tile.setAttribute('y', r * 120);
-          tile.setAttribute('width', 104);
-          tile.setAttribute('height', 104);
           wrap.appendChild(tile);
           map.appendChild(wrap);
           var f = from(pick(15), 5, 3, m.left + (c * 120 + 52) * k, m.top + (r * 120 + 52) * k, 104 * k);
           fall(tile, { x: f.x / k, y: f.y / k, scale: f.scale }, 0.5, function () { gone(wrap); });
           window.setTimeout(function () { landed(map, c, r, true); }, AGAIN * 0.8);
-        }, j * 450);
+        }, wait + j * 450);
       });
     };
-    // 점 화면으로 넘어가면 점이 다 찍힌 뒤(1.2초)에 한 번 떨어진다: 마우스를 잠깐만 올려도, 좁은 화면의 6.4초 안에도 볼 수 있다
+    // 점 화면으로 넘어가면 점이 다 찍힌 뒤(1.2초)에 한 번 떨어진다: 마우스를 잠깐만 올려도, 좁은 화면의 8.4초 안에도 볼 수 있다
     var enterTimer = 0;
     map.addEventListener('mouseenter', function () {
       window.clearTimeout(enterTimer);
@@ -540,7 +589,7 @@
       var count = Math.random() < 0.3 ? 2 : 1;
       // 전에는 점 화면인 동안에는 쉬었다 (map.matches(':hover, .is-show') 이면 돌아갔다)
       if (dotView()) {
-        // 좁은 화면에서 저절로 넘어간 동안에는 넘어갈 때의 한 번만 떨어진다 (위): 6.4초 안에 파동까지 끝나야 한다
+        // 좁은 화면에서 저절로 넘어간 동안에는 넘어갈 때의 한 번만 떨어진다 (위): 8.4초 안에 파동까지 끝나야 한다
         if (!map.classList.contains('is-show')) dropDots(count);
         return;
       }
@@ -641,12 +690,12 @@
       var box = pic.getBoundingClientRect();
       if (!box.width) return;
       var k = box.width / 26.4;
-      var last = aim(picItems(pic), 3, 5, box, 9.2 * k, 8 * k, 1, '--d', 90);
+      var last = aim(picItems(pic), 3, 5, box, 9.2 * k, 8 * k, 1, '--d', PIC_STEP);
       // 열다섯 칸이 다 앉으면 마지막 칸의 자리를 가운데로 한 번 들썩인다
       window.clearTimeout(pic.bumpTimer);
-      pic.bumpTimer = window.setTimeout(function () { bump(pic, last); }, WAIT + 14 * 90 + LENGTH + 100);
+      pic.bumpTimer = window.setTimeout(function () { bump(pic, last); }, WAIT + 14 * PIC_STEP + PIC_LENGTH + 100);
       // 다 앉은 뒤부터 가끔 다시 떨어진다
-      pic.dropReady = Date.now() + WAIT + 14 * 90 + LENGTH + 1500;
+      pic.dropReady = Date.now() + WAIT + 14 * PIC_STEP + PIC_LENGTH + 1500;
       if (pics.indexOf(pic) < 0) pics.push(pic);
     });
   });
