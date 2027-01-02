@@ -405,12 +405,14 @@
       face(row.author),
       el('span', { class: 'board-item-main' }, [
         el('span', {
-          class: 'board-item-title' + (row.is_secret ? ' is-secret' : ''),
+          // board-words: 방문자가 쓴 글. "자동 번역" 단추를 누르기 전에는 번역하지 않는다 (main.js)
+          class: 'board-item-title' + (row.is_secret ? ' is-secret' : ' board-words notranslate'),
           text: row.is_secret ? text.secretTitle : shownTitle(row.title)
         }),
         el('span', { class: 'board-item-meta' }, [
-          el('span', { text: row.author }),
-          el('span', { text: formatDate(row.created_at) }),
+          // 글쓴이의 이름은 언제나 번역하지 않는다
+          el('span', { class: 'notranslate', text: row.author }),
+          el('span', { class: 'notranslate', text: formatDate(row.created_at) }),
           isInquiry ? badge(row.answered) : null
         ])
       ])
@@ -846,8 +848,8 @@
       // 목록에서 펼친 글: 글쓴이·날짜·제목은 바로 위의 목록 줄에 있으므로 글만 보인다.
       // 비밀글은 목록 줄에 제목이 없으므로 여기에 제목을 보인다
       article = el('article', { class: 'board-open-post' }, [
-        post.is_secret ? el('h3', { class: 'board-open-title', text: shownTitle(post.title) }) : null,
-        el('p', { class: 'board-body', text: post.body }),
+        post.is_secret ? el('h3', { class: 'board-open-title board-words notranslate', text: shownTitle(post.title) }) : null,
+        el('p', { class: 'board-body board-words notranslate', text: post.body }),
         post.edited_at
           ? el('p', { class: 'board-item-meta' }, [el('span', { text: text.edited + ' ' + formatDate(post.edited_at) })])
           : null
@@ -866,17 +868,17 @@
       el('div', { class: 'board-post-head' }, [
         face(post.author),
         el('div', { class: 'board-post-who' }, [
-          el('p', { class: 'board-post-author', text: post.author }),
+          el('p', { class: 'board-post-author notranslate', text: post.author }),
           el('p', { class: 'board-item-meta' }, [
-            el('span', { text: formatDate(post.created_at) }),
+            el('span', { class: 'notranslate', text: formatDate(post.created_at) }),
             post.edited_at ? el('span', { text: text.edited, title: formatDate(post.edited_at) }) : null,
             post.is_secret ? el('span', { text: text.secretMark }) : null,
             inquiryPost ? badge(!!post.answer) : null
           ])
         ])
       ]),
-      el('h2', { text: shownTitle(post.title) }),
-      el('p', { class: 'board-body', text: post.body })
+      el('h2', { class: 'board-words notranslate', text: shownTitle(post.title) }),
+      el('p', { class: 'board-body board-words notranslate', text: post.body })
     ]);
 
     var answer = null;
@@ -887,10 +889,10 @@
               el('span', { class: 'board-comment-face', 'aria-hidden': 'true', text: 'M' }),
               el('div', { class: 'board-post-who' }, [
                 el('h3', { class: 'board-post-author', text: text.answerTitle }),
-                el('p', { class: 'board-item-meta' }, [el('span', { text: formatDate(post.answered_at) })])
+                el('p', { class: 'board-item-meta' }, [el('span', { class: 'notranslate', text: formatDate(post.answered_at) })])
               ])
             ]),
-            el('p', { class: 'board-body', text: post.answer })
+            el('p', { class: 'board-body board-words notranslate', text: post.answer })
           ])
         : el('p', { class: 'board-noanswer', text: text.noAnswer });
     }
@@ -1154,13 +1156,13 @@
     function commentItem(row) {
       var delButton = el('button', { class: 'board-comment-del', type: 'button', text: text.cDel });
       var meta = el('div', { class: 'board-item-meta' }, [
-        el('span', { class: 'board-comment-author', text: row.author }),
-        el('span', { text: formatDate(row.created_at) }),
+        el('span', { class: 'board-comment-author notranslate', text: row.author }),
+        el('span', { class: 'notranslate', text: formatDate(row.created_at) }),
         delButton
       ]);
       var main = el('div', { class: 'board-comment-main' }, [
         meta,
-        el('p', { class: 'board-comment-body', text: row.body })
+        el('p', { class: 'board-comment-body board-words notranslate', text: row.body })
       ]);
       var item = el('li', {}, [face(row.author), main]);
 

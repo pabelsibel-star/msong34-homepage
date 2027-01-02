@@ -2465,3 +2465,14 @@ a.footer-social-item:hover { color: var(--ink); }
   color: var(--accent-deep);
   text-decoration: underline;
 }
+
+/* 게시판의 "자동 번역" 단추 (main.js 가 제목 아래에 넣는다). 누르면 방문자가 쓴 글을 지금 보는 언어로 번역한다 */
+.board-translate {
+  flex: none;
+  /* 제목 줄의 오른쪽 끝에 둔다. 자리가 없으면 아래 줄로 내려간다 */
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+.board-translate[aria-pressed="true"] { background: var(--mist); }

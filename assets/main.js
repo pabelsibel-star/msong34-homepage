@@ -1054,6 +1054,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 //   2) 브라우저 언어가 한국어도 영어도 아닌 때. 묻지 않고 그 언어로 번역하고, 화면 아래의 띠로 알린다.
 // 끄는 곳: 두 언어 칸에서 한국어나 영어를 고른다. 자동으로 번역한 때에는 화면 아래 띠의 "Show original"로도 끈다.
 // 끈 것도 기억해서(translateTo 가 off) 다시 자동으로 번역하지 않는다.
+// 게시판에 방문자가 쓴 글은 위의 어느 때에도 번역하지 않는다. 게시판의 "자동 번역" 단추를 누른 때에만 번역한다 (아래 "게시판의 글").
 // Google 번역은 googtrans 쿠키(/원래 언어/바꿀 언어)를 보고, 스크립트를 읽자마자 번역한다. 그래서 켤 때 이 쿠키를 적는다.
 // Google 이 만드는 고르기 칸은 쓰지 않는다 (모양을 맞출 수 없다). 보이지 않는 곳(#translate-box)에 둔다.
 (function () {
@@ -1070,6 +1071,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   var target = button.getAttribute('data-target');   // 브라우저 언어. 한국어나 영어면 빈 값
   var asked = false;   // Google 의 스크립트를 이미 불렀는지
   var bar = null;
+  var quiet = false;   // 한국어·영어 페이지에서 게시판의 글만 번역하는 때. 불러오지 못해도 알리지 않는다
 
   function saved() {
     try { return window.localStorage.getItem('translateTo') || ''; } catch (err) { return ''; }
@@ -1121,6 +1123,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     if (to) showPick(true);   // 번역하는 동안에는 칸을 보여 둔다: 무슨 언어인지 보이고, 여기서 끈다
   }
   function fail() {
+    if (quiet) return;
     note.hidden = false;
     note.textContent = failText;
   }
@@ -1203,6 +1206,82 @@ document.getElementById('year').textContent = new Date().getFullYear();
     save('off');
     setCookie('');
   });
+
+  // ── 게시판의 글 ──
+  // 방문자가 쓴 글(제목, 글, 댓글, 답변)은 언어를 바꿔도 번역하지 않는다: board.js 가 그 글에 notranslate 를 붙여 둔다.
+  // 게시판 제목 아래의 "자동 번역" 단추를 누른 때에만, 지금 보는 언어(머리글의 언어 칸에 보이는 언어)로 번역한다.
+  //   한국어·영어 페이지: 그때 Google 의 스크립트를 부른다. 머리글과 바닥글, 게시판의 제목은 번역에서 뺀다 (이미 그 언어다).
+  //   다른 언어로 번역하는 화면: 이미 부른 Google 번역이 글까지 번역한다.
+  // 다시 누르면 페이지를 다시 읽어서 원문으로 돌아간다. 켠 것은 기억하지 않는다.
+  (function () {
+    var board = document.getElementById('board');
+    var head = document.querySelector('.board-head');
+    if (!board || !head || !window.MutationObserver) return;
+    var labels = pageLang === 'ko' ? ['자동 번역', '원문 보기'] : ['Translate posts', 'Show original'];
+    var on = false;
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'btn btn-line board-translate';
+    go.setAttribute('aria-pressed', 'false');
+    go.textContent = labels[0];
+    head.appendChild(go);
+
+    // 글 하나를 번역에 넣는다. 뺐다가 제자리에 다시 넣어야 Google 번역이 새 글로 알아본다
+    function open(one) {
+      var parent = one.parentNode;
+      var next = one.nextSibling;
+      one.classList.remove('notranslate');
+      parent.removeChild(one);
+      parent.insertBefore(one, next);
+    }
+    // 글은 나중에도 그려진다 (다음 쪽, 펼친 글, 새 댓글). 게시판이 바뀔 때마다 다시 본다
+    function sweep() {
+      if (!on) return;
+      Array.prototype.forEach.call(board.querySelectorAll('.board-words.notranslate'), open);
+    }
+    // Google 번역은 처음 번역하고 얼마 지나면 새로 그린 글을 보지 않는다 (나중에 펼친 글, 다음 쪽).
+    // 그래서 게시판에 새 줄이 그려지면 다시 번역하게 한다: Google 의 고르기 칸에서 다른 언어를 골랐다가 곧바로 되돌린다.
+    // 이미 번역한 글은 깜빡이지 않는다. Google 이 번역하며 넣는 font 요소는 새 줄로 치지 않는다 (치면 끝없이 되풀이한다)
+    var timer = null;
+    function again() {
+      var to = current() || (on ? pageLang : '');
+      var combo = document.querySelector('select.goog-te-combo');
+      if (!to || !combo || !combo.querySelector('option[value="' + to + '"]')) return;
+      combo.value = to === 'en' ? 'ko' : 'en';
+      combo.dispatchEvent(new Event('change'));
+      combo.value = to;
+      combo.dispatchEvent(new Event('change'));
+    }
+    new MutationObserver(function (records) {
+      sweep();
+      if (!asked) return;
+      var drawn = records.some(function (one) {
+        return Array.prototype.some.call(one.addedNodes, function (node) {
+          return node.nodeType === 1 && node.tagName !== 'FONT';
+        });
+      });
+      if (!drawn) return;
+      clearTimeout(timer);
+      timer = setTimeout(again, 400);
+    }).observe(board, { childList: true, subtree: true });
+
+    go.addEventListener('click', function () {
+      if (on) { location.reload(); return; }
+      on = true;
+      go.setAttribute('aria-pressed', 'true');
+      go.textContent = labels[1];
+      if (!current()) {
+        // 한국어·영어 페이지: 직접 쓴 글은 Google 에 보내지 않는다. 불러오지 못해도 알리지 않는다 (원문은 그대로 보인다)
+        quiet = true;
+        Array.prototype.forEach.call(document.querySelectorAll('.site-header, .site-footer, .board-head'), function (one) {
+          one.classList.add('notranslate');
+        });
+        setCookie(pageLang);
+      }
+      sweep();
+      load();
+    });
+  })();
 
   var now = current();
   showState(now);
