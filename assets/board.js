@@ -2,6 +2,7 @@
 // 페이지의 <div id="board" data-board="community|inquiry|notice"> 안에 화면을 그린다.
 // 주소로 화면을 고른다:  ./ 목록(검색 포함) · ?id=12 글 보기 · ?write=1 글쓰기
 // 목록에서 글을 누르면 다른 화면으로 가지 않고 그 줄 아래에 글·답변·댓글이 펼쳐진다. ?id=12 는 글의 주소로 바로 들어왔을 때만 쓴다.
+// 펼친 글은 다시 누를 때까지 열려 있다: 다른 글을 펼쳐도 접히지 않는다.
 // 커뮤니티 글 아래에는 댓글이 붙는다. 문의 글에는 관리자가 답변을 단다 (문의 게시판 아래의 "관리자"로 로그인).
 // 공지사항은 로그인한 관리자만 쓰고 고치고 지운다. 손님은 자기 글을 글 비밀번호로 고친다.
 // DB 쪽 규칙은 supabase/boards.sql, supabase/board_replies.sql, supabase/board_edit_notice.sql 에 있다.
@@ -257,11 +258,28 @@
     return node;
   }
 
-  // 목록에서 펼쳐 놓은 글. 없으면 null 이다. 한 번에 한 글만 펼친다 (다른 글을 누르면 먼저 펼친 글은 접힌다).
-  //   box: 글을 그리는 칸 · id: 글 번호 · li, link: 그 글의 목록 줄 · removed: 글을 지운 뒤 목록을 고치는 함수
-  // 글을 그리는 함수들(showPost, drawPost, showLocked, showWrite)은 show() 로 그린다:
-  // 펼친 글이 있으면 그 칸에, 없으면(주소로 바로 연 글, 글쓰기, 목록) 게시판 전체에 그린다.
+  // 목록에서 펼친 글. 여러 글을 함께 펼쳐 둘 수 있다 (다시 누를 때까지 열려 있다).
+  //   box: 글을 그리는 칸 · id: 글 번호 · li, link: 그 글의 목록 줄 · removed: 글을 지운 뒤 목록을 고치는 함수 · open: 아직 펼쳐 있는지
+  // panel 은 "지금 그리고 있는 칸"이다. 글을 그리는 함수들(showPost, drawPost, showLocked, showWrite)은 show() 로 그린다:
+  // panel 이 있으면 그 칸에, null 이면(주소로 바로 연 글, 글쓰기, 목록) 게시판 전체에 그린다.
+  // panel 을 맞추는 곳은 셋이다.
+  //   1) 목록의 줄을 눌러 글을 펼칠 때 (listItem)
+  //   2) 펼친 글 안에서 무엇을 누르거나 적을 때: 아래의 지켜보기가 그 글의 칸으로 맞춘다
+  //   3) DB 의 답이 늦게 왔을 때: 부를 때 잡아 둔 칸(at)이 아직 펼쳐 있으면(alive) 그 칸으로 맞추고 그린다
   var panel = null;
+  var openPanels = [];
+  function alive(at) { return !at || at.open; }
+  ['click', 'submit', 'keydown', 'input', 'change', 'focusin'].forEach(function (type) {
+    root.addEventListener(type, function (e) {
+      var box = e.target.closest ? e.target.closest('.board-open') : null;
+      panel = null;
+      openPanels.forEach(function (one) { if (one.box === box) panel = one; });
+    }, true);
+  });
+  // 칸 이름(id)은 펼친 글마다 달라야 한다: 글 번호를 붙인다
+  function fieldId(name) {
+    return 'bf-' + name + (panel ? '-p' + panel.id : '');
+  }
 
   function show() {
     var box = panel ? panel.box : root;
@@ -272,15 +290,22 @@
     }
   }
 
-  // 펼친 글을 접는다
-  function closePanel() {
-    if (!panel) return;
-    var old = panel;
-    panel = null;
+  // 펼친 글 하나를 접는다
+  function closePanel(old) {
+    if (!old || !old.open) return;
+    old.open = false;
+    openPanels = openPanels.filter(function (one) { return one !== old; });
+    if (panel === old) panel = null;
     closeMini = null;
     old.box.remove();
     old.li.classList.remove('is-open');
     old.link.setAttribute('aria-expanded', 'false');
+  }
+  // 목록을 새로 그릴 때: 펼쳐 놓은 글은 모두 없다
+  function forgetPanels() {
+    openPanels.forEach(function (one) { one.open = false; });
+    openPanels = [];
+    panel = null;
   }
 
   function rpc(name, args) {
@@ -327,7 +352,7 @@
 
   // 글자 칸 하나 (이름표 · 도움말 · 입력 · 오류)
   function field(opts) {
-    var id = 'bf-' + opts.name;
+    var id = fieldId(opts.name);
     var input = el(opts.rows ? 'textarea' : 'input', {
       id: id,
       name: opts.name,
@@ -392,22 +417,21 @@
     ]);
     var li = el('li', { style: '--i:' + i }, [link]);
 
+    var mine = null;   // 이 줄에 펼친 칸
     function toggle() {
-      if (panel && panel.li === li) {
-        closePanel();
+      if (mine && mine.open) {
+        closePanel(mine);
+        mine = null;
         return;
       }
-      // 위쪽에 펼쳐 있던 글이 접히면 목록이 위로 당겨진다. 누른 줄이 화면의 같은 자리에 있게 그만큼 따라 올린다
-      var before = link.getBoundingClientRect().top;
-      closePanel();
-      var moved = link.getBoundingClientRect().top - before;
-      if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
-
+      // 먼저 펼쳐 놓은 글은 그대로 둔다
       var box = el('div', { class: 'board-open', id: boxId });
       li.appendChild(box);
       li.classList.add('is-open');
       link.setAttribute('aria-expanded', 'true');
-      panel = { box: box, id: row.id, li: li, link: link, removed: removed };
+      mine = { box: box, id: row.id, li: li, link: link, removed: removed, open: true };
+      openPanels.push(mine);
+      panel = mine;
       showPost(row.id);
     }
 
@@ -480,7 +504,7 @@
     function draw(query) {
       var mine = ++run;
       stopWatching();
-      panel = null;   // 목록을 새로 그리면 펼쳐 놓은 글도 없다
+      forgetPanels();   // 목록을 새로 그리면 펼쳐 놓은 글도 없다
       var source = postSource(query);
       fill(statusLine(query ? text.searching : text.loading));
 
@@ -615,7 +639,7 @@
       input.focus();
     });
 
-    panel = null;
+    forgetPanels();
     show(
       el('div', { class: 'board-bar' }, [
         form,
@@ -755,20 +779,28 @@
   }
 
   // 관리자가 로그인하거나 로그아웃한 뒤에 화면을 다시 그린다.
-  // 목록에서 펼쳐 놓은 글이 있으면 그 글만 다시 읽는다 (목록은 그대로 둔다). 공지사항은 "공지 쓰기" 단추가 달라지므로 전체를 다시 그린다
+  // 목록에서 펼쳐 놓은 글이 있으면 그 글들만 다시 읽는다 (목록은 그대로 둔다). 공지사항은 "공지 쓰기" 단추가 달라지므로 전체를 다시 그린다
   function refresh() {
-    if (panel && !isNotice) showPost(panel.id);
-    else start();
+    if (!openPanels.length || isNotice) {
+      start();
+      return;
+    }
+    openPanels.slice().forEach(function (one) {
+      panel = one;
+      showPost(one.id);
+    });
+    panel = null;
   }
 
-  // 글을 읽어 와서 그린다. 읽는 동안 그 글을 접었거나 다른 글을 펼쳤으면(panel 이 달라졌으면) 늦게 온 답은 버린다
+  // 글을 읽어 와서 지금의 칸(panel)에 그린다. 읽는 동안 그 글을 접었으면 늦게 온 답은 버린다
   function showPost(id, password) {
     var at = panel;
     if (!password) show(statusLine(text.loading));
     // 로그인한 관리자는 표로 읽는다 (비밀글도 열린다)
     if (isInquiry && adminToken && !password) {
       return rpc('board_read_session', { p_id: id, p_token: adminToken }).then(function (data) {
-        if (panel !== at) return;
+        if (!alive(at)) return;
+        panel = at;
         if (data.status === 'OK') {
           drawPost(id, data.post);
           return;
@@ -779,12 +811,14 @@
         }
         show(backLink(), statusLine(text.notFound, true));
       }).catch(function () {
-        if (panel !== at) return;
+        if (!alive(at)) return;
+        panel = at;
         show(backLink(), statusLine(text.loadFailed, true));
       });
     }
     return rpc('board_read', { p_id: id, p_password: password || null }).then(function (rows) {
-      if (panel !== at) return;
+      if (!alive(at)) return;
+      panel = at;
       var post = rows[0];
       if (!post) {
         show(backLink(), statusLine(text.notFound, true));
@@ -796,7 +830,8 @@
       }
       drawPost(id, post);
     }).catch(function () {
-      if (panel !== at) return;
+      if (!alive(at)) return;
+      panel = at;
       show(backLink(), statusLine(text.loadFailed, true));
     });
   }
@@ -947,10 +982,10 @@
       submit.textContent = text.submitting;
       rpc('board_answer_session', { p_id: id, p_answer: answer, p_token: adminToken }).then(function (result) {
         if (result === 'OK') {
-          if (panel === at) showPost(id);   // 글을 다시 읽어 답변과 답변 시각을 보여 준다
+          if (alive(at)) { panel = at; showPost(id); }   // 글을 다시 읽어 답변과 답변 시각을 보여 준다
         } else if (result === 'EXPIRED') {
           adminExpired();
-          if (panel === at) showPost(id);
+          if (alive(at)) { panel = at; showPost(id); }
         } else {
           failed();
         }
@@ -1049,7 +1084,7 @@
               if (result !== 'EXPIRED') return true;
               adminExpired();
               miniClosed(close);
-              if (panel === at) showPost(id);
+              if (alive(at)) { panel = at; showPost(id); }
               return null;
             })
           : rpc('board_delete', { p_id: id, p_password: pw.input.value });
@@ -1061,7 +1096,7 @@
               return;
             }
             // 목록에서 펼친 글: 화면을 옮기지 않고 그 줄만 목록에서 뺀다
-            if (panel === at) closePanel();
+            closePanel(at);
             at.li.remove();
             at.removed();
             return;
@@ -1175,7 +1210,7 @@
                 if (result !== 'EXPIRED') return true;
                 adminExpired();
                 miniClosed(close);
-                if (panel === at) showPost(postId);
+                if (alive(at)) { panel = at; showPost(postId); }
                 return null;
               })
             : rpc('board_comment_delete', { p_comment_id: row.id, p_password: pw.input.value });
@@ -1227,9 +1262,10 @@
     [author, password].forEach(function (f) { f.wrap.querySelector('.field-error').classList.add('sr-only'); });
 
     // 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 올리지 않는다.
-    var trap = el('input', { id: 'bf-c-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    var trapId = fieldId('c-website');
+    var trap = el('input', { id: trapId, name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
     var trapWrap = el('div', { class: 'field-trap', 'aria-hidden': 'true' }, [
-      el('label', { for: 'bf-c-website', text: 'Leave this field empty' }),
+      el('label', { for: trapId, text: 'Leave this field empty' }),
       trap
     ]);
 
@@ -1370,9 +1406,10 @@
     }
 
     // 사람에게는 보이지 않는 칸. 자동 프로그램이 채우면 올리지 않는다.
-    var trap = el('input', { id: 'bf-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    var trapId = fieldId('website');
+    var trap = el('input', { id: trapId, name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
     var trapWrap = el('div', { class: 'field-trap', 'aria-hidden': 'true' }, [
-      el('label', { for: 'bf-website', text: 'Leave this field empty' }),
+      el('label', { for: trapId, text: 'Leave this field empty' }),
       trap
     ]);
 
@@ -1470,7 +1507,8 @@
         call.then(function (result) {
           if (result === 'OK') {
             leaving = true;
-            if (panel !== at) return;   // 올리는 동안 이 글을 접었다
+            if (!alive(at)) return;   // 올리는 동안 이 글을 접었다
+            panel = at;
             if (!at) window.scrollTo(0, 0);
             // 고친 글을 다시 읽는다. 비밀글은 방금 넣은 비밀번호로 연다
             showPost(editing.id, asAdmin ? null : values.password);
