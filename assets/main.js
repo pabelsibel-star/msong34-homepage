@@ -1032,3 +1032,14 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
   });
 })();
+
+// ── 주소의 # 자리가 접힌 질문이면 펼친다 (예: faq/#security) ───────────────────────────────
+(function () {
+  function openTarget() {
+    var id = location.hash.slice(1);
+    var el = id ? document.getElementById(id) : null;
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
+})();

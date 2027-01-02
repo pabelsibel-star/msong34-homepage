@@ -1,0 +1,7 @@
+# Security contact of msong34.com (RFC 9116)
+# Update "Expires" before that date. See docs/owner-todo.md.
+Contact: mailto:admin@msong34.com
+Expires: 2027-12-31T14:59:59Z
+Preferred-Languages: ko, en
+Canonical: https://msong34.com/.well-known/security.txt
+Policy: https://msong34.com/faq/#security

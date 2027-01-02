@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="../../favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/mark.svg?v=20261231dp" type="image/svg+xml">
+  <link rel="icon" href="../../assets/mark.svg?v=20261231dq" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="../../assets/icon.png">
   <link rel="manifest" href="../../site.webmanifest">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=20261231dp">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261231dq">
 </head>
 <body>
   <!--
@@ -43,7 +43,7 @@
   <a class="skip" href="#main">본문 바로가기</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../../assets/layout.js?v=20261231dp" data-part="header" data-page="privacy"></script>
+  <script src="../../assets/layout.js?v=20261231dq" data-part="header" data-page="privacy"></script>
 
   <main id="main">
     <section class="block" aria-labelledby="doc-title">
@@ -66,8 +66,9 @@
           <li>문의에 답합니다.</li>
         </ul>
 
-        <h2>보관 기간</h2>
+        <h2>보관 기간과 파기</h2>
         <p>글과 댓글은 글쓴이가 지울 때까지 보관합니다. 게시판 운영을 끝내면 모두 지웁니다.</p>
+        <p>글쓴이나 회사가 지운 글과 댓글은 데이터베이스에서 바로 지우며, 지운 뒤에는 되살릴 수 없습니다. 다만 데이터베이스 서비스의 백업에는 그 서비스가 정한 기간 동안 남을 수 있습니다.</p>
 
         <h2>정보를 맡기는 곳</h2>
         <ul>
@@ -77,24 +78,60 @@
         </ul>
         <p>이 서비스들은 운영을 위해 접속 기록(IP 주소 등)을 남길 수 있습니다.</p>
 
+        <h2>국외 보관</h2>
+        <p>게시판의 글과 댓글은 국외에 있는 서버에 저장합니다.</p>
+        <ul>
+          <li>받는 곳: Supabase, Inc. (<a href="https://supabase.com/privacy" target="_blank" rel="noopener">개인정보 안내<span class="sr-only"> (새 창)</span></a>)</li>
+          <li>나라: 일본(도쿄)</li>
+          <li>항목: 이름(별명), 제목, 내용, 암호화한 비밀번호</li>
+          <li>때와 방법: 글이나 댓글을 쓸 때 암호화한 통신(HTTPS)으로 보냅니다.</li>
+          <li>목적과 기간: 게시판의 글을 저장합니다. 글을 지울 때까지 보관합니다.</li>
+          <li>원하지 않으면 글을 쓰지 않으면 됩니다. 이미 쓴 글은 지울 수 있습니다.</li>
+        </ul>
+
+        <h2>만 14세 미만 어린이</h2>
+        <p>게시판은 나이를 묻지 않습니다. 만 14세 미만은 보호자의 동의를 받은 뒤 글을 써 주세요. 보호자가 요청하면 그 어린이가 쓴 글을 지웁니다.</p>
+
+        <h2>안전하게 지키는 방법</h2>
+        <ul>
+          <li>비밀번호는 암호화해서 저장합니다.</li>
+          <li>홈페이지와 데이터베이스 사이의 통신은 암호화합니다(HTTPS).</li>
+          <li>데이터베이스는 회사의 관리자만 다룹니다.</li>
+        </ul>
+
         <h2>브라우저에 저장하는 것</h2>
         <p>쿠키와 방문 분석 도구는 쓰지 않습니다. 고른 언어와 밝게·어둡게 설정만 방문자의 브라우저에 저장합니다.</p>
 
-        <h2>지우기와 문의</h2>
+        <h2>이용자의 권리와 지우기</h2>
         <ul>
-          <li>글과 댓글은 그 글의 화면에서 비밀번호를 넣어 지울 수 있습니다.</li>
+          <li>글과 댓글은 그 글의 화면에서 비밀번호를 넣어 고치거나 지울 수 있습니다.</li>
+          <li>자기 정보를 보여 달라거나, 고치거나, 지우거나, 더 쓰지 말라고 회사에 요청할 수 있습니다. 회사는 요청을 받으면 지체 없이 처리합니다.</li>
           <li>비밀번호를 잊었거나 다른 요청이 있으면 <a href="mailto:admin@msong34.com">admin@msong34.com</a>으로 알려 주세요.</li>
+        </ul>
+
+        <h2>개인정보 보호책임자</h2>
+        <ul>
+          <li>책임자: (주)엠송삼사 대표</li>
+          <li>연락처: <a href="mailto:admin@msong34.com">admin@msong34.com</a></li>
+        </ul>
+        <p>개인정보 침해에 대한 신고나 상담은 아래 기관에서도 할 수 있습니다.</p>
+        <ul>
+          <li>개인정보침해신고센터: privacy.kisa.or.kr, 국번 없이 118</li>
+          <li>개인정보분쟁조정위원회: www.kopico.go.kr, 1833-6972</li>
+          <li>대검찰청: www.spo.go.kr, 국번 없이 1301</li>
+          <li>경찰청: ecrm.police.go.kr, 국번 없이 182</li>
         </ul>
 
         <h2>방침이 바뀔 때</h2>
         <p>이 방침이 바뀌면 이 페이지에 알립니다.</p>
+        <ul><li>2027년 1월 2일: 파기, 국외 보관, 만 14세 미만 어린이, 안전하게 지키는 방법, 이용자의 권리, 개인정보 보호책임자 항목을 더했습니다.</li></ul>
       </div>
     </section>
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="../../assets/layout.js?v=20261231dp" data-part="footer" data-page="privacy"></script>
+  <script src="../../assets/layout.js?v=20261231dq" data-part="footer" data-page="privacy"></script>
 
-  <script src="../../assets/main.js?v=20261231dp"></script>
+  <script src="../../assets/main.js?v=20261231dq"></script>
 </body>
 </html>
