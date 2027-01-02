@@ -810,7 +810,6 @@ html:not([lang="ko"]) .only-ko { display: none; }
 .app-top { padding-bottom: var(--page-top); }
 .app-top ~ .block { padding-block: var(--page-top); }
 .app-back { font-size: 0.875rem; color: var(--ink-soft); }
-.app-back a { text-underline-offset: 4px; }
 .app-back a:hover { color: var(--ink); }
 .app-hero {
   display: grid;
@@ -850,9 +849,22 @@ html:not([lang="ko"]) .only-ko { display: none; }
 .app-facts > div:last-child { border-bottom: 1px solid var(--line); }
 .app-facts dt { font-size: 0.9375rem; color: var(--ink-soft); }
 .app-facts dd { margin: 0; overflow-wrap: anywhere; }
+/* 앱 페이지의 글 링크: 밑줄 없이 기울인 글씨. 색은 그대로. 마우스를 올리거나 키보드로 고르면 밑줄이 나타난다 */
+.app-back a,
 .app-facts a,
 .app-note a,
-.app-top ~ .block .block-body > p a { color: var(--accent-deep); text-underline-offset: 4px; }
+.app-top ~ .block .block-body > p a { font-style: italic; text-decoration: none; text-underline-offset: 4px; }
+.app-facts a,
+.app-note a,
+.app-top ~ .block .block-body > p a { color: var(--accent-deep); }
+.app-back a:hover,
+.app-back a:focus-visible,
+.app-facts a:hover,
+.app-facts a:focus-visible,
+.app-note a:hover,
+.app-note a:focus-visible,
+.app-top ~ .block .block-body > p a:hover,
+.app-top ~ .block .block-body > p a:focus-visible { text-decoration: underline; }
 .app-note { margin-top: 14px; font-size: 0.9375rem; color: var(--ink-soft); }
 
 /* 다른 앱: 세 칸. 칸마다 앱 이름과 종류. 칸 전체가 링크다 */
@@ -1718,13 +1730,15 @@ main > .block:first-child { padding-top: var(--page-top); }
   padding: 2px 4px;
   font: inherit;
   color: var(--ink-soft);
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 4px;
   background: none;
   border: 0;
   cursor: pointer;
 }
-.board-admin-link:hover { color: var(--ink); }
+/* 밑줄은 없다. 마우스를 올리거나 키보드로 고르면 나타난다 */
+.board-admin-link:hover,
+.board-admin-link:focus-visible { color: var(--ink); text-decoration: underline; }
 
 /* 댓글: 커뮤니티 글 아래에 붙는다 (board.js 의 commentsBox) */
 .board-comments { margin-top: 48px; }
