@@ -2,7 +2,7 @@
 
 이 문서는 msong34.com 저장소의 지도다. 작업을 시작할 때 코드를 다시 훑지 말고 이 문서를 먼저 읽는다.
 
-- 기준: 2027-01-03, 버전 `20261231ga`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
+- 기준: 2027-01-03, 버전 `20261231gb`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
 - 줄 번호는 적지 않는다. 파일 이름, 선택자, 함수 이름, 주석 제목, id 로 찾는다. 구조를 바꾸면 이 문서의 그 절도 같이 고친다. 이 문서와 코드가 다르면 코드가 맞다.
 - 빌드 단계는 없다. GitHub Pages 가 저장소를 그대로 올린다. 영어가 기본 주소(`/`)이고 한국어는 `/ko/` 아래에 있다. 이 문서는 코드를 읽고 적었다. 움직임을 브라우저에서 확인한 것은 아니다.
 
@@ -49,7 +49,7 @@
 
 - `data-part` 는 `header` 또는 `footer` 이다. `data-page` 는 머리글과 바닥글에 같은 값을 넣는다. `layout.js` 는 이 값으로 현재 위치 표시와 링크 경로를 정한다.
 - `404.html` 은 `/assets/…` 처럼 `/` 로 시작하는 경로를 쓴다. `<head>` 의 inline 스크립트가 주소와 `localStorage.lang` 을 보고 `<html lang>` 을 정한다.
-- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231ga`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
+- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231gb`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
 - 앱 그림의 `?v=` 는 따로다. `style.css` 의 `.biz-card-top::before` 와 `.is-<앱> .app-art` 두 곳에 `art/levityfi.svg?v=6` 같은 값이 있다. 그림 파일을 바꾸면 두 곳을 같이 올린다. `layout.js` 와 `main.js` 는 앱 그림 주소를 자기 주소(`layout.js` 의 `src`, `style.css` 의 `href`)에서 만든다. 그래서 그 주소에는 사이트 공통 `?v=` 값이 붙는다. CSS 의 주소(`?v=6` 등)와는 다른 주소다.
 - ld+json: 첫 화면은 Organization, 앱 페이지는 BreadcrumbList(쓸 수 있는 앱에는 앱 정보도 있다: Levityfi 는 SoftwareApplication, Chumsaidee 는 WebApplication), 자주 묻는 질문은 FAQPage 다. APP 목록, 게시판, 처리방침, 약관에는 없다.
 
@@ -87,7 +87,7 @@
 | 메뉴 | 모바일 메뉴 열기·닫기 | `.nav-toggle`, `#site-nav`, `.nav-toggle-label`. 메뉴 밖 누름, 스크롤, Esc 에서 닫는다 | `.is-open`, `aria-expanded`. 스크롤 8px 넘으면 닫는다 |
 | 언어 기억 | 메뉴에서 언어를 고르면 기억해 둔다 | `a.lang-switch` 누름 | `localStorage.lang` |
 | 기울이기 | 첫 화면 연결 그림: 마우스 위치에 맞춰 기울인다 | `.hero` 의 `pointermove`, `.netmap` | `--tilt-y` = x × 44deg, `--tilt-x` = −y × 36deg. `(hover: hover) and (pointer: fine)` 에서만 |
-| 점 표시 | 첫 화면 연결 그림: 마우스를 올리면 판이 사라지고 | `.netmap` 끝에 `g.netmap__mark` 를 붙인다. `.brand .brand-mark` 에서 점의 자리와 진하기를 읽는다. `shuffleFilm`, `autoShow` | `W 584, H 344, SIZE 104, STEP 120`. `(max-width: 767.98px)` 에서 `.is-show` 를 6400ms 붙이고 7000ms 쉰다. 첫 시작 6000ms, 조건이 안 맞으면 1500ms 뒤 재시도 |
+| 점 표시 | 첫 화면 연결 그림: 마우스를 올리면 판이 사라지고 | `.netmap` 끝에 `g.netmap__mark` 를 붙인다. `.brand .brand-mark` 에서 점의 자리와 진하기를 읽는다. `shuffleFilm`, `autoShow` | `W 584, H 344, SIZE 104, STEP 120`. `(max-width: 767.98px)` 에서 `.is-show` 를 6400ms 붙이고 14000ms 쉰다 (2027-01-03 까지는 7000ms). 첫 시작 12000ms, 조건이 안 맞으면 1500ms 뒤 재시도 |
 | 흐르는 줄 | 사업분야 카드: 옆으로 천천히 흐르며 | `.biz-cards` 를 `div.biz-marquee` 로 감싼다. 카드를 복사한다 | `li.is-copy`, `.is-dragging`, `--page-w`. `SPEED 30`px/초, 끌기 기준 4px. 조건 `flows` 는 CSS 와 같아야 한다 |
 | 머리글 높이 | 메뉴나 회사 표시를 눌러 구획으로 갈 때 | `.site-header` 의 `clientHeight` 를 `<html>` 의 `--header-real` 에 넣는다. `ResizeObserver` 로 다시 잰다 | CSS 의 `html { scroll-padding-top: var(--header-real, var(--header-h)) }` 가 쓴다 |
 | 그림 칸 | 인사말의 그림을 칸 열다섯 개로 나눈다 | `.greeting-who img` 를 `span.greeting-pic.has-cells` 로 감싸고 `span.greeting-cell` 15개를 넣는다 | `COLS 3, ROWS 5, STEP 9.2, W 26.4, H 44.8`. 칸마다 `left`, `top`, `background-position`, `--d`, `--cx`, `--cy` |

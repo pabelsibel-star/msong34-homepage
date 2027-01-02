@@ -175,7 +175,8 @@
   map.addEventListener('mouseenter', shuffleFilm);
 
   // 좁은 화면(767px 까지, 휴대폰)에는 마우스가 없다. 그래서 판이 저절로 넘어간다:
-  // 판을 7초 보인 뒤, 마우스를 올렸을 때의 모습(점 열다섯 개와 앱 그림 두 장)을 6.4초 보이고 판으로 돌아온다. 이것을 되풀이한다.
+  // 판을 14초 보인 뒤, 마우스를 올렸을 때의 모습(점 열다섯 개와 앱 그림 두 장)을 6.4초 보이고 판으로 돌아온다. 이것을 되풀이한다.
+  // 판은 전에 7초 보였다: 판을 더 오래 보이게 해 달라고 해서 늘렸다 (칸이 떨어지는 것을 한 번은 볼 수 있는 길이다).
   // 넘어간 동안에는 판에 is-show 가 붙는다 (style.css 에서 .netmap:hover 와 같은 규칙을 쓴다).
   // 마우스가 들어오고 나갈 때의 일(그림 차례 섞기, 점이 솟는 물결)도 같이 돌도록 mouseenter, mouseleave 를 알린다.
   // 6.4초는 점이 찍히는 0.7초와 그림 두 장(2.7초 + 넘어가는 0.3초 + 2.7초)이다. 그림이 다음 장으로 넘어가기 바로 전에 끝난다.
@@ -202,11 +203,11 @@
     window.setTimeout(function () {
       map.classList.remove('is-show');
       tell('mouseleave');
-      window.setTimeout(autoShow, 7000);
+      window.setTimeout(autoShow, 14000); // 전에는 7000
     }, 6400);
   }
-  // 판이 다 나타나고(2초) 지나가는 그림이 몇 번 보인 뒤에 처음 넘어간다
-  window.setTimeout(autoShow, 6000);
+  // 판이 다 나타나고(3.3초) 지나가는 그림이 몇 번 보인 뒤에 처음 넘어간다. 전에는 6000
+  window.setTimeout(autoShow, 12000);
 })();
 
 // 사업분야 카드: 옆으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
