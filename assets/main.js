@@ -415,13 +415,17 @@
     return b.width > 0 && b.bottom > 0 && b.top < window.innerHeight;
   }
   function gone(el) { if (el.parentNode) el.parentNode.removeChild(el); }
-  // 화면을 덮은 큰 칸(cols × rows) 가운데 spot 번째 자리에서 제자리(homeX, homeY: 화면 기준 px)까지의 거리와 처음 크기
+  // 칸 하나가 화면 전체의 두 배 크기에서 시작한다: 모니터든 휴대폰이든 그 화면을 칸 하나가 다 덮고도 남는다 (화면의 긴 쪽의 두 배가 칸의 한 변).
+  // 처음에는 화면 전체만 한 크기였다 (Math.max(vw, vh)). 더 크게 해 달라고 해서 두 배로 했다.
+  // 처음 자리는 화면 한가운데에서 조금 어긋난다: spot 번째 자리(cols × rows) 쪽으로 화면의 15% 까지. 그래서 칸마다 오는 쪽이 다르다.
+  // 제자리(homeX, homeY: 화면 기준 px)까지의 거리와 처음 크기(배)를 돌려준다.
+  // 전에는 화면을 열다섯 칸이 나눠 덮는 크기였다 (size = Math.max(vw / cols, vh / rows), 자리는 그 칸들의 자리): 하나하나는 작았다
   function from(spot, cols, rows, homeX, homeY, cell) {
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    var size = Math.max(vw / cols, vh / rows); // 화면을 다 덮는 칸의 크기
+    var size = Math.max(vw, vh) * 2;
     return {
-      x: vw / 2 + (spot % cols - (cols - 1) / 2) * size - homeX,
-      y: vh / 2 + (Math.floor(spot / cols) - (rows - 1) / 2) * size - homeY,
+      x: vw / 2 + ((spot % cols + 0.5) / cols - 0.5) * vw * 0.3 - homeX,
+      y: vh / 2 + ((Math.floor(spot / cols) + 0.5) / rows - 0.5) * vh * 0.3 - homeY,
       scale: size / cell
     };
   }
@@ -431,7 +435,7 @@
   function aim(items, cols, rows, box, pitch, cell, unit, name, step) {
     var last = null;
     var order = shuffle(items.length);
-    // 처음 자리도 무작위다: 화면을 덮은 큰 칸 열다섯 자리를 섞어서 나눠 준다. 그래서 칸이 화면의 아무 데서나 제자리로 날아든다
+    // 처음 자리도 무작위다: 어긋나는 쪽 열다섯 가지를 섞어서 나눠 준다 (from)
     var spots = shuffle(items.length);
     items.forEach(function (it, i) {
       var f = from(spots[i], cols, rows, box.left + it.c * pitch + cell / 2, box.top + it.r * pitch + cell / 2, cell);
@@ -450,7 +454,8 @@
     if (!copy.animate) { done(); return; }
     var run = copy.animate([
       { opacity: 0, filter: 'blur(' + blur + 'px)', transform: 'translate(' + f.x.toFixed(1) + 'px, ' + f.y.toFixed(1) + 'px) scale(' + f.scale.toFixed(3) + ')', easing: EASE },
-      { opacity: 1, offset: 0.35 },
+      // 화면을 덮고 있는 동안에는 반쯤 비친다 (밑의 글이 보인다). 바닥에 닿을 때 다 진해진다. 전에는 35% 에서 이미 1 이었다
+      { opacity: 0.5, offset: 0.35 },
       { opacity: 1, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)', offset: 0.8 },
       { opacity: 0, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)' }
     ], { duration: AGAIN, fill: 'both' });
@@ -473,7 +478,7 @@
       heroItems.push({ el: el, c: Math.round(box.getAttribute('x') / 120), r: Math.round(box.getAttribute('y') / 120) });
     });
     var heroAgain = function () {
-      window.setTimeout(heroAgain, 4000 + pick(4000));
+      window.setTimeout(heroAgain, 7000 + pick(5000)); // 7~12초마다. 전에는 4~8초마다였다: 조금 더 드물게 해 달라고 했다
       if (document.hidden || map.matches(':hover, .is-show') || !inView(map)) return;
       // 열에 일곱은 하나, 셋은 둘
       shuffle(heroItems.length).slice(0, Math.random() < 0.3 ? 2 : 1).forEach(function (n, j) {
@@ -493,7 +498,7 @@
           wrap.appendChild(copy);
           map.appendChild(wrap);
           var f = from(pick(15), 5, 3, homeX, homeY, 104 * k);
-          fall(copy, { x: f.x / k, y: f.y / k, scale: f.scale }, 2.4, function () { gone(wrap); });
+          fall(copy, { x: f.x / k, y: f.y / k, scale: f.scale }, 0.5, function () { gone(wrap); });
           // 바닥에 닿는 때는 움직임의 80% 다 (그 뒤는 제자리에서 사라지는 시간)
           window.setTimeout(function () { landed(map, Math.round((atX - 52) / 120), Math.round((atY - 52) / 120)); }, AGAIN * 0.8);
         }, j * 450);
@@ -597,7 +602,7 @@
         copy.style.animation = 'none';
         pic.appendChild(copy);
         var f = from(pick(15), 3, 5, b.left + b.width / 2, b.top + b.height / 2, b.width);
-        fall(copy, f, 0.9, function () { gone(copy); });
+        fall(copy, f, 0.22, function () { gone(copy); });
         window.setTimeout(function () { bump(pic, it); }, AGAIN * 0.8);
       }, j * 450);
     });

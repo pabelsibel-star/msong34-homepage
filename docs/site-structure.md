@@ -2,7 +2,7 @@
 
 이 문서는 msong34.com 저장소의 지도다. 작업을 시작할 때 코드를 다시 훑지 말고 이 문서를 먼저 읽는다.
 
-- 기준: 2027-01-03, 버전 `20261231fz`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
+- 기준: 2027-01-03, 버전 `20261231ga`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
 - 줄 번호는 적지 않는다. 파일 이름, 선택자, 함수 이름, 주석 제목, id 로 찾는다. 구조를 바꾸면 이 문서의 그 절도 같이 고친다. 이 문서와 코드가 다르면 코드가 맞다.
 - 빌드 단계는 없다. GitHub Pages 가 저장소를 그대로 올린다. 영어가 기본 주소(`/`)이고 한국어는 `/ko/` 아래에 있다. 이 문서는 코드를 읽고 적었다. 움직임을 브라우저에서 확인한 것은 아니다.
 
@@ -49,7 +49,7 @@
 
 - `data-part` 는 `header` 또는 `footer` 이다. `data-page` 는 머리글과 바닥글에 같은 값을 넣는다. `layout.js` 는 이 값으로 현재 위치 표시와 링크 경로를 정한다.
 - `404.html` 은 `/assets/…` 처럼 `/` 로 시작하는 경로를 쓴다. `<head>` 의 inline 스크립트가 주소와 `localStorage.lang` 을 보고 `<html lang>` 을 정한다.
-- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231fz`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
+- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231ga`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
 - 앱 그림의 `?v=` 는 따로다. `style.css` 의 `.biz-card-top::before` 와 `.is-<앱> .app-art` 두 곳에 `art/levityfi.svg?v=6` 같은 값이 있다. 그림 파일을 바꾸면 두 곳을 같이 올린다. `layout.js` 와 `main.js` 는 앱 그림 주소를 자기 주소(`layout.js` 의 `src`, `style.css` 의 `href`)에서 만든다. 그래서 그 주소에는 사이트 공통 `?v=` 값이 붙는다. CSS 의 주소(`?v=6` 등)와는 다른 주소다.
 - ld+json: 첫 화면은 Organization, 앱 페이지는 BreadcrumbList(쓸 수 있는 앱에는 앱 정보도 있다: Levityfi 는 SoftwareApplication, Chumsaidee 는 WebApplication), 자주 묻는 질문은 FAQPage 다. APP 목록, 게시판, 처리방침, 약관에는 없다.
 
@@ -91,7 +91,7 @@
 | 흐르는 줄 | 사업분야 카드: 옆으로 천천히 흐르며 | `.biz-cards` 를 `div.biz-marquee` 로 감싼다. 카드를 복사한다 | `li.is-copy`, `.is-dragging`, `--page-w`. `SPEED 30`px/초, 끌기 기준 4px. 조건 `flows` 는 CSS 와 같아야 한다 |
 | 머리글 높이 | 메뉴나 회사 표시를 눌러 구획으로 갈 때 | `.site-header` 의 `clientHeight` 를 `<html>` 의 `--header-real` 에 넣는다. `ResizeObserver` 로 다시 잰다 | CSS 의 `html { scroll-padding-top: var(--header-real, var(--header-h)) }` 가 쓴다 |
 | 그림 칸 | 인사말의 그림을 칸 열다섯 개로 나눈다 | `.greeting-who img` 를 `span.greeting-pic.has-cells` 로 감싸고 `span.greeting-cell` 15개를 넣는다 | `COLS 3, ROWS 5, STEP 9.2, W 26.4, H 44.8`. 칸마다 `left`, `top`, `background-position`, `--d`, `--cx`, `--cy` |
-| 칸 떨어뜨리기 | 칸 열다섯 개가 화면 전체에서 제자리로 떨어지게 한다 | `aim(items, cols, rows, box, pitch, cell, unit, name, step)` 이 칸마다 `--tx`, `--ty`, `--from` 과 무작위 차례를 넣는다 (처음 자리도 무작위: 화면을 덮은 큰 칸 열다섯 자리를 섞는다). 첫 화면 카드는 페이지가 열릴 때, `.greeting-pic` 은 `reveal-in` 이벤트 때. 칸이 앉으면 그 자리를 가운데로 둘레의 열네 칸이 들썩인다 (가까운 칸부터 솟았다 꺼진다): 카드는 `landed(map, c, r)` 가 판에 `drop-land` 이벤트를 내고 '기둥' 묶음이 솟게 한다. 인사말 그림은 `bump(pic, at)` 가 칸을 왼쪽 위로 올리고 `box-shadow` 로 옆면을 그린다. 파동은 겹친다: 칸마다 파동(`el.pulses`)의 높이를 더하고(`swell`), 위쪽을 부드럽게 누른다(`tame`, 칸 폭의 24%). 하나일 때 칸 폭의 12%쯤, 둘이 겹치면 15~20%. 파동마다 빠르기(거리 1 에 120~230ms), 솟는 시간(560~840ms), 꺼지는 시간(820~1200ms)이 무작위이고 칸마다 때(±60ms)와 높이(±15%)가 흩어진다. 처음에는 마지막 칸이 앉은 뒤에 한 번만, 다시 떨어지는 칸은 앉을 때마다 한다. 전에 있던 동심원 고리(`rings`, `.netmap__splash`, `.greeting-splash`)는 2027-01-03 에 뺐다. 떨어지는 동안에는 흐릿하다가 닿을 때 또렷해진다 (`filter: blur`, CSS 의 `--blur`: 카드 2.4px, 그림 0.9px. `fall(copy, f, blur, done)` 도 같은 값을 쓴다). 다 나온 뒤에는 `heroAgain`(4~8초마다), `picAgain`(5~9초마다)이 열다섯 칸 가운데 한두 개의 복사본(`g.netmap__fall`, `.greeting-cell.is-copy`)을 화면 어딘가에서 다시 떨어뜨린다 (`fall()`, 2200ms) | 상수 `WAIT` 150, `LENGTH` 1300, `AGAIN` 2200, 간격 카드 110ms·인사말 90ms: CSS 의 `cell-drop` 규칙과 같아야 한다. `.hero-visual` 에 `.is-dropping` 을 3100ms 붙인다. 차례의 이름은 카드 `--drop`, 인사말 `--d`. 카드의 다시 떨어지기는 7~10초 뒤에 시작하고, 마우스를 올렸거나 `.is-show` 이거나 화면 밖이면 쉰다 |
+| 칸 떨어뜨리기 | 칸 열다섯 개가 화면 전체에서 제자리로 떨어지게 한다 | `aim(items, cols, rows, box, pitch, cell, unit, name, step)` 이 칸마다 `--tx`, `--ty`, `--from` 과 무작위 차례를 넣는다 (`from()`: 칸 하나가 화면 전체의 두 배 크기에서 시작한다. 화면의 긴 쪽의 두 배가 칸의 한 변이다. 처음 자리는 화면 한가운데에서 15% 까지 어긋나고 그 쪽은 무작위다. 2027-01-03 까지는 화면을 열다섯 칸이 나눠 덮는 크기였다). 첫 화면 카드는 페이지가 열릴 때, `.greeting-pic` 은 `reveal-in` 이벤트 때. 칸이 앉으면 그 자리를 가운데로 둘레의 열네 칸이 들썩인다 (가까운 칸부터 솟았다 꺼진다): 카드는 `landed(map, c, r)` 가 판에 `drop-land` 이벤트를 내고 '기둥' 묶음이 솟게 한다. 인사말 그림은 `bump(pic, at)` 가 칸을 왼쪽 위로 올리고 `box-shadow` 로 옆면을 그린다. 파동은 겹친다: 칸마다 파동(`el.pulses`)의 높이를 더하고(`swell`), 위쪽을 부드럽게 누른다(`tame`, 칸 폭의 24%). 하나일 때 칸 폭의 12%쯤, 둘이 겹치면 15~20%. 파동마다 빠르기(거리 1 에 120~230ms), 솟는 시간(560~840ms), 꺼지는 시간(820~1200ms)이 무작위이고 칸마다 때(±60ms)와 높이(±15%)가 흩어진다. 처음에는 마지막 칸이 앉은 뒤에 한 번만, 다시 떨어지는 칸은 앉을 때마다 한다. 전에 있던 동심원 고리(`rings`, `.netmap__splash`, `.greeting-splash`)는 2027-01-03 에 뺐다. 떨어지는 동안에는 흐릿하다가 닿을 때 또렷해진다 (`filter: blur`, CSS 의 `--blur`: 카드 0.5px, 그림 0.22px. `fall(copy, f, blur, done)` 도 같은 값을 쓴다). 다 나온 뒤에는 `heroAgain`(7~12초마다), `picAgain`(5~9초마다)이 열다섯 칸 가운데 한두 개의 복사본(`g.netmap__fall`, `.greeting-cell.is-copy`)을 화면 어딘가에서 다시 떨어뜨린다 (`fall()`, 2200ms) | 상수 `WAIT` 150, `LENGTH` 1300, `AGAIN` 2200, 간격 카드 110ms·인사말 90ms: CSS 의 `cell-drop` 규칙과 같아야 한다. `.hero-visual` 에 `.is-dropping` 을 3100ms 붙인다. 차례의 이름은 카드 `--drop`, 인사말 `--d`. 카드의 다시 떨어지기는 7~10초 뒤에 시작하고, 마우스를 올렸거나 `.is-show` 이거나 화면 밖이면 쉰다 |
 | 나타나기 | 화면에 들어오면 밀려 들어오는 효과 | `.reveal-on` 을 `IntersectionObserver` 로 본다. `show(el)` 은 `reveal-in` 이벤트를 낸 뒤 `.is-in` 을 붙인다. `replay(section)` | `.is-in`, `.reveal-reset`. `threshold 0.15` (6절) |
 | 밝게·어둡게 | 밝게·어둡게 바꾸기 | `.theme-toggle`, `<html data-theme>`, `meta[name="color-scheme"]`, `meta[name="theme-color"]` | `data-mode`, `localStorage.theme` |
 | 맨 위로 | 맨 위로 가는 단추 | `button.to-top` 을 `body` 끝에 만든다 | `.is-on` (`scrollY > innerHeight`) |

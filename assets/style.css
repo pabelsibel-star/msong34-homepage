@@ -681,15 +681,17 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
  * 떨어지는 동안에는 흐릿하다: 눈앞에 있을 때 가장 흐리고, 바닥에 가까워질수록 또렷해져서 닿을 때는 선명하다 (--blur).
  *   --cx, --cy: 판의 가운데에서 그 칸까지의 칸 수 (가로, 세로). 첫 화면 카드는 -2~2, -1~1. 인사말 그림은 -1~1, -2~2.
  *   --pitch: 칸에서 칸까지의 거리 ÷ 칸의 크기 (카드 120/104, 인사말 그림 9.2/8)
- *   --from: 처음 크기 (배). 판이 화면을 덮을 만큼으로 잡는다
+ *   --from: 처음 크기 (배). 칸 하나가 화면 전체의 두 배가 되게 잡는다 (main.js 의 from)
  * 칸은 제 가운데를 기준으로 커지므로, 벌어진 만큼은 translate 로 옮긴다 (% 는 칸의 크기가 기준이다: SVG 의 칸은 transform-box: fill-box).
  * 커진 칸이 화면 밖으로 나가도 가로 스크롤이 생기지 않게 main 이 가로로 넘치는 것을 자른다 (main 의 overflow-x: clip).
  * 첫 화면 카드의 칸 열다섯 개와 인사말 그림의 칸 열다섯 개가 함께 쓴다.
  * 처음에는 화면의 위에서 아래로 내려왔다 (translateY(-70%) 에서 제자리로).
  */
-/* --blur: 떨어지기 시작할 때의 흐림. 칸이 커져 있는 만큼 흐림도 같이 커져 보이므로 작은 값을 쓴다 (카드의 칸은 3~5배, 그림의 칸은 열 배쯤) */
-.netmap { --pitch: 1.1538; --from: 3.6; --blur: 2.4px; }
-.greeting-pic { --pitch: 1.15; --from: 3.6; --blur: 0.9px; }
+/* --blur: 떨어지기 시작할 때의 흐림. 칸이 커져 있는 만큼 흐림도 같이 커져 보이므로 작은 값을 쓴다.
+   칸 하나가 화면 전체의 두 배 크기에서 시작한다 (main.js 의 from): 카드의 칸은 서른 배쯤, 그림의 칸은 예순 배쯤. 화면에서는 15px 쯤 흐리다.
+   전에는 2.4px 와 0.9px 였다 (칸이 3~5배, 열 배쯤이던 때) */
+.netmap { --pitch: 1.1538; --from: 3.6; --blur: 0.5px; }
+.greeting-pic { --pitch: 1.15; --from: 3.6; --blur: 0.22px; }
 /* 첫 화면 카드의 칸이 떨어지는 동안(3.1초)에는 머리글 위로도 보인다: 화면 전체를 덮고 있다가 떨어진다. 그동안 마우스는 받지 않는다 (main.js) */
 .hero-visual.is-dropping { position: relative; z-index: 60; pointer-events: none; }
 /* .netmap__fall 은 가끔 다시 떨어지는 칸의 복사본을 담는 묶음이다 (main.js).
@@ -706,8 +708,10 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
       scale(var(--from, 3.6));
     animation-timing-function: var(--drop-ease);
   }
-  40% { opacity: 1; }
+  /* 화면을 덮고 있는 동안에는 조금 비친다. 바닥에 닿을 때 다 진해진다. 전에는 40% 에서 이미 1 이었다 */
+  40% { opacity: 0.7; }
   80% {
+    opacity: 1;
     transform:
       translate(calc(var(--cx, 0) * var(--pitch, 1.15) * -4%), calc(var(--cy, 0) * var(--pitch, 1.15) * -4%))
       scale(0.96);
