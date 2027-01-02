@@ -105,7 +105,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 /* ── 글 링크 ───────────────────────────────
    글 속의 링크는 어디서나 같은 모양이다: 밑줄 없이 기울인 파란 글씨.
    글 링크가 들어가는 자리를 새로 만들면 아래 목록에 그 자리를 더한다 */
-:is(.about-more, .biz-card-go, .board-lead, .board-back, .board-notice-text, .form-note, .faq-lead, .faq-answer, .doc, .app-back, .app-facts, .app-note) a,
+:is(.about-more, .greeting-text, .biz-card-go, .board-lead, .board-back, .board-notice-text, .form-note, .faq-lead, .faq-answer, .doc, .app-back, .app-facts, .app-note) a,
 .app-top ~ .block .block-body > p a {
   font-style: italic;
   color: var(--accent-deep);
@@ -966,17 +966,45 @@ main > .block:first-child { padding-top: var(--page-top); }
 /* 구획 사이의 선: 첫 화면의 회사소개, 인사말, 연혁을 나눈다 */
 .block-line { border-top: 1px solid var(--line); }
 
-/* 회사 소개 글: 큰 첫 문장, 설명, 하는 일(솔루션 넷), 일하는 원칙(셋) */
+/* 회사 소개 글: 큰 첫 문장(회사가 하려는 일), 설명, 숫자 셋, 하는 일(솔루션 넷), 일하는 원칙(셋) */
 .about-lead {
-  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  font-size: clamp(1.5rem, 3.1vw, 2.125rem);
   font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
   color: var(--ink);
   text-wrap: balance;
 }
-.about-intro p + p { margin-top: 8px; }
-.about-intro .about-lead + p { margin-top: 20px; }
+.about-intro p + p { margin-top: 12px; }
+.about-intro .about-lead + p { margin-top: 24px; }
+.about-intro .about-lead ~ p { color: var(--ink-soft); }
+/* 숫자 셋: 위아래에 가는 선, 칸 사이에도 가는 선. 위에 작은 이름, 가운데 큰 숫자, 아래에 설명 */
+.about-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 36px;
+  border-block: 1px solid var(--line);
+}
+.about-facts > div { padding: 20px 20px 22px; border-left: 1px solid var(--line); }
+.about-facts > div:first-child { padding-left: 0; border-left: 0; }
+.about-facts dt { font-size: 0.8125rem; font-weight: 600; color: var(--ink-soft); }
+.about-facts dd {
+  margin: 10px 0 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.about-facts small {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
 .about-intro h3 { margin-top: 48px; }
 .about-work { margin-top: 16px; border-top: 1px solid var(--line); }
 .about-work > div {
@@ -1068,7 +1096,18 @@ main > .block:first-child { padding-top: var(--page-top); }
 /* 인사말의 제목(대표이사 인사말, 기술이사 인사말)은 화면에 보이지 않게 했다 (HTML 의 sr-only). 그래서 첫 문단 위의 틈을 없앤다 */
 .greeting-text h3.sr-only + p { margin-top: 0; }
 .greeting-text p { text-wrap: balance; }
-.greeting-text p + p { margin-top: 8px; }
+.greeting-text p + p { margin-top: 12px; }
+/* 인사말의 첫 문장: 그 사람이 하려는 말을 한 줄로. 왼쪽에 강조 색 선 */
+.greeting-quote {
+  padding-left: 16px;
+  font-size: clamp(1.1875rem, 2vw, 1.4375rem);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  border-left: 3px solid var(--accent);
+}
+.greeting-text .greeting-quote + p { margin-top: 20px; }
+.greeting-quote ~ p { color: var(--ink-soft); }
 /* 쉼표로 나뉘는 구절: 줄이 바뀔 때 구절 중간이 아니라 구절 사이에서 바뀐다 */
 .phrase { display: inline-block; }
 .greeting-name { display: block; font-weight: 600; line-height: 1.4; }
@@ -2224,6 +2263,9 @@ a.footer-social-item:hover { color: var(--ink); }
   /* 인사말: 작은 사진과 이름을 한 줄에, 글은 그 아래 */
   .about-work > div { grid-template-columns: 1fr; gap: 6px; }
   .about-rules { grid-template-columns: 1fr; }
+  .about-facts { grid-template-columns: 1fr; }
+  .about-facts > div { padding: 16px 0; border-left: 0; border-top: 1px solid var(--line); }
+  .about-facts > div:first-child { border-top: 0; }
   .greeting { grid-template-columns: 1fr; gap: 16px; }
   .greeting-who {
     display: grid;
