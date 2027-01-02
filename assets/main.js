@@ -517,19 +517,48 @@
   var pics = [];
   // 그림의 칸 하나가 앉으면 그 자리를 가운데로 둘레의 열네 칸이 들썩인다: 가까운 칸부터 차례로 왼쪽 위로 조금 솟았다 꺼진다.
   // 솟은 만큼 오른쪽 아래에 어두운 옆면(그림자)이 생긴다. 가까울수록 높이 솟는다. 카드의 기둥 물결과 같은 느낌이다
-  var SOFT = 'cubic-bezier(0.42, 0, 0.58, 1)';
+  // 두 칸이 이어서 떨어지면 두 파동이 겹친다: 칸마다 그때 지나가는 파동의 높이를 모두 더하므로, 겹치는 자리는 하나일 때보다 높이 솟는다.
+  // 다만 끝없이 높아지지 않게 위쪽을 눌러 둔다 (tame). 하나일 때 칸 폭의 12%쯤, 둘이 겹치면 20%쯤이다.
+  // 전에는 나중 파동이 앞의 파동을 덮어써서 겹쳐도 높아지지 않았다.
+  // 아래 셋(ease, swell, tame)은 기둥 묶음에도 같은 것이 있다. 고치면 같이 고친다
+  function ease(p) { return p <= 0 ? 0 : p >= 1 ? 1 : (1 - Math.cos(Math.PI * p)) / 2; }   // 천천히 시작해서 천천히 멈춘다
+  // 파동 하나가 t 때 만드는 높이. p 는 { at: 솟기 시작하는 때, h: 높이, up: 솟는 시간, down: 꺼지는 시간 }
+  function swell(p, t) {
+    var d = t - p.at;
+    if (d <= 0 || d >= p.up + p.down) return 0;
+    return p.h * (d < p.up ? ease(d / p.up) : 1 - ease((d - p.up) / p.down));
+  }
+  // 더한 높이를 top 아래로 부드럽게 누른다 (tanh)
+  function tame(sum, top) { var e = Math.exp(2 * sum / top); return top * (e - 1) / (e + 1); }
   function bump(pic, at) {
-    if (document.hidden) return;
+    if (document.hidden || !window.performance) return;
+    var now = window.performance.now();
+    // 퍼지는 모양이 매번 같지 않게 한다 (기둥 묶음의 drop-land 와 같은 값): 파동마다 빠르기와 솟는 시간, 꺼지는 시간을 무작위로 고르고,
+    // 칸마다 때(±60ms)와 높이(±15%)를 조금씩 흩는다. 전에는 언제나 거리 1 에 170ms, 솟기 670ms, 꺼짐 930ms 였다
+    var step = 120 + pick(111), up = 560 + pick(281), down = 820 + pick(381);
     picItems(pic).forEach(function (it) {
-      if ((it.c === at.c && it.r === at.r) || !it.el.animate) return;
+      var el = it.el;
+      if ((it.c === at.c && it.r === at.r) || !el.animate) return;
       var far = Math.sqrt((it.c - at.c) * (it.c - at.c) + (it.r - at.r) * (it.r - at.r));
-      var h = (Math.max(0.04, 0.13 - far * 0.022) * it.el.offsetWidth).toFixed(1);
-      var flat = { transform: 'translate(0px, 0px)', boxShadow: '0px 0px 0px rgba(4, 32, 79, 0.55)', easing: SOFT };
-      it.el.animate([
-        flat,
-        { transform: 'translate(-' + h + 'px, -' + h + 'px)', boxShadow: h + 'px ' + h + 'px 0px rgba(4, 32, 79, 0.55)', offset: 0.42, easing: SOFT },
-        { transform: flat.transform, boxShadow: flat.boxShadow }
-      ], { duration: 1600, delay: Math.round((far - 1) * 170) });
+      var w = el.offsetWidth;
+      // 아직 끝나지 않은 파동에 새 파동을 더한다
+      el.pulses = (el.pulses || []).filter(function (p) { return p.at + p.up + p.down > now; });
+      el.pulses.push({
+        at: now + Math.max(0, Math.round((far - 1) * step + Math.random() * 120 - 60)),
+        h: Math.max(0.045, 0.14 - far * 0.022) * w * (0.85 + Math.random() * 0.3), up: up, down: down
+      });
+      var end = 0;
+      el.pulses.forEach(function (p) { end = Math.max(end, p.at + p.up + p.down); });
+      // 지금부터 마지막 파동이 끝날 때까지를 50ms 마다 잘라 높이를 적는다
+      var total = end - now, n = Math.max(2, Math.ceil(total / 50)), frames = [];
+      for (var i = 0; i <= n; i++) {
+        var sum = 0, t = now + total * i / n;
+        el.pulses.forEach(function (p) { sum += swell(p, t); });
+        var h = (i === n ? 0 : tame(sum, 0.24 * w)).toFixed(2);
+        frames.push({ transform: 'translate(-' + h + 'px, -' + h + 'px)', boxShadow: h + 'px ' + h + 'px 0px rgba(4, 32, 79, 0.55)' });
+      }
+      if (el.bumpRun) el.bumpRun.cancel();
+      el.bumpRun = el.animate(frames, { duration: total });
     });
   }
   function picItems(pic) {
@@ -1247,43 +1276,30 @@
     return null;
   }
 
-  var SOFT = 'cubic-bezier(0.42, 0, 0.58, 1)';   // 천천히 시작해서 천천히 멈춘다
-  var upCount = 0;
+  var upCount = 0;   // 솟아 있는 칸의 수
   // 한 칸이 솟았다가 꺼진다. h 는 높이, up·hold·down 은 솟는 시간·머무는 시간·꺼지는 시간, delay 는 기다렸다 솟는 시간
+  // 솟는 것은 모두 파동으로 적어 두고 더한다 (spot.pulses): 평소의 물결, 하나씩 솟는 칸, 칸이 떨어져 앉을 때의 파동이
+  // 같은 칸에서 만나면 높이가 더해진다. 실제 움직임은 아래의 sway() 가 만든다.
+  // 전에는 칸마다 한 번에 하나만 솟았다 (솟아 있는 칸은 건너뛰었다).
   function rise(spot, h, up, hold, down, delay) {
-    var total = up + hold + down, a = up / total, b = (up + hold) / total;
-    function keys(at) {
-      // 머무는 시간이 없으면 꼭대기에서 멈추지 않고 바로 꺼진다
-      if (!hold) return [{ transform: at(0), easing: SOFT }, { transform: at(h), offset: a, easing: SOFT }, { transform: at(0) }];
-      return [
-        { transform: at(0), easing: SOFT },
-        { transform: at(h), offset: a },
-        { transform: at(h), offset: b, easing: SOFT },
-        { transform: at(0) }
-      ];
+    if (!window.performance) return;
+    var now = window.performance.now();
+    if (!spot.pulses) {
+      spot.pulses = [];
+      spot.up = true;
+      upCount++;
+      if (spot.mover) spot.mover.classList.add('is-up');
     }
-    var timing = { duration: total, delay: delay || 0 };
-    spot.up = true;
-    upCount++;
-    if (spot.mover) spot.mover.classList.add('is-up');
-    spot.tops.forEach(function (top) { top.animate(keys(topAt), timing); });
-    // 옆면은 하나이거나(판의 칸) 둘이다(마우스를 올렸을 때의 점)
-    var run;
-    [].concat(spot.right).forEach(function (part) { part.animate(keys(function (v) { return rightAt(spot.x, spot.y, v); }), timing); });
-    [].concat(spot.bottom).forEach(function (part) { run = part.animate(keys(function (v) { return bottomAt(spot.x, spot.y, v); }), timing); });
-    run.onfinish = run.oncancel = function () {
-      spot.up = false;
-      upCount--;
-      if (spot.mover) spot.mover.classList.remove('is-up');
-    };
+    spot.pulses.push({ at: now + (delay || 0), h: h, up: up, hold: hold || 0, down: down });
+    sway(spot, now);
   }
 
   function pick(n) { return Math.floor(Math.random() * n); }
 
-  // 물결 한 번. kind 는 0 가로줄, 1 세로줄, 2 파도. find 는 자리 이름으로 솟을 것을 찾는 함수다. 걸리는 시간(ms)을 돌려준다
+  // 물결 한 번. kind 는 0 가로줄, 1 세로줄, 2 파도. find 는 자리 이름으로 솟을 것을 찾는 함수다. h 는 높이. 걸리는 시간(ms)을 돌려준다
   var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
   var lastDir = -1;
-  function play(find, kind) {
+  function play(find, kind, h) {
     var list = [], c, r, last = 0;   // list 의 하나는 [자리 이름, 기다리는 시간]
     if (kind === 0) {
       r = pick(3);
@@ -1309,7 +1325,7 @@
     var up = 850, hold = 0, down = 1050;
     list.forEach(function (it) {
       var spot = find(it[0]);
-      if (spot) rise(spot, 11, up, hold, down, it[1]);
+      if (spot) rise(spot, h, up, hold, down, it[1]);
       last = Math.max(last, it[1]);
     });
     return last + up + hold + down;
@@ -1323,7 +1339,7 @@
     if (resting() || upCount > 2) return;
     if (!movers) findMovers();
     var one = spotAt(pick(5) + ',' + pick(3));
-    if (one) rise(one, 9 + pick(4), 800, 150 + pick(400), 1000, 0);
+    if (one) rise(one, (9 + pick(4)) / 2, 800, 150 + pick(400), 1000, 0);   // 전에는 9~12. 절반으로 낮췄다
   }
 
   // 물결: 가로줄, 세로줄, 파도를 차례로 한다.
@@ -1335,26 +1351,89 @@
       return;
     }
     if (!movers) findMovers();
-    var total = play(spotAt, turn++ % 3);
+    // 높이 5.5: 전에는 11. 잔잔하게 깔리고, 칸이 떨어져 앉을 때의 파동(11~18)이 그 위로 도드라진다
+    var total = play(spotAt, turn++ % 3, 5.5);
     window.setTimeout(wave, total + 200 + pick(400));
   }
 
   // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
-  window.setTimeout(wave, 4400); // 전에는 3200. 칸이 다 내려앉은 뒤에 시작한다
-  window.setTimeout(single, 5200);
+  // 평소의 물결은 껐다 (2027-01-03): 판은 가만히 있고, 칸이 떨어져 앉을 때만 그 자리에서 파동이 퍼진다 (아래의 drop-land).
+  // 다시 켜려면 EVERYDAY 를 true 로 한다. 코드는 지우지 않았다
+  var EVERYDAY = false;
+  if (EVERYDAY) {
+    window.setTimeout(wave, 4400); // 전에는 3200. 칸이 다 내려앉은 뒤에 시작한다
+    window.setTimeout(single, 5200);
+  }
 
   // 칸 하나가 떨어져 앉으면 (위의 칸 떨어뜨리기 묶음이 판에 drop-land 를 낸다) 그 자리를 가운데로 둘레의 열네 칸이 들썩인다:
-  // 가까운 칸부터 먼 칸으로 차례로 솟았다 꺼진다 (거리 1 에 170ms). 가까울수록 높이 솟는다 (높이 11 에서 5 까지).
-  // 가운데 칸(떨어진 칸)은 솟지 않는다. 이미 솟아 있는 칸과 자리를 바꾸는 중의 글자 칸은 건너뛴다
+  // 가까운 칸부터 먼 칸으로 차례로 솟았다 꺼진다. 가까울수록 높이 솟는다 (높이 11 쯤에서 5 쯤까지). 빠르기와 시간은 파동마다 다르다 (아래).
+  // 가운데 칸(떨어진 칸)은 솟지 않는다.
+  // 파동은 겹친다: 칸마다 그때 지나가는 파동의 높이를 모두 더한다. 두 칸이 이어서 떨어지면 두 파동이 만나는 자리가,
+  // 평소의 물결이 지나가는 중에 칸이 떨어지면 그 물결과 만나는 자리가 더 높이 솟는다
+  // (평소의 물결 5 쯤, 떨어진 파동 하나 11 쯤, 둘이 겹치면 18 쯤, 셋이면 21 쯤). 끝없이 높아지지 않게 위쪽을 눌러 둔다 (tame, 24).
+  // 아래 셋(ease, swell, tame)은 칸 떨어뜨리기 묶음에도 같은 것이 있다. 고치면 같이 고친다
+  function ease(p) { return p <= 0 ? 0 : p >= 1 ? 1 : (1 - Math.cos(Math.PI * p)) / 2; }   // 천천히 시작해서 천천히 멈춘다
+  // 파동 하나가 t 때 만드는 높이. p 는 { at: 솟기 시작하는 때, h: 높이, up: 솟는 시간, hold: 머무는 시간, down: 꺼지는 시간 }
+  function swell(p, t) {
+    var d = t - p.at, hold = p.hold || 0;
+    if (d <= 0 || d >= p.up + hold + p.down) return 0;
+    if (d < p.up) return p.h * ease(d / p.up);
+    return d < p.up + hold ? p.h : p.h * (1 - ease((d - p.up - hold) / p.down));
+  }
+  function ends(p) { return p.at + p.up + (p.hold || 0) + p.down; }
+  // 더한 높이를 top 아래로 부드럽게 누른다 (tanh)
+  function tame(sum, top) { var e = Math.exp(2 * sum / top); return top * (e - 1) / (e + 1); }
+  // 그 자리에 지금 앉아 있는 것 (솟아 있어도 돌려준다)
+  function anyAt(name) {
+    if (spots[name]) return spots[name];
+    var seat = SEATS.indexOf(name);
+    if (seat < 0 || !movers) return null;
+    for (var i = 0; i < movers.length; i++) {
+      if (movers[i].mover.getAttribute('data-seat') === String(seat)) return movers[i];
+    }
+    return null;
+  }
+  // 칸 하나를 그 칸의 파동들(spot.pulses)을 더한 높이로 움직인다. 파동이 더해질 때마다 지금부터의 움직임을 다시 적는다 (50ms 마다 자른다).
+  // 옆면은 하나이거나(판의 칸) 둘이다(마우스를 올렸을 때의 점)
+  function sway(spot, now) {
+    var end = 0;
+    spot.pulses = spot.pulses.filter(function (p) { return ends(p) > now; });
+    spot.pulses.forEach(function (p) { end = Math.max(end, ends(p)); });
+    var total = end - now, n = Math.max(2, Math.ceil(total / 50)), hs = [];
+    for (var i = 0; i <= n; i++) {
+      var sum = 0, t = now + total * i / n;
+      spot.pulses.forEach(function (p) { sum += swell(p, t); });
+      hs.push(i === n ? 0 : tame(sum, 24));
+    }
+    function keys(at) { return hs.map(function (h) { return { transform: at(h) }; }); }
+    (spot.runs || []).forEach(function (run) { run.onfinish = run.oncancel = null; run.cancel(); });
+    var timing = { duration: total }, runs = [];
+    spot.tops.forEach(function (top) { runs.push(top.animate(keys(topAt), timing)); });
+    [].concat(spot.right).forEach(function (part) { runs.push(part.animate(keys(function (v) { return rightAt(spot.x, spot.y, v); }), timing)); });
+    [].concat(spot.bottom).forEach(function (part) { runs.push(part.animate(keys(function (v) { return bottomAt(spot.x, spot.y, v); }), timing)); });
+    spot.runs = runs;
+    runs[runs.length - 1].onfinish = runs[runs.length - 1].oncancel = function () {
+      spot.pulses = spot.runs = null;
+      spot.up = false;
+      upCount--;
+      if (spot.mover) spot.mover.classList.remove('is-up');
+    };
+  }
   map.addEventListener('drop-land', function (e) {
     if (resting() || !e.detail) return;
     if (!movers) findMovers();
+    // 퍼지는 모양이 매번 같지 않게 한다: 파동마다 퍼지는 빠르기(거리 1 에 120~230ms)와 솟는 시간(560~840ms), 꺼지는 시간(820~1200ms)을
+    // 무작위로 고르고, 칸마다 때(±60ms)와 높이(±15%)를 조금씩 흩는다. 전에는 언제나 거리 1 에 170ms, 솟기 700ms, 꺼짐 1000ms 였다
+    var step = 120 + pick(111), up = 560 + pick(281), down = 820 + pick(381);
     for (var r = 0; r < 3; r++) {
       for (var c = 0; c < 5; c++) {
         if (c === e.detail.c && r === e.detail.r) continue;
         var far = Math.sqrt((c - e.detail.c) * (c - e.detail.c) + (r - e.detail.r) * (r - e.detail.r));
-        var spot = spotAt(c + ',' + r);
-        if (spot) rise(spot, Math.max(5, 13 - far * 2), 700, 0, 1000, Math.round((far - 1) * 170));
+        var spot = anyAt(c + ',' + r);
+        // 자리를 바꾸는 중의 글자 칸은 건너뛴다. 이미 솟아 있는 칸에는 높이를 더한다
+        if (!spot || (!spot.pulses && spot.mover && moving())) continue;
+        rise(spot, Math.max(5, 14 - far * 2) * (0.85 + Math.random() * 0.3), up, 0, down,
+          Math.max(0, Math.round((far - 1) * step + Math.random() * 120 - 60)));
       }
     }
   });
@@ -1387,7 +1466,7 @@
   var dotTimer = 0, dotTurn = 0;
   function dotWave() {
     // 파도로 시작한다: 2 파도, 0 가로줄, 1 세로줄
-    var total = play(dotAt, (dotTurn++ + 2) % 3);
+    var total = play(dotAt, (dotTurn++ + 2) % 3, 12);
     dotTimer = window.setTimeout(dotWave, total + 200 + pick(400));
   }
   // 점이 다 찍힌 뒤(0.7초)에 시작한다. 마우스를 떼면 멈추고 솟아 있던 점을 내린다
