@@ -1,10 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 264" preserveAspectRatio="xMidYMid slice">
-  <style>.b{transform-box:fill-box;transform-origin:50% 100%}.p{opacity:0;offset-path:path("M0 58H140l24-24h232l24 24h140")}@media (prefers-reduced-motion:no-preference){.b{animation:eq 1.4s ease-in-out infinite alternate}.p{opacity:1;animation:run 3.2s linear infinite}}@keyframes eq{from{transform:scaleY(.4)}to{transform:scaleY(1)}}@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}</style>
-  <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="rgba(255,255,255,.24)"/></pattern></defs>
-  <rect width="560" height="264" fill="#146EF5"/>
+  <!-- Levityfi: 위에는 소스에서 DAC 까지의 신호 경로(끝의 노란 표시는 원본 그대로 도착했다는 뜻), 가운데는 앨범과 돌아가는 판, 오른쪽은 스펙트럼, 아래는 재생 위치.
+       APP 카드는 가운데(x 76–484)만 보인다. 중요한 것은 그 안에 둔다 -->
+  <style>.d{transform-box:fill-box;transform-origin:50% 50%}.b{transform-box:fill-box;transform-origin:50% 100%}.f{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(.4)}.k{transform:translateX(151px)}.p{opacity:0}@media (prefers-reduced-motion:no-preference){.d{animation:spin 7s linear infinite}.b{animation:eq 1.4s ease-in-out infinite alternate}.p{opacity:1;animation:run 3.6s linear infinite}.f{animation:fill 16s linear infinite}.k{animation:knob 16s linear infinite}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}@keyframes run{from{transform:translateX(-12px)}to{transform:translateX(572px)}}@keyframes fill{from{transform:scaleX(.04)}to{transform:scaleX(1)}}@keyframes knob{from{transform:translateX(15px)}to{transform:translateX(378px)}}</style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F86FF"/><stop offset="1" stop-color="#0A4DCC"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#CFE2FF"/></linearGradient>
+    <pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="rgba(255,255,255,.2)"/></pattern>
+    <clipPath id="cover"><rect x="96" y="72" width="120" height="120" rx="10"/></clipPath>
+  </defs>
+  <rect width="560" height="264" fill="url(#bg)"/>
   <rect width="560" height="264" fill="url(#g)"/>
-  <path d="M0 58H140l24-24h232l24 24h140" fill="none" stroke="#fff" stroke-width="3"/>
-  <circle cx="140" cy="58" r="7" fill="#fff"/><circle cx="420" cy="58" r="7" fill="#fff"/><circle cx="280" cy="34" r="7" fill="#0A3A9E" stroke="#fff" stroke-width="3"/>
-  <circle class="p" r="7" fill="#FFE066"/><circle class="p" style="animation-delay:-1.6s" r="7" fill="#FFE066"/>
-  <rect class="b" style="animation-delay:-0.00s;animation-duration:1.10s" x="62" y="176" width="20" height="50" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-0.37s;animation-duration:1.35s" x="96" y="136" width="20" height="90" rx="4" fill="#0A3A9E"/><rect class="b" style="animation-delay:-0.74s;animation-duration:1.60s" x="130" y="101" width="20" height="125" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-1.11s;animation-duration:1.85s" x="164" y="156" width="20" height="70" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-1.48s;animation-duration:1.10s" x="198" y="96" width="20" height="130" rx="4" fill="#0A3A9E"/><rect class="b" style="animation-delay:-0.25s;animation-duration:1.35s" x="232" y="126" width="20" height="100" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-0.62s;animation-duration:1.60s" x="266" y="166" width="20" height="60" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-0.99s;animation-duration:1.85s" x="300" y="111" width="20" height="115" rx="4" fill="#0A3A9E"/><rect class="b" style="animation-delay:-1.36s;animation-duration:1.10s" x="334" y="141" width="20" height="85" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-0.13s;animation-duration:1.35s" x="368" y="186" width="20" height="40" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-0.50s;animation-duration:1.60s" x="402" y="121" width="20" height="105" rx="4" fill="#0A3A9E"/><rect class="b" style="animation-delay:-0.87s;animation-duration:1.85s" x="436" y="161" width="20" height="65" rx="4" fill="#fff"/><rect class="b" style="animation-delay:-1.24s;animation-duration:1.10s" x="470" y="191" width="20" height="35" rx="4" fill="#fff"/>
+  <circle cx="380" cy="146" r="160" fill="url(#glow)"/>
+
+  <!-- 신호 경로: 소스, 처리(비어 있는 고리 = 건드리지 않고 통과), DAC -->
+  <path d="M0 36H560" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+  <circle class="p" cy="36" r="5" fill="#FFE066"/><circle class="p" style="animation-delay:-1.2s" cy="36" r="5" fill="#FFE066"/><circle class="p" style="animation-delay:-2.4s" cy="36" r="5" fill="#FFE066"/>
+  <circle cx="156" cy="36" r="9" fill="#fff"/>
+  <circle cx="280" cy="36" r="8" fill="#0A3A9E" stroke="#fff" stroke-width="3"/>
+  <circle cx="404" cy="36" r="13" fill="#FFE066"/><path d="M398 36.500l4.500 4.500 8-9" fill="none" stroke="#0A3A9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 판: 앨범 뒤에서 오른쪽으로 반쯤 나와 돈다 -->
+  <ellipse cx="170" cy="204" rx="98" ry="9" fill="#04204F" opacity=".22"/>
+  <g class="d">
+    <circle cx="216" cy="132" r="56" fill="#071B4D"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".16"><circle cx="216" cy="132" r="47"/><circle cx="216" cy="132" r="38"/><circle cx="216" cy="132" r="29"/></g>
+    <path d="M216 85a47 47 0 0 1 40.700 23.500M216 179a47 47 0 0 1-40.700-23.500" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="216" cy="132" r="18" fill="#FFE066"/><circle cx="216" cy="132" r="4" fill="#071B4D"/>
+  </g>
+  <!-- 앨범 -->
+  <rect x="96" y="72" width="120" height="120" rx="10" fill="#fff"/>
+  <g clip-path="url(#cover)">
+    <circle cx="112" cy="186" r="62" fill="#146EF5"/>
+    <circle cx="112" cy="186" r="38" fill="#0A3A9E"/>
+    <circle cx="186" cy="102" r="16" fill="#FFC531"/>
+    <circle cx="112" cy="186" r="86" fill="none" stroke="#146EF5" stroke-opacity=".28" stroke-width="6"/>
+  </g>
+
+  <!-- 스펙트럼 -->
+  <rect class="b" style="animation-delay:-0.00s;animation-duration:1.10s" x="292" y="152" width="14" height="52" rx="7" fill="url(#bar)"/><rect class="b" style="animation-delay:-0.37s;animation-duration:1.35s" x="313" y="112" width="14" height="92" rx="7" fill="#fff" fill-opacity=".5"/><rect class="b" style="animation-delay:-0.74s;animation-duration:1.60s" x="334" y="139" width="14" height="65" rx="7" fill="url(#bar)"/><rect class="b" style="animation-delay:-1.11s;animation-duration:1.85s" x="355" y="82" width="14" height="122" rx="7" fill="url(#bar)"/><rect class="b" style="animation-delay:-1.48s;animation-duration:1.10s" x="376" y="121" width="14" height="83" rx="7" fill="#fff" fill-opacity=".5"/><rect class="b" style="animation-delay:-0.25s;animation-duration:1.35s" x="397" y="96" width="14" height="108" rx="7" fill="url(#bar)"/><rect class="b" style="animation-delay:-0.62s;animation-duration:1.60s" x="418" y="159" width="14" height="45" rx="7" fill="url(#bar)"/><rect class="b" style="animation-delay:-0.99s;animation-duration:1.85s" x="439" y="130" width="14" height="74" rx="7" fill="#fff" fill-opacity=".5"/><rect class="b" style="animation-delay:-1.36s;animation-duration:1.10s" x="460" y="172" width="14" height="32" rx="7" fill="url(#bar)"/>
+
+  <!-- 재생 위치 -->
+  <rect x="96" y="226" width="378" height="4" rx="2" fill="#fff" fill-opacity=".3"/>
+  <rect class="f" x="96" y="226" width="378" height="4" rx="2" fill="#fff"/>
+  <circle class="k" cx="96" cy="228" r="6" fill="#fff"/>
 </svg>

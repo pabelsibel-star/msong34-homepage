@@ -773,7 +773,7 @@ html:not([lang="ko"]) .only-ko { display: none; }
   border-radius: var(--radius-card);
   background: var(--accent) center / cover no-repeat;
 }
-.is-levityfi .app-art { background-image: url("art/levityfi.svg?v=2"); }
+.is-levityfi .app-art { background-image: url("art/levityfi.svg?v=4"); }
 .is-chumsaidee .app-art { background-image: url("art/chumsaidee.svg?v=3"); }
 .is-nativeppt .app-art { background-image: url("art/nativeppt.svg?v=2"); }
 .is-thaisweety .app-art { background-image: url("art/thaisweety.svg?v=3"); }
@@ -1091,7 +1091,7 @@ main > .block:first-child { padding-top: var(--page-top); }
 .biz-cards > li:nth-child(4n+2) .biz-card-top { --art-h: 168px; }
 .biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 126px; }
 .biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 152px; }
-.biz-cards > li:nth-child(4n+1) .biz-card-top::before { background-image: url("art/levityfi.svg?v=2"); }
+.biz-cards > li:nth-child(4n+1) .biz-card-top::before { background-image: url("art/levityfi.svg?v=4"); }
 .biz-cards > li:nth-child(4n+2) .biz-card-top::before { background-image: url("art/chumsaidee.svg?v=3"); }
 .biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=2"); }
 .biz-cards > li:nth-child(4n+4) .biz-card-top::before { background-image: url("art/thaisweety.svg?v=3"); }
