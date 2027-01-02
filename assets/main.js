@@ -404,7 +404,7 @@
 //   카드는 아래 기둥 묶음이 한다 (판에 drop-land 를 낸다. detail 은 { c, r }). 인사말 그림은 여기의 bump() 가 한다.
 //   처음에 열다섯 칸이 떨어질 때는 마지막 칸이 앉은 뒤에 한 번만 들썩인다. 다시 떨어지는 칸은 앉을 때마다 들썩인다.
 //   전에는 닿은 자리에서 고리 둘이 퍼졌다 (동심원). 그것은 뺐다.
-// 다 나온 뒤에도 가끔(카드 8~13초, 인사말 그림 6~10초마다) 열다섯 칸 가운데 한두 개가 혜성처럼 화면 어딘가에서 다시 떨어진다.
+// 다 나온 뒤에도 가끔(카드 9~14초, 인사말 그림 7~11초마다) 열다섯 칸 가운데 한두 개가 혜성처럼 화면 어딘가에서 다시 떨어진다.
 // 이때는 칸의 복사본이 떨어져 제자리의 칸 위에 앉고 사라진다: 제자리의 칸은 그대로 있어서 다른 움직임(자리 바꾸기, 기둥, 창문 그림)과 부딪치지 않는다.
 // 움직임을 줄인 사람에게는 하지 않는다 (style.css 에서도 움직임이 없다).
 // 시간(기다림, 간격, 길이)은 style.css 의 cell-drop 을 쓰는 규칙과 같아야 한다: 바꾸면 둘 다 바꾼다.
@@ -412,9 +412,9 @@
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
   var EASE = 'cubic-bezier(0.4, 0.1, 0.2, 1)'; // style.css 의 --drop-ease 와 같다
   var WAIT = 150, LENGTH = 1300;               // 첫 칸이 떨어지기까지, 한 칸이 떨어지는 시간 (ms)
-  // 인사말의 사진이 처음 떨어질 때는 조금 더 빠르다: 칸 사이 70ms, 한 칸에 1.05초 (전에는 카드와 같이 90ms, 1.3초였다).
+  // 인사말의 사진이 처음 떨어질 때는 더 빠르다: 칸 사이 50ms, 한 칸에 0.8초 (처음에는 카드와 같이 90ms, 1.3초였고 그다음에는 70ms, 1.05초였다).
   // style.css 의 .greeting-cell 규칙과 같아야 한다
-  var PIC_STEP = 70, PIC_LENGTH = 1050;
+  var PIC_STEP = 50, PIC_LENGTH = 800;
   var AGAIN = 2200;                            // 다시 떨어지는 칸의 시간 (ms). 끝의 20% 는 제자리에서 사라지는 시간이다
   var ns = 'http://www.w3.org/2000/svg';
   function pick(n) { return Math.floor(Math.random() * n); }
@@ -584,7 +584,7 @@
     });
     map.addEventListener('mouseleave', function () { window.clearTimeout(enterTimer); });
     var heroAgain = function () {
-      window.setTimeout(heroAgain, 8000 + pick(5000)); // 8~13초마다. 전에는 7~12초, 그 전에는 4~8초마다였다: 간격을 1초 더 늘려 달라고 했다
+      window.setTimeout(heroAgain, 9000 + pick(5000)); // 9~14초마다. 전에는 8~13초, 7~12초, 4~8초마다였다: 너무 자주 떨어진다고 해서 1초씩 두 번 늘렸다
       if (document.hidden || !inView(map)) return;
       // 열에 일곱은 하나, 셋은 둘
       var count = Math.random() < 0.3 ? 2 : 1;
@@ -646,7 +646,7 @@
       var visual = map.parentNode;
       visual.classList.add('is-dropping');
       window.setTimeout(function () { visual.classList.remove('is-dropping'); }, 3100);
-      window.setTimeout(heroAgain, 8000 + pick(3000)); // 처음은 8~11초 뒤 (전에는 7~10초)
+      window.setTimeout(heroAgain, 9000 + pick(3000)); // 처음은 9~12초 뒤 (전에는 8~11초, 7~10초)
     }
   }
 
@@ -719,7 +719,7 @@
     });
   });
   (function picAgain() {
-    window.setTimeout(picAgain, 6000 + pick(4000)); // 6~10초마다 (전에는 5~9초)
+    window.setTimeout(picAgain, 7000 + pick(4000)); // 7~11초마다 (전에는 6~10초, 5~9초)
     if (document.hidden) return;
     var ready = pics.filter(function (pic) { return pic.dropReady < Date.now() && inView(pic); });
     if (!ready.length) return;
