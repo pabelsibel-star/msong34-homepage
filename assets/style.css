@@ -415,7 +415,37 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 .hero {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
+  position: relative; /* 점 무늬(.hero-dots)의 기준 */
 }
+/* 첫 화면 전체에 깔리는 점 무늬 (main.js 가 넣는다): 녹색의 작은 점이 물결이 지나가듯 나타났다 꺼진다.
+   점은 지름 1.7px 쯤이다 (카드의 칸 사이에 있던 점의 절반), 24px 마다 하나.
+   평소에는 보이지 않는다 (opacity 0). main.js 가 띠 모양의 막(mask)을 한쪽에서 맞은쪽으로 옮기는 동안만 보인다.
+   막은 구역의 세 배 크기이고 가운데 삼분의 일에 띠가 있다: 마루가 둘이다 (45%, 55%). --wave-angle 은 main.js 가 넣는다.
+   글과 카드는 점 위에 그려진다: 둘 다 position: relative 다 (z-index 는 주지 않는다. 주면 떨어지는 칸이 머리글 밑으로 들어간다) */
+.hero-dots {
+  --hero-dot: #169c52;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, var(--hero-dot) 0.85px, transparent 1.35px) 0 0 / 24px 24px;
+  -webkit-mask-image: linear-gradient(var(--wave-angle, 90deg), transparent 34%, #000 45%, rgba(0, 0, 0, 0.3) 50%, #000 55%, transparent 66%);
+  mask-image: linear-gradient(var(--wave-angle, 90deg), transparent 34%, #000 45%, rgba(0, 0, 0, 0.3) 50%, #000 55%, transparent 66%);
+  -webkit-mask-size: 300% 300%;
+  mask-size: 300% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-dots { --hero-dot: #3ddc84; }
+}
+:root[data-theme="dark"] .hero-dots { --hero-dot: #3ddc84; }
+/* 움직임을 줄인 사람에게는 옅은 점이 가만히 보인다 */
+.hero-dots.is-still { opacity: 0.3; -webkit-mask-image: none; mask-image: none; }
+.hero-text,
+.hero-visual { position: relative; }
+/* 카드의 칸 사이에 있던 점은 숨긴다: 점은 이제 구역 전체에 있다. 스크립트가 꺼져 있으면 전처럼 카드의 점이 보인다 */
+.hero.has-dots .netmap__dot { display: none; }
 .hero-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -532,6 +562,10 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   transform-origin: center;
 }
 .netmap__cell--s { fill-opacity: 0.45; }
+/* 글자 칸 다섯 개의 처음 자리 밑에 깔린 빈 칸 (main.js 가 만든다). 글자 칸이 다른 자리로 옮겨 가면 보인다.
+   처음에는 떨어지지 않고, 판이 다 앉은 뒤(.is-set)에야 보인다: 그 전에는 글자 칸이 아직 떨어지는 중이다 */
+.netmap .netmap__cell--under { visibility: hidden; animation: none; }
+.netmap.is-set .netmap__cell--under { visibility: visible; }
 .netmap__cell--x { fill-opacity: 0.72; }
 /*
  * 빈 칸은 창문이다: main.js 가 칸마다 작은 그림을 옆으로 지나가게 한다 (.netmap__peek). 그림은 마우스를 받지 않는다.
