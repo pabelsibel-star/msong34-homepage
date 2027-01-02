@@ -1441,7 +1441,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
   (function () {
     var head = document.querySelector('.board-head');
     if (!board || !head || !window.MutationObserver) return;
-    var labels = pageLang === 'ko' ? ['자동 번역', '원문 보기'] : ['Translate posts', 'Show original'];
+    // 셋째 말은 글을 미리 읽는 동안 잠깐 보인다
+    var labels = pageLang === 'ko' ? ['자동 번역', '원문 보기', '번역 중…'] : ['Translate posts', 'Show original', 'Translating…'];
     var on = false;
     var go = document.createElement('button');
     go.type = 'button';
@@ -1574,17 +1575,49 @@ document.getElementById('year').textContent = new Date().getFullYear();
       });
       sweep();
       watch.takeRecords();   // sweep 이 글을 뺐다 넣은 것은 새로 그린 것이 아니다: 세지 않는다
-      if (!asked || !drawn) return;
+      if (!asked || !drawn || waiting) return;   // 게시판이 글을 읽는 동안에는 기다린다: 끝나면 ready 가 한 번에 번역한다
       clearTimeout(timer);
       timer = setTimeout(again, 400);
     });
     watch.observe(board, { childList: true, subtree: true });
 
+    // ── 닫힌 글도 미리 번역한다 ──
+    // 단추를 누르면 게시판(board.js)에 board:translate 를 알린다. 게시판은 목록의 글을 모두 미리 읽어 와서 숨긴 채로 그려 두고,
+    // 읽기 시작할 때와 다 읽은 때에 board:ahead 로 알려 준다 (detail.busy). 다 읽은 뒤에 한 번에 번역한다:
+    // 줄을 누르면 번역된 글이 바로 보인다 (전에는 펼친 뒤에 원문이 보였다가 번역문으로 바뀌었다).
+    // 5초가 지나도 소식이 없으면 그때까지 그려진 것만 번역한다
+    var waiting = false;
+    var waitEnd = null;
+    function ready() {
+      waiting = false;
+      clearTimeout(waitEnd);
+      go.removeAttribute('aria-busy');
+      if (on) go.textContent = labels[1];
+      sweep();
+      watch.takeRecords();
+      // 처음 부르는 Google 번역은 지금 있는 글을 (숨긴 글까지) 모두 번역한다.
+      // 이미 부른 뒤에는 Google 이 새 글을 보지 않으므로 다시 번역하게 한다 (again)
+      if (!asked) { load(); return; }
+      clearTimeout(timer);
+      timer = setTimeout(again, 50);
+    }
+    function wait() {
+      waiting = true;
+      clearTimeout(waitEnd);
+      waitEnd = setTimeout(ready, 5000);
+    }
+    board.addEventListener('board:ahead', function (e) {
+      if (!on) return;
+      if (e.detail && e.detail.busy) wait();
+      else ready();
+    });
+
     go.addEventListener('click', function () {
       if (on) { remember(); location.reload(); return; }
       on = true;
       go.setAttribute('aria-pressed', 'true');
-      go.textContent = labels[1];
+      go.setAttribute('aria-busy', 'true');
+      go.textContent = labels[2];
       if (!current()) {
         // 한국어·영어 페이지: 직접 쓴 글은 Google 에 보내지 않는다. 불러오지 못해도 알리지 않는다 (원문은 그대로 보인다)
         quiet = true;
@@ -1593,17 +1626,10 @@ document.getElementById('year').textContent = new Date().getFullYear();
         });
         setCookie(pageLang);
       }
-      // 처음 부르는 Google 번역은 지금 있는 글을 모두 번역한다: 다시 번역하게 할 것이 없다.
-      // (전에는 여기서 넣은 글을 새로 그린 글로 잘못 세어서 곧바로 한 번 더 번역했다: 글이 한 번 깜빡였다.)
-      // 이미 부른 뒤(다른 언어로 번역하는 화면)에는 Google 이 이 글을 보지 않으므로 다시 번역하게 한다
-      var had = asked;
-      sweep();
-      watch.takeRecords();
-      load();
-      if (had) {
-        clearTimeout(timer);
-        timer = setTimeout(again, 50);
-      }
+      // 게시판에 알린다: 닫힌 글도 미리 그려 달라. 다 그리면 (그릴 것이 없으면 곧바로) ready 가 번역한다.
+      // (전에는 여기서 곧바로 번역했고, 넣은 글을 새로 그린 글로 잘못 세어서 한 번 더 번역했다: 글이 한 번 깜빡였다.)
+      wait();
+      try { board.dispatchEvent(new CustomEvent('board:translate')); } catch (err) { ready(); }
     });
   })();
 

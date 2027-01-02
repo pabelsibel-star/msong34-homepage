@@ -308,7 +308,58 @@
     openPanels.forEach(function (one) { one.open = false; });
     openPanels = [];
     panel = null;
+    aheadRows = [];
   }
+
+  // ── 미리 그려 두기 ──
+  // "자동 번역"을 누르면 (main.js 가 이 게시판에 board:translate 를 알린다) 목록에 있는 글을 모두 미리 읽어 와서
+  // 줄 아래에 숨긴 채로 그려 둔다 (글, 답변, 댓글). 번역은 숨은 글까지 함께 번역하므로, 줄을 누르면 번역된 글이 바로 보인다.
+  // 그 뒤에 목록에 붙는 줄(더 보기, 검색)도 그린다. 비밀글은 미리 읽지 않는다 (비밀번호가 있어야 읽는다).
+  // 읽는 일이 시작될 때와 모두 끝난 때에 board:ahead 로 알린다 (detail.busy). main.js 는 끝난 뒤에 한 번만 번역한다.
+  // 페이지를 다시 읽으면(원문 보기) 꺼진다.
+  var preload = false;
+  var aheadRows = [];    // 지금 목록의 줄마다 하나씩: 그 줄의 글을 미리 그리는 함수
+  var aheadCount = 0;    // 아직 끝나지 않은 일의 수
+  var aheadWait = [];    // 차례를 기다리는 일
+  var aheadRun = 0;      // 지금 읽고 있는 글의 수 (한 번에 6개까지)
+  function aheadTell(busy) {
+    try { root.dispatchEvent(new CustomEvent('board:ahead', { detail: { busy: busy } })); } catch (e) { /* 알리지 못해도 글은 그려진다 */ }
+  }
+  function aheadStart() { if (++aheadCount === 1) aheadTell(true); }
+  function aheadEnd() { if (--aheadCount === 0) aheadTell(false); }
+  // 이미 시작한 읽기(댓글)를 끝날 때까지 센다
+  function aheadTrack(promise) {
+    if (!preload || !promise || !promise.then) return promise;
+    aheadStart();
+    promise.then(aheadEnd, aheadEnd);
+    return promise;
+  }
+  function aheadNext() {
+    while (aheadRun < 6 && aheadWait.length) aheadDo(aheadWait.shift());
+  }
+  function aheadDo(job) {
+    aheadRun += 1;
+    function end() {
+      aheadRun -= 1;
+      aheadEnd();
+      aheadNext();
+    }
+    var reading = null;
+    try { reading = job(); } catch (e) { reading = null; }
+    if (reading && reading.then) reading.then(end, end);
+    else end();
+  }
+  // job 은 글을 읽는 약속(promise)을 돌려준다. 읽을 것이 없으면 null
+  function ahead(job) {
+    aheadStart();
+    aheadWait.push(job);
+    aheadNext();
+  }
+  root.addEventListener('board:translate', function () {
+    preload = true;
+    aheadRows.forEach(function (one) { one(); });
+    if (!aheadCount) aheadTell(false);   // 미리 읽을 글이 없다: 바로 번역하라고 알린다
+  });
 
   function rpc(name, args) {
     return fetch(API + name, {
@@ -462,23 +513,64 @@
     if (isInquiry) setNum(num, row.answered ? 1 : 0);
     else if (!isNotice) askNum(row.id, num);
 
-    var mine = null;   // 이 줄에 펼친 칸
+    var mine = null;   // 이 줄에 펼친 칸. 미리 그려 둔 숨은 칸이면 mine.ahead 가 true 다 (위의 "미리 그려 두기")
+    // 칸을 보이거나 숨긴다. 숨긴 칸은 지우지 않는다: 번역된 글이 그대로 남아 있다
+    function reveal(yes) {
+      mine.ahead = !yes;
+      mine.box.hidden = !yes;
+      if (yes) li.classList.add('is-open');
+      else li.classList.remove('is-open');
+      link.setAttribute('aria-expanded', yes ? 'true' : 'false');
+    }
+    // 칸을 만들고 글을 읽어 와서 그린다. hiddenNow 가 true 면 숨긴 채로 그린다
+    // title, answered: 목록 줄에 지금 적힌 제목과 답변 표시. 읽어 온 글과 다를 때에만 줄을 고친다 (drawPost)
+    function make(hiddenNow) {
+      var box = el('div', { class: 'board-open', id: boxId });
+      li.appendChild(box);
+      mine = {
+        box: box, id: row.id, li: li, link: link, num: num, removed: removed, open: true,
+        ahead: false, title: row.title, answered: !!row.answered
+      };
+      reveal(!hiddenNow);
+      openPanels.push(mine);
+      var was = panel;
+      panel = mine;
+      var reading = showPost(row.id);
+      if (hiddenNow) panel = was;   // 방문자가 보고 있던 칸은 그대로다
+      return reading;
+    }
     function toggle() {
+      if (mine && mine.open && mine.ahead) {
+        // 미리 그려 둔 글: 보이기만 한다
+        reveal(true);
+        panel = mine;
+        return;
+      }
       if (mine && mine.open) {
+        if (preload && !row.is_secret) {
+          // 번역하는 동안에는 지우지 않고 숨긴다: 다시 펼치면 번역된 글이 바로 보인다
+          if (closeMini) closeMini();
+          reveal(false);
+          if (panel === mine) panel = null;
+          return;
+        }
         closePanel(mine);
         mine = null;
         return;
       }
       // 먼저 펼쳐 놓은 글은 그대로 둔다
-      var box = el('div', { class: 'board-open', id: boxId });
-      li.appendChild(box);
-      li.classList.add('is-open');
-      link.setAttribute('aria-expanded', 'true');
-      mine = { box: box, id: row.id, li: li, link: link, num: num, removed: removed, open: true };
-      openPanels.push(mine);
-      panel = mine;
-      showPost(row.id);
+      make(false);
     }
+    // 이 줄의 글을 미리 그려 둔다. 비밀글, 이미 펼쳤거나 그려 둔 글, 목록에서 사라진 줄은 건너뛴다
+    function prepare() {
+      if (row.is_secret || (mine && mine.open)) return;
+      ahead(function () {
+        if ((mine && mine.open) || !root.contains(li)) return null;
+        return make(true);
+      });
+    }
+    aheadRows.push(prepare);
+    if (preload) prepare();
 
     link.addEventListener('click', function (e) {
       // Ctrl·Shift·Meta 를 누른 채 누르면 브라우저가 새 탭이나 새 창으로 연다 (글 하나만 보는 화면)
@@ -898,12 +990,19 @@
           ? el('p', { class: 'board-item-meta' }, [el('span', { text: text.edited + ' ' + formatDate(post.edited_at) })])
           : null
       ]);
-      // 목록 줄도 맞춘다: 고친 제목, 방금 달린 답변의 표시
+      // 목록 줄도 맞춘다: 고친 제목, 방금 달린 답변의 표시.
+      // 달라진 때에만 고친다: 같은 글로 다시 적으면 번역된 제목이 원문으로 돌아간다 (전에는 언제나 다시 적었다)
       var rowTitle = panel.link.querySelector('.board-item-title');
-      if (rowTitle && !post.is_secret) rowTitle.textContent = shownTitle(post.title);
+      if (rowTitle && !post.is_secret && post.title !== panel.title) {
+        rowTitle.textContent = shownTitle(post.title);
+        panel.title = post.title;
+      }
       var rowBadge = panel.link.querySelector('.badge');
-      if (rowBadge && inquiryPost) rowBadge.replaceWith(badge(!!post.answer));
-      if (inquiryPost) setNum(panel.num, post.answer ? 1 : 0);
+      if (inquiryPost && !!post.answer !== panel.answered) {
+        if (rowBadge) rowBadge.replaceWith(badge(!!post.answer));
+        setNum(panel.num, post.answer ? 1 : 0);
+        panel.answered = !!post.answer;
+      }
     } else {
       // 브라우저 탭과 방문 기록에 글 제목이 보이게 한다 (예: 글 제목 | 커뮤니티 | (주)엠송삼사)
       document.title = shownTitle(post.title) + ' | ' + pageTitle;
@@ -1418,7 +1517,7 @@
       });
     });
 
-    load();
+    aheadTrack(load());   // 번역하는 동안에는 댓글이 다 그려진 뒤에 번역하게 한다 (위의 "미리 그려 두기")
     return el('section', { class: 'board-comments' }, [title, list, note, form]);
   }
 

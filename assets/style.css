@@ -1716,6 +1716,8 @@ main > .block:first-child { padding-top: var(--page-top); }
 .board-item-link[aria-expanded="true"]::after { background-size: 100% 2px, 2px 0; }
 /* 펼친 글: 줄 바로 아래에 글, 단추 줄, 답변이나 댓글이 이어진다. 글의 왼쪽 끝은 위 줄의 제목과 같다 (8 + 40 + 12) */
 .board-open { padding: 4px 8px 24px 60px; }
+/* 자동 번역을 켜면 닫힌 글도 미리 그려서 숨겨 둔다 (board.js 의 "미리 그려 두기"). 줄을 누르면 보인다 */
+.board-open[hidden] { display: none; }
 .board-open > .form-status { margin-top: 12px; }
 .board-open-title {
   margin-top: 12px;
