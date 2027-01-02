@@ -379,10 +379,11 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   font-weight: 600;
   color: var(--accent-deep);
 }
-.hero-en[hidden] { display: none; }
+.hero-en[hidden],
+.hero-lead[hidden] { display: none; }
 .hero-en[hidden] + h1 { margin-top: 0; }
-/* 제목 끝의 회사 이름은 강조 색으로 쓴다 */
-.hero-name { color: var(--accent-deep); }
+/* 제목에서 힘을 주는 끝말은 강조 색으로 쓴다 */
+.hero-accent { color: var(--accent-deep); }
 .hero h1 {
   margin-top: 8px;
   font-size: clamp(2.75rem, 7vw, 5rem);
