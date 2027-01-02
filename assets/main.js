@@ -180,7 +180,7 @@
   // 마우스가 들어오고 나갈 때의 일(그림 차례 섞기, 점이 솟는 물결)도 같이 돌도록 mouseenter, mouseleave 를 알린다.
   // 6.4초는 점이 찍히는 0.7초와 그림 두 장(2.7초 + 넘어가는 0.3초 + 2.7초)이다. 그림이 다음 장으로 넘어가기 바로 전에 끝난다.
   // 판이 화면 밖에 있거나 탭이 가려져 있으면 넘어가지 않는다. 화면이 넓어지면 다음 차례부터 쉰다
-  var small = window.matchMedia('(max-width: 767px)');
+  var small = window.matchMedia('(max-width: 767.98px)');
   var inView = true;
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (entries) {
@@ -337,12 +337,258 @@
   start();
 })();
 
+// 메뉴나 회사 표시를 눌러 구획으로 갈 때 구획의 위쪽이 머리글에 가려지지 않게 한다.
+// 위의 여백(scroll-padding-top)을 머리글의 실제 높이로 맞춘다 (--header-real 에 넣는다. style.css 의 html 이 쓴다).
+// style.css 에는 --header-h(68px, 좁은 화면 64px)가 적혀 있지만, 글자 크기나 언어에 따라 머리글이 그보다 몇 px 높아질 때가 있다.
+// 머리글의 높이가 바뀌면 다시 맞춘다. 아래 테두리(1px)는 뺀다: 구획의 위 선이 그 밑에 가려서 선이 한 줄만 보인다.
+(function () {
+  var header = document.querySelector('.site-header');
+  if (!header) return;
+  function fit() {
+    var h = header.clientHeight;
+    if (h) document.documentElement.style.setProperty('--header-real', h + 'px');
+  }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(header);
+  else window.addEventListener('resize', fit);
+})();
+
+// 인사말의 그림을 칸 열다섯 개로 나눈다 (가로 3, 세로 5: 회사 표시를 세운 모양). 칸마다 같은 그림의 제 부분을 바탕으로 깐다.
+// 그래서 칸이 하나씩 따로 움직일 수 있다: 인사말이 화면에 들어오면 눈앞에서 화면으로 하나씩 떨어져 앉는다 (style.css 의 .greeting-cell, cell-drop).
+// --d 는 떨어지는 차례, --cx 와 --cy 는 그림의 가운데에서 그 칸까지의 칸 수다 (아래 묶음이 화면에 맞춰 다시 넣는다).
+// 원래의 img 는 자리만 지킨다. 칸의 크기(8)와 간격(9.2), 그림의 자리는 style.css 의 mask 와 같다: 바꾸면 둘 다 바꾼다.
+(function () {
+  var pics = document.querySelectorAll('.greeting-who img');
+  if (!pics.length) return;
+  var COLS = 3, ROWS = 5, STEP = 9.2, W = 26.4, H = 44.8;
+  Array.prototype.forEach.call(pics, function (img) {
+    var box = document.createElement('span');
+    box.className = 'greeting-pic has-cells';
+    img.parentNode.insertBefore(box, img);
+    box.appendChild(img);
+    var src = img.currentSrc || img.src;
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var cell = document.createElement('span');
+        cell.className = 'greeting-cell';
+        // 정사각형 그림은 높이에 맞춰 가운데가 보인다 (object-fit: cover). 그래서 가로로는 한 칸(9.2)만큼 밀려 있다: 25%, 50%, 75%
+        cell.style.cssText = 'left:' + (c * STEP / W * 100).toFixed(3) + '%;top:' + (r * STEP / H * 100).toFixed(3) +
+          '%;background-image:url("' + src + '");background-position:' + ((c + 1) * 25) + '% ' + (r * 25) + '%;--d:' + (r * COLS + c) + ';--cx:' + (c - 1) + ';--cy:' + (r - 2);
+        box.appendChild(cell);
+      }
+    }
+  });
+})();
+
+// 칸 열다섯 개가 화면 전체에서 제자리로 떨어지게 한다 (style.css 의 cell-drop).
+// 보는 사람이 위에서 내려다볼 때 칸이 눈앞에 있다가 화면으로 떨어지는 모습이다: 처음에는 칸 열다섯 개가 화면(모니터나 휴대폰) 전체를
+// 빈틈없이 덮고 있고, 무작위 차례로 하나씩 제자리로 줄어들며 천천히 내려앉는다. 어느 칸이 화면의 어느 자리에서 오는지도 무작위다.
+//   첫 화면 카드(.netmap): 페이지가 열릴 때. 가로 5칸, 세로 3칸
+//   인사말 그림(.greeting-pic): 인사말이 화면에 들어올 때마다 (아래 묶음이 내는 reveal-in 을 듣는다). 가로 3칸, 세로 5칸
+// 칸마다 넣는 값: --tx, --ty (제자리에서 처음 자리까지), --from (처음 크기, 배), 차례 (--drop 또는 --d).
+// 칸이 바닥에 닿으면 그 자리를 가운데로 물결(고리 둘)이 퍼진다.
+// 다 나온 뒤에도 가끔(카드 4~8초, 인사말 그림 5~9초마다) 열다섯 칸 가운데 한두 개가 혜성처럼 화면 어딘가에서 다시 떨어진다.
+// 이때는 칸의 복사본이 떨어져 제자리의 칸 위에 앉고 사라진다: 제자리의 칸은 그대로 있어서 다른 움직임(자리 바꾸기, 기둥, 창문 그림)과 부딪치지 않는다.
+// 움직임을 줄인 사람에게는 하지 않는다 (style.css 에서도 움직임이 없다).
+// 시간(기다림, 간격, 길이)은 style.css 의 cell-drop 을 쓰는 규칙과 같아야 한다: 바꾸면 둘 다 바꾼다.
+(function () {
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var EASE = 'cubic-bezier(0.4, 0.1, 0.2, 1)'; // style.css 의 --drop-ease 와 같다
+  var WAIT = 150, LENGTH = 1300;               // 첫 칸이 떨어지기까지, 한 칸이 떨어지는 시간 (ms)
+  var AGAIN = 2200;                            // 다시 떨어지는 칸의 시간 (ms). 끝의 20% 는 제자리에서 사라지는 시간이다
+  var ns = 'http://www.w3.org/2000/svg';
+  function pick(n) { return Math.floor(Math.random() * n); }
+  function shuffle(n) {
+    var a = [];
+    for (var i = 0; i < n; i++) a.push(i);
+    for (i = n - 1; i > 0; i--) {
+      var j = pick(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function inView(el) {
+    var b = el.getBoundingClientRect();
+    return b.width > 0 && b.bottom > 0 && b.top < window.innerHeight;
+  }
+  function gone(el) { if (el.parentNode) el.parentNode.removeChild(el); }
+  // 화면을 덮은 큰 칸(cols × rows) 가운데 spot 번째 자리에서 제자리(homeX, homeY: 화면 기준 px)까지의 거리와 처음 크기
+  function from(spot, cols, rows, homeX, homeY, cell) {
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var size = Math.max(vw / cols, vh / rows); // 화면을 다 덮는 칸의 크기
+    return {
+      x: vw / 2 + (spot % cols - (cols - 1) / 2) * size - homeX,
+      y: vh / 2 + (Math.floor(spot / cols) - (rows - 1) / 2) * size - homeY,
+      scale: size / cell
+    };
+  }
+  // items: [{ el, c, r }] (c, r 은 가로·세로 칸 번호). box: 판의 자리 (화면 기준, px). pitch: 칸에서 칸까지 (px). cell: 칸의 크기 (px).
+  // unit: px 를 그 칸이 쓰는 길이로 바꾸는 값 (SVG 의 칸은 viewBox 의 길이를 쓴다). name: 차례를 넣을 이름. step: 칸 사이의 간격 (ms).
+  // land: 칸이 바닥에 닿을 때 부르는 함수
+  function aim(items, cols, rows, box, pitch, cell, unit, name, step, land) {
+    var order = shuffle(items.length);
+    // 처음 자리도 무작위다: 화면을 덮은 큰 칸 열다섯 자리를 섞어서 나눠 준다. 그래서 칸이 화면의 아무 데서나 제자리로 날아든다
+    var spots = shuffle(items.length);
+    items.forEach(function (it, i) {
+      var f = from(spots[i], cols, rows, box.left + it.c * pitch + cell / 2, box.top + it.r * pitch + cell / 2, cell);
+      var s = it.el.style;
+      s.setProperty('--tx', (f.x * unit).toFixed(1) + 'px');
+      s.setProperty('--ty', (f.y * unit).toFixed(1) + 'px');
+      s.setProperty('--from', f.scale.toFixed(3));
+      s.setProperty(name, order[i]);
+      // 바닥에 닿는 때는 움직임의 80% 다 (그 뒤는 살짝 들어갔다 돌아오는 시간)
+      window.setTimeout(function () { land(it); }, WAIT + order[i] * step + LENGTH * 0.8);
+    });
+  }
+  // 복사본이 화면 어딘가에서 떨어져 제자리에 앉고 사라진다. f 는 from() 의 값을 그 칸의 길이로 바꾼 것
+  function fall(copy, f, done) {
+    if (!copy.animate) { done(); return; }
+    var run = copy.animate([
+      { opacity: 0, transform: 'translate(' + f.x.toFixed(1) + 'px, ' + f.y.toFixed(1) + 'px) scale(' + f.scale.toFixed(3) + ')', easing: EASE },
+      { opacity: 1, offset: 0.35 },
+      { opacity: 1, transform: 'translate(0px, 0px) scale(1)', offset: 0.8 },
+      { opacity: 0, transform: 'translate(0px, 0px) scale(1)' }
+    ], { duration: AGAIN, fill: 'both' });
+    run.onfinish = run.oncancel = done;
+  }
+  // 고리 둘이 0.2초 간격으로 퍼지며 사라진다
+  function rings(make) {
+    [0, 200].forEach(function (wait) {
+      var ring = make();
+      if (!ring.animate) { gone(ring); return; }
+      var run = ring.animate([
+        { opacity: 0.75, transform: 'scale(0.6)' },
+        { opacity: 0, transform: 'scale(3)' }
+      ], { duration: 1100, delay: wait, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' });
+      run.onfinish = run.oncancel = function () { gone(ring); };
+    });
+  }
+
+  // ── 첫 화면 카드 ──
+  var map = document.querySelector('.netmap');
+  if (map) {
+    var heroItems = [];
+    Array.prototype.forEach.call(map.querySelectorAll('.netmap__cell, .netmap__node, .netmap__hub'), function (el) {
+      var box = el.classList.contains('netmap__cell') ? el : el.querySelector('.netmap__box');
+      if (!box) return;
+      heroItems.push({ el: el, c: Math.round(box.getAttribute('x') / 120), r: Math.round(box.getAttribute('y') / 120) });
+    });
+    // x, y 는 판의 viewBox 길이다 (칸의 가운데)
+    var heroSplash = function (x, y) {
+      if (document.hidden || map.matches(':hover, .is-show')) return;
+      rings(function () {
+        var ring = document.createElementNS(ns, 'circle');
+        ring.setAttribute('cx', x);
+        ring.setAttribute('cy', y);
+        ring.setAttribute('r', 52);
+        ring.setAttribute('class', 'netmap__splash');
+        map.appendChild(ring);
+        return ring;
+      });
+    };
+    var heroAgain = function () {
+      window.setTimeout(heroAgain, 4000 + pick(4000));
+      if (document.hidden || map.matches(':hover, .is-show') || !inView(map)) return;
+      // 열에 일곱은 하나, 셋은 둘
+      shuffle(heroItems.length).slice(0, Math.random() < 0.3 ? 2 : 1).forEach(function (n, j) {
+        window.setTimeout(function () {
+          var it = heroItems[n];
+          var m = map.getBoundingClientRect(), b = it.el.getBoundingClientRect();
+          if (!m.width || !b.width) return;
+          var k = m.width / 584;
+          // 칸이 지금 있는 자리 (글자 칸은 서로 자리를 바꾼다). 복사본은 원래 자리에 그려지므로 그 차이만큼 옮긴다
+          var homeX = b.left + b.width / 2, homeY = b.top + b.height / 2;
+          var atX = (homeX - m.left) / k, atY = (homeY - m.top) / k;
+          var wrap = document.createElementNS(ns, 'g');
+          wrap.setAttribute('class', 'netmap__fall');
+          wrap.setAttribute('transform', 'translate(' + (atX - (it.c * 120 + 52)).toFixed(1) + ' ' + (atY - (it.r * 120 + 52)).toFixed(1) + ')');
+          var copy = it.el.cloneNode(true);
+          copy.style.animation = 'none';
+          wrap.appendChild(copy);
+          map.appendChild(wrap);
+          var f = from(pick(15), 5, 3, homeX, homeY, 104 * k);
+          fall(copy, { x: f.x / k, y: f.y / k, scale: f.scale }, function () { gone(wrap); });
+          window.setTimeout(function () { heroSplash(atX, atY); }, AGAIN * 0.8);
+        }, j * 450);
+      });
+    };
+    var mb = map.getBoundingClientRect();
+    if (mb.width) {
+      var mk = mb.width / 584; // viewBox 의 1 이 몇 px 인가
+      aim(heroItems, 5, 3, mb, 120 * mk, 104 * mk, 1 / mk, '--drop', 110, function (it) { heroSplash(it.c * 120 + 52, it.r * 120 + 52); });
+      // 떨어지는 동안에는 머리글 위로도 보인다 (style.css 의 .hero-visual.is-dropping)
+      var visual = map.parentNode;
+      visual.classList.add('is-dropping');
+      window.setTimeout(function () { visual.classList.remove('is-dropping'); }, 3100);
+      window.setTimeout(heroAgain, 7000 + pick(3000));
+    }
+  }
+
+  // ── 인사말 그림 ──
+  var pics = [];
+  function picSplash(pic, c, r) {
+    if (document.hidden) return;
+    rings(function () {
+      var ring = document.createElement('span');
+      ring.className = 'greeting-splash';
+      ring.style.left = (c * 9.2 / 26.4 * 100).toFixed(3) + '%';
+      ring.style.top = (r * 9.2 / 44.8 * 100).toFixed(3) + '%';
+      pic.appendChild(ring);
+      return ring;
+    });
+  }
+  function picItems(pic) {
+    return Array.prototype.map.call(pic.querySelectorAll('.greeting-cell:not(.is-copy)'), function (el, i) {
+      return { el: el, c: i % 3, r: Math.floor(i / 3) };
+    });
+  }
+  document.addEventListener('reveal-in', function (e) {
+    if (!e.target.querySelectorAll) return;
+    Array.prototype.forEach.call(e.target.querySelectorAll('.greeting-pic'), function (pic) {
+      var box = pic.getBoundingClientRect();
+      if (!box.width) return;
+      var k = box.width / 26.4;
+      aim(picItems(pic), 3, 5, box, 9.2 * k, 8 * k, 1, '--d', 90, function (it) { picSplash(pic, it.c, it.r); });
+      // 다 앉은 뒤부터 가끔 다시 떨어진다
+      pic.dropReady = Date.now() + WAIT + 14 * 90 + LENGTH + 1500;
+      if (pics.indexOf(pic) < 0) pics.push(pic);
+    });
+  });
+  (function picAgain() {
+    window.setTimeout(picAgain, 5000 + pick(4000));
+    if (document.hidden) return;
+    var ready = pics.filter(function (pic) { return pic.dropReady < Date.now() && inView(pic); });
+    if (!ready.length) return;
+    var pic = ready[pick(ready.length)];
+    var items = picItems(pic);
+    shuffle(items.length).slice(0, Math.random() < 0.3 ? 2 : 1).forEach(function (n, j) {
+      window.setTimeout(function () {
+        var it = items[n], b = it.el.getBoundingClientRect();
+        if (!b.width) return;
+        var copy = it.el.cloneNode(false);
+        copy.className = 'greeting-cell is-copy';
+        copy.style.animation = 'none';
+        pic.appendChild(copy);
+        var f = from(pick(15), 3, 5, b.left + b.width / 2, b.top + b.height / 2, b.width);
+        fall(copy, f, function () { gone(copy); });
+        window.setTimeout(function () { picSplash(pic, it.c, it.r); }, AGAIN * 0.8);
+      }, j * 450);
+    });
+  })();
+})();
+
 // 화면에 들어오면 밀려 들어오는 효과. 한 번 하고, 메뉴에서 그 구획을 누르면 다시 한다
 // 움직이는 것(.reveal)은 화면 밖으로 밀려나 있어서, 움직이지 않는 바깥 상자(.reveal-on)가 들어오는지를 본다
 (function () {
   var items = document.querySelectorAll('.reveal-on');
   if (!items.length) return;
-  function show(el) { el.classList.add('is-in'); }
+  // is-in 을 붙이기 바로 앞에 reveal-in 을 낸다: 위의 묶음이 이때 칸이 떨어질 자리를 화면에 맞춰 넣는다
+  function show(el) {
+    var ev = document.createEvent('Event');
+    ev.initEvent('reveal-in', true, false);
+    el.dispatchEvent(ev);
+    el.classList.add('is-in');
+  }
   if (!('IntersectionObserver' in window)) { Array.prototype.forEach.call(items, show); return; }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
@@ -737,12 +983,13 @@
       showing.splice(showing.indexOf(n), 1);
     };
   }
-  // 판의 칸이 다 나타난 뒤(2초)부터 0.28초마다 하나씩 시도한다. 첫 한 줄은 그로부터 2.5초 뒤, 첫 큰 그림은 6초 뒤다
+  // 판의 칸이 다 내려앉은 뒤(3.3초)부터 0.28초마다 하나씩 시도한다. 첫 한 줄은 그로부터 2.5초 뒤, 첫 큰 그림은 6초 뒤다.
+  // 전에는 2초부터였다 (칸이 떨어지는 시간이 길어져서 늦췄다)
   window.setTimeout(function () {
     lineAt = performance.now() + 2500;
     wideAt = performance.now() + 6000;
     window.setInterval(pass, 280);
-  }, 2000);
+  }, 3300);
 })();
 
 // 홈 카드의 글자 칸 다섯 개(앱 넷, 회사 하나)가 서로 자리를 바꾼다. 칸의 모양과 자리 다섯 곳(귀퉁이 넷, 한가운데)은 그대로다.
@@ -856,8 +1103,10 @@
     window.setTimeout(tick, wait);
   }
 
-  // 칸이 모두 나타난 뒤(2초)에 준비하고, 그로부터 2초 뒤에 처음 바꾼다
+  // 칸이 모두 내려앉은 뒤(3.3초)에 준비하고, 그로부터 2초 뒤에 처음 바꾼다. 전에는 2초였다
   window.setTimeout(function () {
+    // 칸이 위에서 떨어지는 움직임(style.css 의 cell-drop)을 뗀다. 아래에서 칸을 묶음으로 옮겨 붙일 때 다시 떨어지지 않게 한다
+    map.classList.add('is-set');
     var first = nodes[0];
     Array.prototype.forEach.call(nodes, function (node, i) {
       var box = node.querySelector('.netmap__box');
@@ -885,7 +1134,7 @@
       seatAt(it, i);
     });
     window.setTimeout(tick, 2000);
-  }, 2000);
+  }, 3300);
 })();
 
 // 홈 카드의 칸 열다섯 개가 기둥처럼 솟았다 꺼진다. 칸의 윗면(지금의 칸 그대로)이 왼쪽 위로 조금 올라가고,
@@ -1093,7 +1342,7 @@
   }
 
   // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
-  window.setTimeout(wave, 3200);
+  window.setTimeout(wave, 4400); // 전에는 3200. 칸이 다 내려앉은 뒤에 시작한다
   window.setTimeout(single, 5200);
 
   // 마우스를 올렸을 때: 앱 그림이 보이는 점 열다섯 개가 같은 물결로 솟았다 꺼진다.

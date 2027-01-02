@@ -241,7 +241,8 @@
         s.name + t.newTab + '">' + svg + '</a></li>';
     }).join('');
     // 맨 앞: 회사 표시. 누르면 첫 화면으로 간다 (머리글의 회사 이름과 같은 곳)
-    var homeItem = '<li><a class="footer-social-item is-home" href="' + (isHome ? '#top' : home) + '" aria-label="' + h.brandLabel + '">' +
+    // reveal-on: 화면에 들어올 때 점 열다섯 개가 위에서 떨어진다 (main.js 가 is-in 을 붙인다)
+    var homeItem = '<li class="reveal-on"><a class="footer-social-item is-home" href="' + (isHome ? '#top' : home) + '" aria-label="' + h.brandLabel + '">' +
       markSvg('') + '</a></li>';
 
     // 회사 정보 줄 (상호, 대표자, 사업자등록번호, 주소 등). 지금은 숨겨 둔다.
@@ -323,14 +324,19 @@
     var light = '';
     var holes = '';
     var clipId = 'mark-holes-' + part + '-' + (++markCount);
+    // 점이 떨어지는 차례: 무작위 (0~14 를 섞는다)
+    var drops = [];
+    for (var n = 0; n < markRows.length * markRows[0].length; n++) drops.splice(Math.floor(Math.random() * (n + 1)), 0, n);
     markRows.forEach(function (row, r) {
       row.split('').forEach(function (cell, c) {
         if (cell === '.') return;
         var at = ' x="' + (c * 10) + '" y="' + (r * 10) + '" width="8" height="8"/>';
+        // 점마다 떨어지는 차례(--d: 무작위)와 표시의 가운데에서 그 점까지의 칸 수(--cx, --cy)를 넣는다 (style.css 의 mark-drop)
+        var order = ' style="--d:' + drops[r * row.length + c] + ';--cx:' + (c - (row.length - 1) / 2) + ';--cy:' + (r - (markRows.length - 1) / 2) + '"';
         holes += '<rect' + at;
-        if (cell === 'S') light += '<rect' + at;
-        else if (cell === 'X') mix += '<rect class="mark-mix"' + at;
-        else dark += '<rect' + at;
+        if (cell === 'S') light += '<rect class="mark-dot"' + order + at;
+        else if (cell === 'X') mix += '<rect class="mark-dot mark-mix"' + order + at;
+        else dark += '<rect class="mark-dot"' + order + at;
       });
     });
     return '<svg' + (className ? ' class="' + className + '"' : '') +

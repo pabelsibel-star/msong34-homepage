@@ -6,7 +6,7 @@
   <!-- 밝은 화면과 어두운 화면이 모두 있다: 스타일을 읽기 전의 빈 바탕도 기기 설정을 따른다 -->
   <meta name="color-scheme" content="light dark">
   <!-- 한국어 브라우저로 들어온 사람은 한국어판으로 보낸다 (assets/lang.js). 화면을 그리기 전에 실행되게 style.css 보다 앞에 둔다 -->
-  <script src="assets/lang.js?v=20261231fw" data-ko="ko/"></script>
+  <script src="assets/lang.js?v=20261231fx" data-ko="ko/"></script>
   <title>MSong34 Inc.</title>
   <meta name="description" content="MSong34 Inc. company introduction and apps.">
   <link rel="canonical" href="https://msong34.com/">
@@ -28,7 +28,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- 파비콘: SVG 를 못 쓰는 브라우저는 favicon.ico 를 쓴다 -->
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" href="assets/mark.svg?v=20261231fw" type="image/svg+xml">
+  <link rel="icon" href="assets/mark.svg?v=20261231fx" type="image/svg+xml">
   <!-- 휴대폰 홈 화면에 추가했을 때의 아이콘 -->
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="manifest" href="site.webmanifest">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 방문자가 고른 밝게·어둡게 값을 화면을 그리기 전에 넣는다 (단추는 assets/main.js) -->
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=20261231fw">
+  <link rel="stylesheet" href="assets/style.css?v=20261231fx">
 </head>
 <body>
   <!--
@@ -53,7 +53,7 @@
   <a class="skip" href="#main">Skip to main content</a>
 
   <!-- 머리글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231fw" data-part="header" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231fx" data-part="header" data-page="home"></script>
 
   <main id="main">
     <section class="hero" id="top">
@@ -83,16 +83,16 @@
             <!-- 회사 표시와 같은 칸 열다섯 개(가로 5, 세로 3). 한 칸이 104, 사이가 16 이다 (전에는 26 이었다. 판은 584 × 344). 글자가 없는 열 칸을 먼저 그린다.
                  --s 는 S 만 쓰는 칸(연하게), --x 는 M 과 S 가 겹치는 칸이다. --i 는 나타나는 차례다. 모양을 바꾸면 assets/layout.js 의 markRows 도 본다 -->
             <g class="netmap__cells">
-              <rect x="120" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:0"/>
-              <rect x="240" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:1"/>
-              <rect x="360" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:2"/>
-              <rect x="0" y="120" width="104" height="104" class="netmap__cell" style="--i:3"/>
-              <rect x="120" y="120" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:4"/>
-              <rect x="360" y="120" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:5"/>
-              <rect x="480" y="120" width="104" height="104" class="netmap__cell" style="--i:6"/>
-              <rect x="120" y="240" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:7"/>
-              <rect x="240" y="240" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:8"/>
-              <rect x="360" y="240" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:9"/>
+              <rect x="120" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:0;--drop:1;--cx:-1;--cy:-1"/>
+              <rect x="240" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:1;--drop:2;--cx:0;--cy:-1"/>
+              <rect x="360" y="0" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:2;--drop:3;--cx:1;--cy:-1"/>
+              <rect x="0" y="120" width="104" height="104" class="netmap__cell" style="--i:3;--drop:5;--cx:-2;--cy:0"/>
+              <rect x="120" y="120" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:4;--drop:6;--cx:-1;--cy:0"/>
+              <rect x="360" y="120" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:5;--drop:8;--cx:1;--cy:0"/>
+              <rect x="480" y="120" width="104" height="104" class="netmap__cell" style="--i:6;--drop:9;--cx:2;--cy:0"/>
+              <rect x="120" y="240" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:7;--drop:11;--cx:-1;--cy:1"/>
+              <rect x="240" y="240" width="104" height="104" class="netmap__cell netmap__cell--x" style="--i:8;--drop:12;--cx:0;--cy:1"/>
+              <rect x="360" y="240" width="104" height="104" class="netmap__cell netmap__cell--s" style="--i:9;--drop:13;--cx:1;--cy:1"/>
             </g>
             <circle cx="292" cy="172" r="52" class="netmap__ripple"/>
             <circle cx="292" cy="172" r="52" class="netmap__ripple netmap__ripple--late"/>
@@ -213,20 +213,20 @@
         <h2 id="greeting-title">Messages</h2>
         <div class="block-body">
           <!-- 인사말: 사람마다 사진과 글을 한 묶음으로 나란히 둔다. 화면에 들어오면 위에서 아래로 내려오며 펼쳐진다 -->
-          <!-- The photo and the text appear one after the other: first the photo from the left, then the text from below.
-               Before, the whole greeting (.greeting) came down as one piece. -->
+          <!-- The photo and the text appear one after the other: the 15 cells of the photo drop in from above one by one (main.js, .greeting-cell),
+               then the name and the text rise from below. Before, the photo came in from the left as one piece. -->
           <div class="greeting-slot reveal-on">
             <div class="greeting">
-              <figure class="greeting-who reveal reveal-left" style="--reveal-delay:0.15s">
+              <figure class="greeting-who">
                 <!-- 대표이사 그림: 전의 사진(assets/ceo-shin-mingyu.jpg)의 배경과 분위기는 그대로 두고, 얼굴을 우리가 그린 가상의 서양인 얼굴로 바꾼 뒤 유화 느낌으로 만들었다.
                      실제 인물이 아니다. 전의 파일(ceo-shin-mingyu.jpg, ceo-paint.jpg)은 그대로 있다 -->
-                <img src="assets/ceo-west-paint.jpg?v=20261231fw" alt="" width="400" height="400" loading="lazy">
-                <figcaption>
+                <img src="assets/ceo-west-paint.jpg?v=20261231fx" alt="" width="400" height="400" loading="lazy">
+                <figcaption class="reveal reveal-up" style="--reveal-delay:1.9s">
                   <span class="greeting-name">Pabel</span>
                   <span class="greeting-role">CEO</span>
                 </figcaption>
               </figure>
-              <div class="greeting-text reveal reveal-up" style="--reveal-delay:0.55s">
+              <div class="greeting-text reveal reveal-up" style="--reveal-delay:2.1s">
                 <h3 class="sr-only">Message from the CEO</h3>
                 <p class="greeting-quote">We will make software in which the screen <span class="phrase">and the real behavior are the same.</span></p>
                 <p>Software loses trust when the screen says one thing and the program does another. The screen says "saved", but the data is not there. The screen says "done", but the work is not finished. At MSong34, removing this difference comes first.</p>
@@ -239,16 +239,16 @@
 
           <div class="greeting-slot reveal-on">
             <div class="greeting">
-              <figure class="greeting-who reveal reveal-left" style="--reveal-delay:0.15s">
+              <figure class="greeting-who">
                 <!-- 기술이사: 이름은 Jone cena 로 바꿨다. 그림은 전의 사진(assets/vp-hong-wooyeon.jpg)의 배경과 분위기는 그대로 두고, 얼굴을 우리가 그린 가상의 서양인 얼굴로 바꾼 뒤 유화 느낌으로 만들었다.
                      실제 인물이 아니다. 전의 파일(vp-hong-wooyeon.jpg, cto-paint.jpg)과 강아지 그림(assets/cto-dog.svg)도 그대로 있다 -->
-                <img src="assets/cto-west-paint.jpg?v=20261231fw" alt="" width="400" height="400" loading="lazy">
-                <figcaption>
+                <img src="assets/cto-west-paint.jpg?v=20261231fx" alt="" width="400" height="400" loading="lazy">
+                <figcaption class="reveal reveal-up" style="--reveal-delay:1.9s">
                   <span class="greeting-name">Jone cena</span>
                   <span class="greeting-role">Technical Director</span>
                 </figcaption>
               </figure>
-              <div class="greeting-text reveal reveal-up" style="--reveal-delay:0.55s">
+              <div class="greeting-text reveal reveal-up" style="--reveal-delay:2.1s">
                 <h3 class="sr-only">Message from the Technical Director</h3>
                 <p class="greeting-quote">We do not guess. We measure. <span class="phrase">And we say clearly what we changed.</span></p>
                 <p>We believe that good technology stays out of sight. If a person finishes the task without thinking about the technology, the system did its job. That quiet does not come by itself. It comes from design.</p>
@@ -390,8 +390,8 @@
   </main>
 
   <!-- 바닥글: assets/layout.js 가 이 자리에 넣는다 -->
-  <script src="assets/layout.js?v=20261231fw" data-part="footer" data-page="home"></script>
+  <script src="assets/layout.js?v=20261231fx" data-part="footer" data-page="home"></script>
 
-  <script src="assets/main.js?v=20261231fw"></script>
+  <script src="assets/main.js?v=20261231fx"></script>
 </body>
 </html>
