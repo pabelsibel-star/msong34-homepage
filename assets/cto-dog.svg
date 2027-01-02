@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- 기술이사 자리에 쓰는 강아지 그림. 직접 그린 것이다 (다른 곳의 그림이나 사진이 아니다) -->
+  <rect width="400" height="400" fill="#dbe7fb"/>
+  <!-- 몸 -->
+  <path d="M96 400c0-78 46-124 104-124s104 46 104 124z" fill="#e2b77c"/>
+  <path d="M164 400c0-50 14-86 36-86s36 36 36 86z" fill="#f6e6cd"/>
+  <!-- 목줄 -->
+  <path d="M142 300c18 14 38 20 58 20s40-6 58-20l6 18c-20 14-42 20-64 20s-44-6-64-20z" fill="#146ef5"/>
+  <circle cx="200" cy="344" r="11" fill="#f5c542"/>
+  <!-- 귀 -->
+  <path d="M112 108c-40 6-62 44-56 96 4 36 22 58 44 56 20-2 30-26 30-62 0-40-2-70-18-90z" fill="#8a5a2b"/>
+  <path d="M288 108c40 6 62 44 56 96-4 36-22 58-44 56-20-2-30-26-30-62 0-40 2-70 18-90z" fill="#8a5a2b"/>
+  <!-- 머리 -->
+  <ellipse cx="200" cy="186" rx="102" ry="108" fill="#e2b77c"/>
+  <!-- 이마의 흰 줄과 주둥이 -->
+  <path d="M200 84c-14 22-18 52-14 86h28c4-34 0-64-14-86z" fill="#f6e6cd"/>
+  <ellipse cx="200" cy="232" rx="58" ry="48" fill="#f6e6cd"/>
+  <!-- 눈 -->
+  <circle cx="158" cy="170" r="13" fill="#2b2118"/>
+  <circle cx="242" cy="170" r="13" fill="#2b2118"/>
+  <circle cx="162" cy="165" r="4" fill="#fff"/>
+  <circle cx="246" cy="165" r="4" fill="#fff"/>
+  <!-- 눈썹 -->
+  <path d="M138 146q20-12 38-2" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M262 146q-20-12-38-2" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+  <!-- 코와 입 -->
+  <path d="M178 206q22-12 44 0q-2 22-22 24q-20-2-22-24z" fill="#2b2118"/>
+  <path d="M200 230v14m0 0q-16 16-34 4m34-4q16 16 34 4" fill="none" stroke="#2b2118" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 혀 -->
+  <path d="M186 252q14 8 28 0v14a14 14 0 0 1-28 0z" fill="#ef7b8e"/>
+</svg>

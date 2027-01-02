@@ -121,7 +121,7 @@
       name: '(주)엠송삼사 <span>MSong34 Inc.</span>',
       facts: `
         <div><dt>대표자</dt><dd>신민규</dd></div>
-        <div><dt>기술이사</dt><dd>홍우연</dd></div>
+        <div><dt>기술이사</dt><dd>Jone cena</dd></div>
         <div><dt>설립일</dt><dd>2026년 11월 1일</dd></div>
         <div><dt>사업자등록번호</dt><dd>182-81-04312</dd></div>
         <div class="wide"><dt>업종</dt><dd>정보통신업 / 응용 소프트웨어 개발 및 공급업</dd></div>
@@ -144,7 +144,7 @@
       name: 'MSong34 Inc.',
       facts: `
         <div><dt>CEO</dt><dd>Mingyu Shin</dd></div>
-        <div><dt>Technical Director</dt><dd>Wooyeon Hong</dd></div>
+        <div><dt>Technical Director</dt><dd>Jone cena</dd></div>
         <div><dt>Founded</dt><dd>November 1, 2026</dd></div>
         <div><dt>Business registration no.</dt><dd>182-81-04312</dd></div>
         <div class="wide"><dt>Business type</dt><dd>Information and communications / Application software development and supply</dd></div>
