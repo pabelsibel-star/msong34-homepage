@@ -2477,7 +2477,7 @@ a.footer-social-item:hover { color: var(--ink); }
   text-decoration: underline;
 }
 
-/* 게시판의 "자동 번역" 단추 (main.js 가 제목 아래에 넣는다). 누르면 방문자가 쓴 글을 지금 보는 언어로 번역한다 */
+/* 게시판의 "자동 번역" 단추 (main.js 가 게시판 앞에 넣고 화면 오른쪽에 띄운다). 누르면 방문자가 쓴 글을 지금 보는 언어로 번역한다 */
 .board-translate {
   flex: none;
   /* 제목 줄의 오른쪽 끝에 둔다. 자리가 없으면 아래 줄로 내려간다 */
@@ -2510,7 +2510,7 @@ a.footer-social-item:hover { color: var(--ink); }
 }
 .board-item-num[hidden] { display: none; }
 
-/* 목록을 내렸을 때 머리글 아래에 떠 있는 "자동 번역" 단추 (main.js 가 is-floating 과 top·right 를 넣는다) */
+/* 처음부터 화면 오른쪽의 가운데 높이에 떠 있는 "자동 번역" 단추 (main.js 가 is-floating 과 top·right 를 넣는다) */
 .board-translate.is-floating {
   position: fixed;
   z-index: 40;
