@@ -275,6 +275,8 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 /* 머리글의 언어 칸: 한국어, 영어와 자동 번역하는 언어가 모두 들어 있다 (main.js 의 "다른 언어로 보기") */
 .lang-pick {
   min-height: 48px;
+  /* 목록에 긴 이름(Bahasa Indonesia 등)이 있어도 칸은 넓어지지 않게 너비를 정한다 */
+  width: 7.75rem;
   max-width: 10rem;
   margin-left: 8px;
   padding: 0 8px 0 12px;

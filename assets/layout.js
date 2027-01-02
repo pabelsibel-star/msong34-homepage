@@ -97,12 +97,14 @@
     }).join('');
   }
   var translateOptions = optionsOf(translateList);
-  // 머리글의 칸에는 기본 다섯 언어만 넣는다: 한국어, 영어, 중국어(간체), 중국어(번체), 일본어. 나머지는 바닥글의 칸에 있다.
-  // 다른 언어로 번역하고 있으면 main.js 가 그 언어를 이 칸에 한 줄 더한다
+  // 머리글의 칸: 기본 다섯 언어(한국어, 영어, 중국어 간체, 중국어 번체, 일본어)를 먼저 두고,
+  // 그 아래에 "다른 언어" 묶음으로 나머지 언어를 모두 넣는다. 바닥글의 칸과 같은 언어를 고를 수 있다.
+  // 목록에 없는 언어로 번역하고 있으면 main.js 가 그 언어를 이 칸에 한 줄 더한다
   var topLangs = ['ko', 'en', 'zh-CN', 'zh-TW', 'ja'];
   var translateTopOptions = optionsOf(topLangs.map(function (code) {
     return translateList.filter(function (one) { return one[0] === code; })[0];
-  }));
+  })) + '<optgroup label="' + (lang === 'ko' ? '다른 언어' : 'Other languages') + '">' +
+    optionsOf(translateList.filter(function (one) { return topLangs.indexOf(one[0]) === -1; })) + '</optgroup>';
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
