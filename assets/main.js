@@ -386,7 +386,10 @@
 //   첫 화면 카드(.netmap): 페이지가 열릴 때. 가로 5칸, 세로 3칸
 //   인사말 그림(.greeting-pic): 인사말이 화면에 들어올 때마다 (아래 묶음이 내는 reveal-in 을 듣는다). 가로 3칸, 세로 5칸
 // 칸마다 넣는 값: --tx, --ty (제자리에서 처음 자리까지), --from (처음 크기, 배), 차례 (--drop 또는 --d).
-// 칸이 바닥에 닿으면 그 자리를 가운데로 물결(고리 둘)이 퍼진다.
+// 칸이 바닥에 닿으면 그 자리를 가운데로 둘레의 열네 칸이 들썩인다 (가까운 칸부터 차례로 솟았다 꺼진다):
+//   카드는 아래 기둥 묶음이 한다 (판에 drop-land 를 낸다. detail 은 { c, r }). 인사말 그림은 여기의 bump() 가 한다.
+//   처음에 열다섯 칸이 떨어질 때는 마지막 칸이 앉은 뒤에 한 번만 들썩인다. 다시 떨어지는 칸은 앉을 때마다 들썩인다.
+//   전에는 닿은 자리에서 고리 둘이 퍼졌다 (동심원). 그것은 뺐다.
 // 다 나온 뒤에도 가끔(카드 4~8초, 인사말 그림 5~9초마다) 열다섯 칸 가운데 한두 개가 혜성처럼 화면 어딘가에서 다시 떨어진다.
 // 이때는 칸의 복사본이 떨어져 제자리의 칸 위에 앉고 사라진다: 제자리의 칸은 그대로 있어서 다른 움직임(자리 바꾸기, 기둥, 창문 그림)과 부딪치지 않는다.
 // 움직임을 줄인 사람에게는 하지 않는다 (style.css 에서도 움직임이 없다).
@@ -424,8 +427,9 @@
   }
   // items: [{ el, c, r }] (c, r 은 가로·세로 칸 번호). box: 판의 자리 (화면 기준, px). pitch: 칸에서 칸까지 (px). cell: 칸의 크기 (px).
   // unit: px 를 그 칸이 쓰는 길이로 바꾸는 값 (SVG 의 칸은 viewBox 의 길이를 쓴다). name: 차례를 넣을 이름. step: 칸 사이의 간격 (ms).
-  // land: 칸이 바닥에 닿을 때 부르는 함수
-  function aim(items, cols, rows, box, pitch, cell, unit, name, step, land) {
+  // 마지막으로 떨어지는 칸을 돌려준다
+  function aim(items, cols, rows, box, pitch, cell, unit, name, step) {
+    var last = null;
     var order = shuffle(items.length);
     // 처음 자리도 무작위다: 화면을 덮은 큰 칸 열다섯 자리를 섞어서 나눠 준다. 그래서 칸이 화면의 아무 데서나 제자리로 날아든다
     var spots = shuffle(items.length);
@@ -436,32 +440,27 @@
       s.setProperty('--ty', (f.y * unit).toFixed(1) + 'px');
       s.setProperty('--from', f.scale.toFixed(3));
       s.setProperty(name, order[i]);
-      // 바닥에 닿는 때는 움직임의 80% 다 (그 뒤는 살짝 들어갔다 돌아오는 시간)
-      window.setTimeout(function () { land(it); }, WAIT + order[i] * step + LENGTH * 0.8);
+      if (order[i] === items.length - 1) last = it;
     });
+    return last;
   }
-  // 복사본이 화면 어딘가에서 떨어져 제자리에 앉고 사라진다. f 는 from() 의 값을 그 칸의 길이로 바꾼 것
-  function fall(copy, f, done) {
+  // 복사본이 화면 어딘가에서 떨어져 제자리에 앉고 사라진다. f 는 from() 의 값을 그 칸의 길이로 바꾼 것.
+  // blur 는 처음의 흐림이다 (style.css 의 --blur 와 같은 값): 바닥에 가까워질수록 또렷해진다
+  function fall(copy, f, blur, done) {
     if (!copy.animate) { done(); return; }
     var run = copy.animate([
-      { opacity: 0, transform: 'translate(' + f.x.toFixed(1) + 'px, ' + f.y.toFixed(1) + 'px) scale(' + f.scale.toFixed(3) + ')', easing: EASE },
+      { opacity: 0, filter: 'blur(' + blur + 'px)', transform: 'translate(' + f.x.toFixed(1) + 'px, ' + f.y.toFixed(1) + 'px) scale(' + f.scale.toFixed(3) + ')', easing: EASE },
       { opacity: 1, offset: 0.35 },
-      { opacity: 1, transform: 'translate(0px, 0px) scale(1)', offset: 0.8 },
-      { opacity: 0, transform: 'translate(0px, 0px) scale(1)' }
+      { opacity: 1, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)', offset: 0.8 },
+      { opacity: 0, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)' }
     ], { duration: AGAIN, fill: 'both' });
     run.onfinish = run.oncancel = done;
   }
-  // 고리 둘이 0.2초 간격으로 퍼지며 사라진다
-  function rings(make) {
-    [0, 200].forEach(function (wait) {
-      var ring = make();
-      if (!ring.animate) { gone(ring); return; }
-      var run = ring.animate([
-        { opacity: 0.75, transform: 'scale(0.6)' },
-        { opacity: 0, transform: 'scale(3)' }
-      ], { duration: 1100, delay: wait, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'both' });
-      run.onfinish = run.oncancel = function () { gone(ring); };
-    });
+  // 칸 하나가 앉았다고 판에 알린다. 아래 기둥 묶음이 듣고 그 자리를 가운데로 둘레의 칸을 들썩이게 한다
+  function landed(map, c, r) {
+    var ev = document.createEvent('CustomEvent');
+    ev.initCustomEvent('drop-land', false, false, { c: c, r: r });
+    map.dispatchEvent(ev);
   }
 
   // ── 첫 화면 카드 ──
@@ -473,19 +472,6 @@
       if (!box) return;
       heroItems.push({ el: el, c: Math.round(box.getAttribute('x') / 120), r: Math.round(box.getAttribute('y') / 120) });
     });
-    // x, y 는 판의 viewBox 길이다 (칸의 가운데)
-    var heroSplash = function (x, y) {
-      if (document.hidden || map.matches(':hover, .is-show')) return;
-      rings(function () {
-        var ring = document.createElementNS(ns, 'circle');
-        ring.setAttribute('cx', x);
-        ring.setAttribute('cy', y);
-        ring.setAttribute('r', 52);
-        ring.setAttribute('class', 'netmap__splash');
-        map.appendChild(ring);
-        return ring;
-      });
-    };
     var heroAgain = function () {
       window.setTimeout(heroAgain, 4000 + pick(4000));
       if (document.hidden || map.matches(':hover, .is-show') || !inView(map)) return;
@@ -507,15 +493,18 @@
           wrap.appendChild(copy);
           map.appendChild(wrap);
           var f = from(pick(15), 5, 3, homeX, homeY, 104 * k);
-          fall(copy, { x: f.x / k, y: f.y / k, scale: f.scale }, function () { gone(wrap); });
-          window.setTimeout(function () { heroSplash(atX, atY); }, AGAIN * 0.8);
+          fall(copy, { x: f.x / k, y: f.y / k, scale: f.scale }, 2.4, function () { gone(wrap); });
+          // 바닥에 닿는 때는 움직임의 80% 다 (그 뒤는 제자리에서 사라지는 시간)
+          window.setTimeout(function () { landed(map, Math.round((atX - 52) / 120), Math.round((atY - 52) / 120)); }, AGAIN * 0.8);
         }, j * 450);
       });
     };
     var mb = map.getBoundingClientRect();
     if (mb.width) {
       var mk = mb.width / 584; // viewBox 의 1 이 몇 px 인가
-      aim(heroItems, 5, 3, mb, 120 * mk, 104 * mk, 1 / mk, '--drop', 110, function (it) { heroSplash(it.c * 120 + 52, it.r * 120 + 52); });
+      var heroLast = aim(heroItems, 5, 3, mb, 120 * mk, 104 * mk, 1 / mk, '--drop', 110);
+      // 열다섯 칸이 다 앉고 자리 바꾸기의 묶음이 생긴 뒤(3.3초)에 마지막 칸의 자리를 가운데로 한 번 들썩인다
+      window.setTimeout(function () { landed(map, heroLast.c, heroLast.r); }, 3450);
       // 떨어지는 동안에는 머리글 위로도 보인다 (style.css 의 .hero-visual.is-dropping)
       var visual = map.parentNode;
       visual.classList.add('is-dropping');
@@ -526,15 +515,21 @@
 
   // ── 인사말 그림 ──
   var pics = [];
-  function picSplash(pic, c, r) {
+  // 그림의 칸 하나가 앉으면 그 자리를 가운데로 둘레의 열네 칸이 들썩인다: 가까운 칸부터 차례로 왼쪽 위로 조금 솟았다 꺼진다.
+  // 솟은 만큼 오른쪽 아래에 어두운 옆면(그림자)이 생긴다. 가까울수록 높이 솟는다. 카드의 기둥 물결과 같은 느낌이다
+  var SOFT = 'cubic-bezier(0.42, 0, 0.58, 1)';
+  function bump(pic, at) {
     if (document.hidden) return;
-    rings(function () {
-      var ring = document.createElement('span');
-      ring.className = 'greeting-splash';
-      ring.style.left = (c * 9.2 / 26.4 * 100).toFixed(3) + '%';
-      ring.style.top = (r * 9.2 / 44.8 * 100).toFixed(3) + '%';
-      pic.appendChild(ring);
-      return ring;
+    picItems(pic).forEach(function (it) {
+      if ((it.c === at.c && it.r === at.r) || !it.el.animate) return;
+      var far = Math.sqrt((it.c - at.c) * (it.c - at.c) + (it.r - at.r) * (it.r - at.r));
+      var h = (Math.max(0.04, 0.13 - far * 0.022) * it.el.offsetWidth).toFixed(1);
+      var flat = { transform: 'translate(0px, 0px)', boxShadow: '0px 0px 0px rgba(4, 32, 79, 0.55)', easing: SOFT };
+      it.el.animate([
+        flat,
+        { transform: 'translate(-' + h + 'px, -' + h + 'px)', boxShadow: h + 'px ' + h + 'px 0px rgba(4, 32, 79, 0.55)', offset: 0.42, easing: SOFT },
+        { transform: flat.transform, boxShadow: flat.boxShadow }
+      ], { duration: 1600, delay: Math.round((far - 1) * 170) });
     });
   }
   function picItems(pic) {
@@ -548,7 +543,10 @@
       var box = pic.getBoundingClientRect();
       if (!box.width) return;
       var k = box.width / 26.4;
-      aim(picItems(pic), 3, 5, box, 9.2 * k, 8 * k, 1, '--d', 90, function (it) { picSplash(pic, it.c, it.r); });
+      var last = aim(picItems(pic), 3, 5, box, 9.2 * k, 8 * k, 1, '--d', 90);
+      // 열다섯 칸이 다 앉으면 마지막 칸의 자리를 가운데로 한 번 들썩인다
+      window.clearTimeout(pic.bumpTimer);
+      pic.bumpTimer = window.setTimeout(function () { bump(pic, last); }, WAIT + 14 * 90 + LENGTH + 100);
       // 다 앉은 뒤부터 가끔 다시 떨어진다
       pic.dropReady = Date.now() + WAIT + 14 * 90 + LENGTH + 1500;
       if (pics.indexOf(pic) < 0) pics.push(pic);
@@ -570,8 +568,8 @@
         copy.style.animation = 'none';
         pic.appendChild(copy);
         var f = from(pick(15), 3, 5, b.left + b.width / 2, b.top + b.height / 2, b.width);
-        fall(copy, f, function () { gone(copy); });
-        window.setTimeout(function () { picSplash(pic, it.c, it.r); }, AGAIN * 0.8);
+        fall(copy, f, 0.9, function () { gone(copy); });
+        window.setTimeout(function () { bump(pic, it); }, AGAIN * 0.8);
       }, j * 450);
     });
   })();
@@ -1344,6 +1342,22 @@
   // 칸이 모두 나타나고 자리 바꾸기의 묶음이 생긴 뒤(2초)에 시작한다
   window.setTimeout(wave, 4400); // 전에는 3200. 칸이 다 내려앉은 뒤에 시작한다
   window.setTimeout(single, 5200);
+
+  // 칸 하나가 떨어져 앉으면 (위의 칸 떨어뜨리기 묶음이 판에 drop-land 를 낸다) 그 자리를 가운데로 둘레의 열네 칸이 들썩인다:
+  // 가까운 칸부터 먼 칸으로 차례로 솟았다 꺼진다 (거리 1 에 170ms). 가까울수록 높이 솟는다 (높이 11 에서 5 까지).
+  // 가운데 칸(떨어진 칸)은 솟지 않는다. 이미 솟아 있는 칸과 자리를 바꾸는 중의 글자 칸은 건너뛴다
+  map.addEventListener('drop-land', function (e) {
+    if (resting() || !e.detail) return;
+    if (!movers) findMovers();
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 5; c++) {
+        if (c === e.detail.c && r === e.detail.r) continue;
+        var far = Math.sqrt((c - e.detail.c) * (c - e.detail.c) + (r - e.detail.r) * (r - e.detail.r));
+        var spot = spotAt(c + ',' + r);
+        if (spot) rise(spot, Math.max(5, 13 - far * 2), 700, 0, 1000, Math.round((far - 1) * 170));
+      }
+    }
+  });
 
   // 마우스를 올렸을 때: 앱 그림이 보이는 점 열다섯 개가 같은 물결로 솟았다 꺼진다.
   // 점(그림을 가리는 막 안의 흰 네모)과 M 의 빛은 위의 묶음이 .netmap__lift 로 싸 두었다. 옆면은 .netmap__mark-sides 둘에 넣는다.

@@ -678,6 +678,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
  * main.js 가 칸마다 처음 자리(--tx, --ty: 제자리에서 화면의 그 자리까지), 처음 크기(--from), 차례(--drop 또는 --d)를 넣는다.
  * 아래의 --cx, --cy, --pitch 는 main.js 가 값을 넣기 전에 쓰는 값이다 (판의 가운데에서 3.6배로 벌어진 모습).
  * 살짝 더 들어갔다가(0.96배) 제자리로 돌아온다. 튀지 않고 부드럽게 멈춘다.
+ * 떨어지는 동안에는 흐릿하다: 눈앞에 있을 때 가장 흐리고, 바닥에 가까워질수록 또렷해져서 닿을 때는 선명하다 (--blur).
  *   --cx, --cy: 판의 가운데에서 그 칸까지의 칸 수 (가로, 세로). 첫 화면 카드는 -2~2, -1~1. 인사말 그림은 -1~1, -2~2.
  *   --pitch: 칸에서 칸까지의 거리 ÷ 칸의 크기 (카드 120/104, 인사말 그림 9.2/8)
  *   --from: 처음 크기 (배). 판이 화면을 덮을 만큼으로 잡는다
@@ -686,34 +687,18 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
  * 첫 화면 카드의 칸 열다섯 개와 인사말 그림의 칸 열다섯 개가 함께 쓴다.
  * 처음에는 화면의 위에서 아래로 내려왔다 (translateY(-70%) 에서 제자리로).
  */
-.netmap { --pitch: 1.1538; --from: 3.6; }
-.greeting-pic { --pitch: 1.15; --from: 3.6; }
+/* --blur: 떨어지기 시작할 때의 흐림. 칸이 커져 있는 만큼 흐림도 같이 커져 보이므로 작은 값을 쓴다 (카드의 칸은 3~5배, 그림의 칸은 열 배쯤) */
+.netmap { --pitch: 1.1538; --from: 3.6; --blur: 2.4px; }
+.greeting-pic { --pitch: 1.15; --from: 3.6; --blur: 0.9px; }
 /* 첫 화면 카드의 칸이 떨어지는 동안(3.1초)에는 머리글 위로도 보인다: 화면 전체를 덮고 있다가 떨어진다. 그동안 마우스는 받지 않는다 (main.js) */
 .hero-visual.is-dropping { position: relative; z-index: 60; pointer-events: none; }
-/* 칸이 바닥에 닿으면 그 자리를 가운데로 퍼지는 물결 (main.js 가 고리 둘을 넣고 움직인다).
-   .netmap__fall 은 가끔 다시 떨어지는 칸의 복사본을 담는 묶음이다 */
-.netmap__splash {
-  fill: none;
-  stroke: #fff; /* 파란 칸 위에서는 흰 고리로, 칸 사이와 판 밖에서는 파란 빛으로 보인다 */
-  stroke-width: 2.5;
-  filter: drop-shadow(0 0 4px var(--card-cell));
-  transform-box: fill-box;
-  transform-origin: center;
-  pointer-events: none;
-}
+/* .netmap__fall 은 가끔 다시 떨어지는 칸의 복사본을 담는 묶음이다 (main.js).
+   칸이 앉으면 둘레의 칸이 솟았다 꺼진다 (main.js 의 기둥 묶음, 인사말 그림은 bump). 전에는 동심원 고리가 퍼졌다: 뺐다 */
 .netmap__fall { pointer-events: none; }
-.greeting-splash {
-  position: absolute;
-  width: 30.303%;
-  aspect-ratio: 1;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 6px var(--accent), inset 0 0 6px var(--accent);
-  pointer-events: none;
-}
 @keyframes cell-drop {
   0% {
     opacity: 0;
+    filter: blur(var(--blur, 2px));
     transform:
       translate(
         var(--tx, calc(var(--cx, 0) * var(--pitch, 1.15) * (var(--from, 3.6) - 1) * 100%)),
@@ -726,9 +711,10 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
     transform:
       translate(calc(var(--cx, 0) * var(--pitch, 1.15) * -4%), calc(var(--cy, 0) * var(--pitch, 1.15) * -4%))
       scale(0.96);
+    filter: blur(0px);
     animation-timing-function: ease-out;
   }
-  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); filter: blur(0px); }
 }
 /* netmap-pop 은 지금 쓰지 않는다 (전에 칸이 나타나던 움직임). 되돌릴 때를 위해 둔다 */
 @keyframes netmap-pop {
