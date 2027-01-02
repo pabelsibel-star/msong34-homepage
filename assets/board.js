@@ -360,6 +360,25 @@
     node.appendChild(el('span', { class: 'sr-only', text: text.numLabel(n) }));
   }
 
+  // 커뮤니티의 댓글 수: 한 번에 그린 줄들을 모아서 DB 함수 board_comment_counts 에 한 번만 묻는다.
+  // 댓글이 없는 글은 답에 없다 (0 이다). 못 받아 오면 숫자 없이 둔다
+  var numWait = [];
+  var numTimer = null;
+  function askNum(id, node) {
+    numWait.push({ id: id, node: node });
+    if (numTimer) return;
+    numTimer = setTimeout(function () {
+      var asked = numWait;
+      numWait = [];
+      numTimer = null;
+      rpc('board_comment_counts', { p_ids: asked.map(function (one) { return one.id; }) }).then(function (rows) {
+        var by = {};
+        rows.forEach(function (row) { by[row.post_id] = Number(row.comments); });
+        asked.forEach(function (one) { setNum(one.node, by[one.id] || 0); });
+      }).catch(function () {});
+    }, 0);
+  }
+
   // 목록에서 펼친 글에는 "목록으로"가 없다 (목록이 그대로 보인다)
   function backLink() {
     if (panel) return null;
@@ -439,12 +458,9 @@
     ]);
     var li = el('li', { style: '--i:' + i }, [link]);
 
-    // 문의 게시판: 답변이 있으면 1. 커뮤니티: 댓글 수를 글마다 물어본다 (목록을 주는 DB 함수는 댓글 수를 주지 않는다).
-    // 못 받아 오면 숫자 없이 둔다
+    // 문의 게시판: 답변이 있으면 1. 커뮤니티: 댓글 수 (askNum). 공지에는 댓글과 답변이 없다
     if (isInquiry) setNum(num, row.answered ? 1 : 0);
-    else if (!isNotice) {
-      rpc('board_comment_list', { p_id: row.id }).then(function (rows) { setNum(num, rows.length); }).catch(function () {});
-    }
+    else if (!isNotice) askNum(row.id, num);
 
     var mine = null;   // 이 줄에 펼친 칸
     function toggle() {
