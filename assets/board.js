@@ -98,6 +98,7 @@
         rateLimit: '지금은 글이 너무 많이 올라오고 있습니다. 10분쯤 뒤에 다시 올려 주세요.',
         delFailed: '글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.',
         cTitle: function (n) { return n ? '댓글 ' + n + '개' : '댓글'; },
+        numLabel: function (n) { return (isInquiry ? '답변 ' : '댓글 ') + n + '개'; },
         cEmpty: '아직 댓글이 없습니다. 첫 댓글을 써 보세요.',
         cLoadFailed: '댓글을 불러오지 못했습니다. 잠시 뒤 페이지를 새로 고쳐 주세요.',
         cBody: '댓글',
@@ -203,6 +204,7 @@
         rateLimit: 'Too many posts are coming in right now. Try again in about 10 minutes.',
         delFailed: 'The post was not deleted. Try again in a moment.',
         cTitle: function (n) { return n ? 'Comments (' + n + ')' : 'Comments'; },
+        numLabel: function (n) { return n + (isInquiry ? ' answer' : ' comment') + (n === 1 ? '' : 's'); },
         cEmpty: 'No comments yet. Write the first one.',
         cLoadFailed: 'The comments could not be loaded. Reload the page in a moment.',
         cBody: 'Comment',
@@ -344,6 +346,20 @@
     });
   }
 
+  // 목록 줄의 제목 옆에 붙는 숫자: 커뮤니티는 댓글 수, 문의 게시판은 답변 수(0 또는 1).
+  // 0 이면 보이지 않는다. 눈에는 숫자만 보이고, 화면 낭독기는 "댓글 3개"처럼 읽는다
+  function numMark() {
+    return el('span', { class: 'board-item-num notranslate', hidden: true });
+  }
+  function setNum(node, n) {
+    if (!node) return;
+    node.textContent = '';
+    node.hidden = !n;
+    if (!n) return;
+    node.appendChild(el('span', { 'aria-hidden': 'true', text: String(n) }));
+    node.appendChild(el('span', { class: 'sr-only', text: text.numLabel(n) }));
+  }
+
   // 목록에서 펼친 글에는 "목록으로"가 없다 (목록이 그대로 보인다)
   function backLink() {
     if (panel) return null;
@@ -395,6 +411,7 @@
   // removed 는 펼친 글을 지운 뒤에 부른다 (목록의 건수를 고친다)
   function listItem(row, i, removed) {
     var boxId = 'board-open-' + row.id;
+    var num = numMark();
     var link = el('a', {
       class: 'board-item-link',
       href: '?id=' + row.id,
@@ -404,11 +421,14 @@
     }, [
       face(row.author),
       el('span', { class: 'board-item-main' }, [
-        el('span', {
-          // board-words: 방문자가 쓴 글. "자동 번역" 단추를 누르기 전에는 번역하지 않는다 (main.js)
-          class: 'board-item-title' + (row.is_secret ? ' is-secret' : ' board-words notranslate'),
-          text: row.is_secret ? text.secretTitle : shownTitle(row.title)
-        }),
+        el('span', { class: 'board-item-head' }, [
+          el('span', {
+            // board-words: 방문자가 쓴 글. "자동 번역" 단추를 누르기 전에는 번역하지 않는다 (main.js)
+            class: 'board-item-title' + (row.is_secret ? ' is-secret' : ' board-words notranslate'),
+            text: row.is_secret ? text.secretTitle : shownTitle(row.title)
+          }),
+          num
+        ]),
         el('span', { class: 'board-item-meta' }, [
           // 글쓴이의 이름은 언제나 번역하지 않는다
           el('span', { class: 'notranslate', text: row.author }),
@@ -418,6 +438,13 @@
       ])
     ]);
     var li = el('li', { style: '--i:' + i }, [link]);
+
+    // 문의 게시판: 답변이 있으면 1. 커뮤니티: 댓글 수를 글마다 물어본다 (목록을 주는 DB 함수는 댓글 수를 주지 않는다).
+    // 못 받아 오면 숫자 없이 둔다
+    if (isInquiry) setNum(num, row.answered ? 1 : 0);
+    else if (!isNotice) {
+      rpc('board_comment_list', { p_id: row.id }).then(function (rows) { setNum(num, rows.length); }).catch(function () {});
+    }
 
     var mine = null;   // 이 줄에 펼친 칸
     function toggle() {
@@ -431,7 +458,7 @@
       li.appendChild(box);
       li.classList.add('is-open');
       link.setAttribute('aria-expanded', 'true');
-      mine = { box: box, id: row.id, li: li, link: link, removed: removed, open: true };
+      mine = { box: box, id: row.id, li: li, link: link, num: num, removed: removed, open: true };
       openPanels.push(mine);
       panel = mine;
       showPost(row.id);
@@ -859,6 +886,7 @@
       if (rowTitle && !post.is_secret) rowTitle.textContent = shownTitle(post.title);
       var rowBadge = panel.link.querySelector('.badge');
       if (rowBadge && inquiryPost) rowBadge.replaceWith(badge(!!post.answer));
+      if (inquiryPost) setNum(panel.num, post.answer ? 1 : 0);
     } else {
       // 브라우저 탭과 방문 기록에 글 제목이 보이게 한다 (예: 글 제목 | 커뮤니티 | (주)엠송삼사)
       document.title = shownTitle(post.title) + ' | ' + pageTitle;
@@ -1144,9 +1172,11 @@
     // 댓글이 없을 때와 불러오지 못했을 때의 말
     var note = el('p', { class: 'board-comments-note', role: 'status', text: text.loading });
     var count = 0;
+    var listRow = panel;   // 목록에서 펼친 글이면 그 줄. 댓글 수가 바뀌면 줄의 숫자도 맞춘다
 
     function setCount(n) {
       count = n;
+      if (listRow) setNum(listRow.num, n);
       title.textContent = text.cTitle(n);
       list.hidden = !n;
       note.classList.remove('is-error');

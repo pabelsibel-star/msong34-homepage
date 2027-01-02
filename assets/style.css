@@ -2481,3 +2481,20 @@ a.footer-social-item:hover { color: var(--ink); }
 #history[hidden],
 .app-note[hidden],
 .faq-item[hidden] { display: none; }
+
+/* 목록 줄의 제목 옆 숫자: 댓글 수(커뮤니티), 답변 수(문의). board.js 의 numMark */
+.board-item-head { display: flex; align-items: baseline; gap: 8px; }
+.board-item-head .board-item-title { min-width: 0; }
+.board-item-num {
+  flex: none;
+  min-width: 22px;
+  padding: 0 7px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  color: var(--accent-deep);
+  background: var(--accent-tint);
+  border-radius: 11px;
+}
+.board-item-num[hidden] { display: none; }
