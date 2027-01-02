@@ -199,7 +199,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 }
 /*
  * 회사 표시에 마우스를 올리면 점들이 창이 되고, 그 안으로 네 솔루션의 그림이 옆으로 지나간다.
- * 마우스를 올렸을 때만 보인다. 마우스가 없는 기기와 움직임을 줄인 사람에게는 나오지 않는다.
+ * 넓은 화면에서는 마우스를 올렸을 때만 보인다. 좁은 화면에서는 저절로 바뀐다 (아래의 mark-auto). 움직임을 줄인 사람에게는 나오지 않는다.
  * 192 는 그림 띠 네 칸의 폭이다 (layout.js 의 markPanels: 칸 수 × 48).
  */
 .mark-show { opacity: 0; }
@@ -217,6 +217,22 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 }
 @keyframes mark-film {
   to { transform: translateX(-192px); }
+}
+/*
+ * 좁은 화면(767px 까지, 휴대폰)에는 마우스가 없다. 그래서 머리글과 바닥글의 회사 표시가 마우스를 올린 것처럼 저절로 바뀐다:
+ * 14초에 한 번씩, 표시가 6초쯤 그대로 있다가 점 안으로 네 솔루션의 그림이 6초쯤 지나가고 다시 표시로 돌아온다.
+ * 넓은 화면은 위의 규칙 그대로다 (마우스를 올렸을 때만 보인다). 움직임을 줄인 사람에게는 나오지 않는다.
+ */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .brand .mark-show,
+  .footer-social-item.is-home .mark-show { animation: mark-auto 14s ease-in-out infinite; }
+  .brand .mark-film,
+  .footer-social-item.is-home .mark-film { animation: mark-film 7s linear infinite; }
+}
+@keyframes mark-auto {
+  0%, 45%  { opacity: 0; }
+  50%, 95% { opacity: 1; }
+  100%     { opacity: 0; }
 }
 .brand-name {
   font-size: 1.25rem;
@@ -652,6 +668,16 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   .netmap:hover .netmap__fx { animation: netmap-show 0.01s linear 0.7s both; }
   .netmap:hover .netmap__film { animation: netmap-film 12s 0.7s infinite; }
   .netmap:hover .netmap__m rect { animation: netmap-m 3s calc(0.7s + var(--j, 0) * 70ms) infinite both; }
+}
+/* 좁은 화면(휴대폰)에는 마우스가 없다. main.js 가 판에 is-show 를 붙였다 뗐다 해서 위와 같은 모습으로 저절로 넘어간다.
+   위의 .netmap:hover 규칙과 같아야 한다 */
+@media (prefers-reduced-motion: no-preference) {
+  .netmap.is-show > :not(.netmap__mark) { visibility: hidden; }
+  .netmap.is-show .netmap__mark { visibility: visible; }
+  .netmap.is-show .netmap__stamps rect { animation: netmap-stamp 0.14s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 38ms) both; }
+  .netmap.is-show .netmap__fx { animation: netmap-show 0.01s linear 0.7s both; }
+  .netmap.is-show .netmap__film { animation: netmap-film 12s 0.7s infinite; }
+  .netmap.is-show .netmap__m rect { animation: netmap-m 3s calc(0.7s + var(--j, 0) * 70ms) infinite both; }
 }
 @keyframes netmap-stamp {
   from { opacity: 0; transform: scale(0.3); }

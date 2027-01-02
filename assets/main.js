@@ -89,8 +89,9 @@
   var mark = document.querySelector('.brand .brand-mark');
   var css = document.querySelector('link[rel="stylesheet"][href*="assets/style.css"]');
   if (!map || !mark || !css || !window.matchMedia) return;
-  // 움직임 줄이기를 켠 사람과 마우스가 없는 기기에서는 그리지 않는다
-  if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+  // 움직임 줄이기를 켠 사람에게는 그리지 않는다.
+  // 마우스가 없는 기기에도 그린다: 좁은 화면(휴대폰)에서는 마우스를 올린 것처럼 저절로 이 표시로 넘어간다 (이 묶음의 끝을 본다)
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
   var dots = mark.querySelector('g[fill]');       // 점 열다섯 개 (M 은 진하게, S 는 연하게)
   var box = mark.viewBox && mark.viewBox.baseVal; // 회사 표시의 크기 (48 × 28)
@@ -172,6 +173,40 @@
   }
   shuffleFilm();
   map.addEventListener('mouseenter', shuffleFilm);
+
+  // 좁은 화면(767px 까지, 휴대폰)에는 마우스가 없다. 그래서 판이 저절로 넘어간다:
+  // 판을 7초 보인 뒤, 마우스를 올렸을 때의 모습(점 열다섯 개와 앱 그림 두 장)을 6.4초 보이고 판으로 돌아온다. 이것을 되풀이한다.
+  // 넘어간 동안에는 판에 is-show 가 붙는다 (style.css 에서 .netmap:hover 와 같은 규칙을 쓴다).
+  // 마우스가 들어오고 나갈 때의 일(그림 차례 섞기, 점이 솟는 물결)도 같이 돌도록 mouseenter, mouseleave 를 알린다.
+  // 6.4초는 점이 찍히는 0.7초와 그림 두 장(2.7초 + 넘어가는 0.3초 + 2.7초)이다. 그림이 다음 장으로 넘어가기 바로 전에 끝난다.
+  // 판이 화면 밖에 있거나 탭이 가려져 있으면 넘어가지 않는다. 화면이 넓어지면 다음 차례부터 쉰다
+  var small = window.matchMedia('(max-width: 767px)');
+  var inView = true;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[entries.length - 1].isIntersecting;
+    }).observe(map);
+  }
+  function tell(name) {
+    var e;
+    try { e = new Event(name); } catch (err) { e = document.createEvent('Event'); e.initEvent(name, false, false); }
+    map.dispatchEvent(e);
+  }
+  function autoShow() {
+    if (!small.matches || document.hidden || !inView) {
+      window.setTimeout(autoShow, 1500);
+      return;
+    }
+    map.classList.add('is-show');
+    tell('mouseenter');
+    window.setTimeout(function () {
+      map.classList.remove('is-show');
+      tell('mouseleave');
+      window.setTimeout(autoShow, 7000);
+    }, 6400);
+  }
+  // 판이 다 나타나고(2초) 지나가는 그림이 몇 번 보인 뒤에 처음 넘어간다
+  window.setTimeout(autoShow, 6000);
 })();
 
 // 사업분야 카드: 옆으로 천천히 흐르며 끝없이 되풀이된다 (style.css 의 .biz-marquee)
@@ -678,7 +713,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   }
 
   function pass() {
-    if (document.hidden || map.matches(':hover') || wideOn) return;
+    if (document.hidden || map.matches(':hover, .is-show') || wideOn) return;
     // 큰 그림을 보일 때가 되면 작은 그림을 더 내지 않고, 다 나간 뒤에 큰 그림을 보낸다
     if (performance.now() > wideAt) {
       if (!showing.length && !lineOn) passWide();
@@ -811,7 +846,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   function tick() {
     var wait = 600;   // 쉬는 동안에는 0.6초 뒤에 다시 본다
     // 글자 칸이 기둥처럼 솟아 있는 동안(is-up, 아래의 묶음이 붙인다)에는 기다린다
-    if (!busy && !document.hidden && !map.matches(':hover') && !map.querySelector('.netmap__mover.is-up')) {
+    if (!busy && !document.hidden && !map.matches(':hover, .is-show') && !map.querySelector('.netmap__mover.is-up')) {
       busy = true;
       var run = move();
       run.onfinish = run.oncancel = function () { busy = false; };
@@ -1032,7 +1067,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     return last + up + hold + down;
   }
 
-  function resting() { return document.hidden || map.matches(':hover'); }
+  function resting() { return document.hidden || map.matches(':hover, .is-show'); }
 
   // 하나씩
   function single() {
@@ -1065,7 +1100,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // 옆면에는 그 자리의 그림이 어둡게 보인다 (그림으로 된 덩어리가 솟는 것처럼)
   // 점의 자리와 크기는 판의 칸과 같다 (둘 다 회사 표시를 13배로 키운 것이다)
   var holeBox = map.querySelector('.netmap__mark-sides--hole'), shadeBox = map.querySelector('.netmap__mark-sides--shade');
-  if (!holeBox || !shadeBox) return;   // 마우스가 없는 기기에는 표시가 없다
+  if (!holeBox || !shadeBox) return;   // 표시가 없으면 (위의 묶음이 그리지 않았으면) 하지 않는다
   var dots = {};
   for (var row = 0; row < 3; row++) {
     for (var col = 0; col < 5; col++) {
