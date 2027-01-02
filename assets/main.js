@@ -473,8 +473,9 @@
       { opacity: 0, filter: 'blur(' + blur + 'px)', transform: 'translate(' + f.x.toFixed(1) + 'px, ' + f.y.toFixed(1) + 'px) scale(' + f.scale.toFixed(3) + ')', easing: EASE },
       // 화면을 덮고 있는 동안에는 많이 비친다 (밑의 글이 읽힌다). 바닥에 가까워지면 원래 색이 된다.
       // 전에는 35% 에서 0.5 였다: 너무 진해서 밑의 글이 가려졌다. 그 전에는 35% 에서 이미 1 이었다. style.css 의 cell-drop 과 같은 값이다
-      { opacity: 0.18, offset: 0.4 },
-      { opacity: 0.4, offset: 0.62 },
+      // 그다음에는 0.18, 0.4 였다: 조금 더 비치게 했다
+      { opacity: 0.1, offset: 0.4 },
+      { opacity: 0.28, offset: 0.62 },
       { opacity: 1, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)', offset: 0.8 },
       { opacity: 0, filter: 'blur(0px)', transform: 'translate(0px, 0px) scale(1)' }
     ], { duration: AGAIN, fill: 'both' });
@@ -608,12 +609,30 @@
           wrap.setAttribute('transform', 'translate(' + (atX - (it.c * 120 + 52)).toFixed(1) + ' ' + (atY - (it.r * 120 + 52)).toFixed(1) + ')');
           var copy = it.el.cloneNode(true);
           copy.style.animation = 'none';
-          wrap.appendChild(copy);
+          // 빈 칸(창문)이면 그 칸에 비치는 흐린 그림도 같이 떨어진다 (창문 묶음의 map.peekFall 이 그림을 정한다).
+          // 칸과 그림을 한 묶음으로 떨어뜨린다: 커지는 기준은 그 칸의 가운데다. 닿으면 창문에 같은 그림이 남는다 (peek.land)
+          var peek = it.el.classList.contains('netmap__cell') && map.peekFall ? map.peekFall(it.c, it.r) : null;
+          var mover = copy;
+          if (peek) {
+            mover = document.createElementNS(ns, 'g');
+            mover.style.transformBox = 'view-box';
+            mover.style.transformOrigin = (it.c * 120 + 52) + 'px ' + (it.r * 120 + 52) + 'px';
+            mover.appendChild(copy);
+            // 창문의 그림과 같은 모습이다: style.css 의 .netmap__peek 가 흐리고 옅게 한다
+            var shade = document.createElementNS(ns, 'g');
+            shade.setAttribute('class', 'netmap__peek netmap__peek--fall');
+            shade.innerHTML = '<svg x="' + (it.c * 120) + '" y="' + (it.r * 120) + '" width="104" height="104" viewBox="0 0 104 104"><g>' + peek.html + '</g></svg>';
+            mover.appendChild(shade);
+          }
+          wrap.appendChild(mover);
           map.appendChild(wrap);
           var f = from(pick(15), 5, 3, homeX, homeY, 104 * k);
-          fall(copy, { x: f.x / k, y: f.y / k, scale: f.scale }, 0.5, function () { gone(wrap); });
+          fall(mover, { x: f.x / k, y: f.y / k, scale: f.scale }, 0.5, function () { gone(wrap); });
           // 바닥에 닿는 때는 움직임의 80% 다 (그 뒤는 제자리에서 사라지는 시간)
-          window.setTimeout(function () { landed(map, Math.round((atX - 52) / 120), Math.round((atY - 52) / 120)); }, AGAIN * 0.8);
+          window.setTimeout(function () {
+            landed(map, Math.round((atX - 52) / 120), Math.round((atY - 52) / 120));
+            if (peek) peek.land();
+          }, AGAIN * 0.8);
         }, j * 450);
       });
     };
@@ -986,7 +1005,7 @@
     group.appendChild(wrap);
     // data-at 은 위의 창문 묶음과 같다: 칸이 솟으면 큰 그림의 창도 같이 올라간다
     holes += '<rect data-at="' + Math.round(x / 120) + ',' + Math.round(y / 120) + '" x="' + x + '" y="' + y + '" width="104" height="104"/>';
-    return { inner: inner, busy: false };
+    return { inner: inner, busy: false, at: Math.round(x / 120) + ',' + Math.round(y / 120) };
   });
   // 큰 그림의 자리: 모든 창문에 걸친다. 창문 밖(칸 사이, 글자 칸)은 clipPath 가 가린다
   var wide = document.createElementNS(ns, 'g');
@@ -1122,12 +1141,62 @@
     showing.push(n);
     win.inner.innerHTML = pictures[n];
     var run = win.inner.animate(how.keys, { duration: how.total });
-    run.onfinish = run.oncancel = function () {
+    // 끝나면 창문을 비운다. 떨어지는 칸이 이 창문을 쓰려고 먼저 비울 수도 있다 (아래 peekFall): 두 번 비우지 않는다
+    var over = false;
+    win.free = function () {
+      if (over) return;
+      over = true;
       win.inner.innerHTML = '';
       win.busy = false;
-      showing.splice(showing.indexOf(n), 1);
+      win.free = null;
+      var at = showing.indexOf(n);
+      if (at >= 0) showing.splice(at, 1);
     };
+    win.run = run;
+    run.onfinish = run.oncancel = win.free;
   }
+  // 칸이 다시 떨어질 때('칸 떨어뜨리기' 묶음의 heroAgain) 그 칸의 창문에 나올 그림을 정해 준다.
+  // 떨어지는 칸에 그 그림이 흐리게 실려 오고(html), 바닥에 닿으면(land) 창문에 같은 그림이 잠깐 머물다 꺼진다:
+  // 그림이 나오는 때와 칸이 떨어지는 때가 맞는다. 전에는 떨어지는 칸이 파란 네모뿐이었다.
+  // 글자 칸이면 null 을 준다. 그 창문에 다른 그림이 지나가는 중이면 그 그림을 거둔다
+  map.peekFall = function (c, r) {
+    var win = null;
+    for (var i = 0; i < wins.length; i++) if (wins[i].at === c + ',' + r) win = wins[i];
+    if (!win || !firstApp) return null;
+    if (win.free) win.free();
+    if (win.run) win.run.cancel();
+    var n = pickPicture();
+    for (var tries = 0; tries < 6 && showing.indexOf(n) >= 0; tries++) n = pickPicture();
+    var html = pictures[n], over = false;
+    win.busy = true;
+    showing.push(n);
+    win.free = function () {
+      if (over) return;
+      over = true;
+      win.inner.innerHTML = '';
+      win.busy = false;
+      win.free = null;
+      var at = showing.indexOf(n);
+      if (at >= 0) showing.splice(at, 1);
+    };
+    var free = win.free;
+    return {
+      html: html,
+      land: function () {
+        if (over) return;
+        var hold = 700 + pick(700), all = hold + 900;
+        win.inner.innerHTML = html;
+        var run = win.inner.animate([
+          { opacity: 1 },
+          { opacity: 1, offset: hold / all, easing: 'ease-in' },
+          { opacity: 0 }
+        ], { duration: all });
+        win.run = run;
+        run.onfinish = run.oncancel = free;
+      },
+      drop: free
+    };
+  };
   // 판의 칸이 다 내려앉은 뒤(3.3초)부터 0.28초마다 하나씩 시도한다. 첫 한 줄은 그로부터 2.5초 뒤, 첫 큰 그림은 6초 뒤다.
   // 전에는 2초부터였다 (칸이 떨어지는 시간이 길어져서 늦췄다)
   window.setTimeout(function () {

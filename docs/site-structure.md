@@ -2,7 +2,7 @@
 
 이 문서는 msong34.com 저장소의 지도다. 작업을 시작할 때 코드를 다시 훑지 말고 이 문서를 먼저 읽는다.
 
-- 기준: 2027-01-03, 버전 `20261231ge`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
+- 기준: 2027-01-03, 버전 `20261231gf`. 숫자가 다르면 `style.css` 와 `main.js` 의 값이 맞다.
 - 줄 번호는 적지 않는다. 파일 이름, 선택자, 함수 이름, 주석 제목, id 로 찾는다. 구조를 바꾸면 이 문서의 그 절도 같이 고친다. 이 문서와 코드가 다르면 코드가 맞다.
 - 빌드 단계는 없다. GitHub Pages 가 저장소를 그대로 올린다. 영어가 기본 주소(`/`)이고 한국어는 `/ko/` 아래에 있다. 이 문서는 코드를 읽고 적었다. 움직임을 브라우저에서 확인한 것은 아니다.
 
@@ -49,7 +49,7 @@
 
 - `data-part` 는 `header` 또는 `footer` 이다. `data-page` 는 머리글과 바닥글에 같은 값을 넣는다. `layout.js` 는 이 값으로 현재 위치 표시와 링크 경로를 정한다.
 - `404.html` 은 `/assets/…` 처럼 `/` 로 시작하는 경로를 쓴다. `<head>` 의 inline 스크립트가 주소와 `localStorage.lang` 을 보고 `<html lang>` 을 정한다.
-- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231ge`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
+- `?v=` 값: 모든 HTML 의 `lang.js`, `layout.js`, `main.js`, `board.js`, `style.css`, `mark.svg`, 인사말 그림 주소에 같은 값 하나가 붙는다 (작성 때 `20261231gf`, 모두 147곳). 자산을 하나라도 고치면 모든 HTML 에서 이 값을 함께 올린다.
 - 앱 그림의 `?v=` 는 따로다. `style.css` 의 `.biz-card-top::before` 와 `.is-<앱> .app-art` 두 곳에 `art/levityfi.svg?v=6` 같은 값이 있다. 그림 파일을 바꾸면 두 곳을 같이 올린다. `layout.js` 와 `main.js` 는 앱 그림 주소를 자기 주소(`layout.js` 의 `src`, `style.css` 의 `href`)에서 만든다. 그래서 그 주소에는 사이트 공통 `?v=` 값이 붙는다. CSS 의 주소(`?v=6` 등)와는 다른 주소다.
 - ld+json: 첫 화면은 Organization, 앱 페이지는 BreadcrumbList(쓸 수 있는 앱에는 앱 정보도 있다: Levityfi 는 SoftwareApplication, Chumsaidee 는 WebApplication), 자주 묻는 질문은 FAQPage 다. APP 목록, 게시판, 처리방침, 약관에는 없다.
 
@@ -182,7 +182,8 @@ HTML 에 손으로 적은 SVG 다. `viewBox="0 0 584 344"`. 칸은 가로 5, 세
 - 떨어지는 값은 두 겹이다. CSS 의 기본값: `--drop`, `--cx`, `--cy` 는 글자 칸은 CSS 에(`.netmap__node` 0, `--b` 4, `.netmap__hub` 7, `--c` 10, `--d` 14), 빈 칸은 HTML 의 inline 값에 있다. `--pitch`, `--from` 은 `.netmap` 과 `.greeting-pic` 에 있다. 그 위에 main.js 의 '칸 떨어뜨리기' 묶음이 `--tx`, `--ty`, `--from`, `--drop` 을 inline 으로 덮어쓴다: 칸 15개가 처음에 화면 전체를 덮고, 차례와 처음 자리는 무작위다. `--drop-ease` 는 `:root` 에 있다.
 - 떨어지는 동안(3100ms) `.hero-visual.is-dropping` 이 판을 머리글 위로 올리고(`z-index: 60`) 마우스를 받지 않게 한다. 커진 칸이 가로 스크롤을 만들지 않게 `main { overflow-x: clip }` 이 있다 ("── 구획 공통 ──").
 - 마우스 규칙은 `@media (hover: hover) and (prefers-reduced-motion: no-preference)` 의 `.netmap:hover …` 에 있다. 휴대폰 규칙은 바로 아래 `.netmap.is-show …` 에 있다. 두 묶음은 값이 같아야 한다. 두 묶음 모두 `.netmap > :not(.netmap__mark)` 를 `visibility: hidden` 으로, `.netmap__mark` 를 `visible` 로 바꾼다.
-- 떨어지는 칸의 투명도: 40% 까지 0.18, 62% 에 0.4, 80% 에 1 (밑의 글이 읽혀야 한다). `cell-drop` 과 main.js 의 `fall()` 이 같은 값을 쓴다: 바꾸면 둘 다 바꾼다.
+- 카드의 빈 칸이 다시 떨어질 때: '창문' 묶음의 `map.peekFall(c, r)` 이 그 창문에 나올 그림을 정한다. 떨어지는 묶음(`g` > 칸의 복사본 + `g.netmap__peek.netmap__peek--fall` > `svg` > `g`)에 그 그림이 흐리게 실리고, 닿으면 `peek.land()` 가 창문에 같은 그림을 0.7~1.4초 보였다가 0.9초에 끈다. 글자 칸은 전처럼 복사본만 떨어진다. 창문마다 `win.free`, `win.run` 이 있다.
+- 떨어지는 칸의 투명도: 40% 까지 0.1, 62% 에 0.28, 80% 에 1 (밑의 글이 읽혀야 한다). `cell-drop` 과 main.js 의 `fall()` 이 같은 값을 쓴다: 바꾸면 둘 다 바꾼다.
 - `autoShow` 의 8400ms 는 점이 찍히는 0.7s 와 그림 두 장(3.7s + 0.3s + 3.7s)이다. CSS 의 시간을 바꾸면 이 값도 바꾼다.
 - 카드의 색 변수(`--card-dot`, `--card-cell`, `--card-hit`, `--aqua`, `--spark`)는 `.netmap` 에 있다. 어두운 화면 값은 그 아래 두 묶음에 있다.
 
