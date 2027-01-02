@@ -774,8 +774,8 @@ html:not([lang="ko"]) .only-ko { display: none; }
   background: var(--accent) center / cover no-repeat;
 }
 .is-levityfi .app-art { background-image: url("art/levityfi.svg?v=6"); }
-.is-chumsaidee .app-art { background-image: url("art/chumsaidee.svg?v=3"); }
-.is-nativeppt .app-art { background-image: url("art/nativeppt.svg?v=2"); }
+.is-chumsaidee .app-art { background-image: url("art/chumsaidee.svg?v=4"); }
+.is-nativeppt .app-art { background-image: url("art/nativeppt.svg?v=3"); }
 .is-thaisweety .app-art { background-image: url("art/thaisweety.svg?v=4"); }
 
 /* 주요 기능: 두 열. 항목마다 위에 가는 선, 굵은 이름, 옅은 설명 */
@@ -1092,8 +1092,8 @@ main > .block:first-child { padding-top: var(--page-top); }
 .biz-cards > li:nth-child(4n+3) .biz-card-top { --art-h: 126px; }
 .biz-cards > li:nth-child(4n+4) .biz-card-top { --art-h: 152px; }
 .biz-cards > li:nth-child(4n+1) .biz-card-top::before { background-image: url("art/levityfi.svg?v=6"); }
-.biz-cards > li:nth-child(4n+2) .biz-card-top::before { background-image: url("art/chumsaidee.svg?v=3"); }
-.biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=2"); }
+.biz-cards > li:nth-child(4n+2) .biz-card-top::before { background-image: url("art/chumsaidee.svg?v=4"); }
+.biz-cards > li:nth-child(4n+3) .biz-card-top::before { background-image: url("art/nativeppt.svg?v=3"); }
 .biz-cards > li:nth-child(4n+4) .biz-card-top::before { background-image: url("art/thaisweety.svg?v=4"); }
 .biz-card-top h2 {
   font-size: 1.0625rem;
