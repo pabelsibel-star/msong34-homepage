@@ -418,9 +418,11 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   position: relative; /* 점 무늬(.hero-dots)의 기준 */
 }
 /* 첫 화면 전체에 깔리는 점 무늬 (main.js 가 넣는다): 녹색의 작은 점이 물결이 지나가듯 나타났다 꺼진다.
-   점은 지름 1.7px 쯤이다 (카드의 칸 사이에 있던 점의 절반), 24px 마다 하나.
-   평소에는 보이지 않는다 (opacity 0). main.js 가 띠 모양의 막(mask)을 한쪽에서 맞은쪽으로 옮기는 동안만 보인다.
-   막은 구역의 세 배 크기이고 가운데 삼분의 일에 띠가 있다: 마루가 둘이다 (45%, 55%). --wave-angle 은 main.js 가 넣는다.
+   점은 지름 0.7px 쯤이다: 보일락 말락 한다. 16px 마다 하나.
+   전에는 지름 1.7px 쯤(카드의 칸 사이에 있던 점의 절반), 24px 마다 하나였다: 그 4분의 1 로 줄여 달라고 했다.
+   평소에는 보이지 않는다 (opacity 0). main.js 가 14~22초에 걸쳐 아주 천천히 켰다가 끈다.
+   막(mask)은 구역의 세 배 크기이고 넓고 부드러운 띠 하나다: 한가운데(50%)가 가장 또렷하다. --wave-angle 은 main.js 가 넣는다.
+   전에는 좁은 띠에 마루가 둘이었다 (45%, 55%).
    글과 카드는 점 위에 그려진다: 둘 다 position: relative 다 (z-index 는 주지 않는다. 주면 떨어지는 칸이 머리글 밑으로 들어간다) */
 .hero-dots {
   --hero-dot: #169c52;
@@ -428,9 +430,9 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle, var(--hero-dot) 0.85px, transparent 1.35px) 0 0 / 24px 24px;
-  -webkit-mask-image: linear-gradient(var(--wave-angle, 90deg), transparent 34%, #000 45%, rgba(0, 0, 0, 0.3) 50%, #000 55%, transparent 66%);
-  mask-image: linear-gradient(var(--wave-angle, 90deg), transparent 34%, #000 45%, rgba(0, 0, 0, 0.3) 50%, #000 55%, transparent 66%);
+  background: radial-gradient(circle, var(--hero-dot) 0.35px, transparent 0.75px) 0 0 / 16px 16px;
+  -webkit-mask-image: linear-gradient(var(--wave-angle, 90deg), transparent 30%, rgba(0, 0, 0, 0.55) 41%, #000 50%, rgba(0, 0, 0, 0.55) 59%, transparent 70%);
+  mask-image: linear-gradient(var(--wave-angle, 90deg), transparent 30%, rgba(0, 0, 0, 0.55) 41%, #000 50%, rgba(0, 0, 0, 0.55) 59%, transparent 70%);
   -webkit-mask-size: 300% 300%;
   mask-size: 300% 300%;
   -webkit-mask-repeat: no-repeat;

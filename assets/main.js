@@ -397,9 +397,10 @@
 // 첫 화면(.hero, 회사소개 위의 구역) 전체에 깔리는 점 무늬: 녹색의 작은 점이 물결이 지나가듯 나타났다 꺼진다.
 // 전에는 카드의 칸 사이에만 점이 있었다 (.netmap__dot): 구역 전체로 넓히고, 점을 절반 크기의 녹색으로 해 달라고 했다.
 // 카드의 점은 지우지 않고 숨긴다 (style.css 의 .hero.has-dots .netmap__dot).
-// 점은 div.hero-dots 의 바탕 무늬다. 그 위에 띠 모양의 막(mask)을 씌우고 막을 한쪽 끝에서 맞은쪽 끝으로 옮긴다:
-// 띠가 지나가는 자리의 점만 보인다. 띠는 마루가 둘이라 물결처럼 두 번 밝아진다.
-// 가는 쪽은 여덟 가지(좌우, 위아래, 대각선 넷)에서 무작위로 고르고 바로 앞 번과 다르게 한다. 빠르기(3.2~5.8초)와 쉬는 시간(0.5~2.7초)도 무작위다.
+// 점은 div.hero-dots 의 바탕 무늬다. 그 위에 넓고 부드러운 띠 모양의 막(mask)을 씌운다: 띠의 한가운데가 가장 또렷하고 양쪽으로 옅어진다.
+// 한 번에 14~22초: 점이 아주 천천히 나타났다가(앞의 45%) 잠깐 머물고 아주 천천히 꺼진다. 그 사이에 띠가 구역의 0.9배쯤을 천천히 흘러간다.
+// 흐르는 쪽은 여덟 가지(좌우, 위아래, 대각선 넷)에서 무작위로 고르고 바로 앞 번과 다르게 한다. 쉬는 시간(1.2~3.6초)도 무작위다.
+// 전에는 좁은 띠(마루 둘)가 3.2~5.8초에 한쪽 끝에서 맞은쪽 끝까지 지나갔다: 깜빡이는 것처럼 보이고 촌스럽다고 해서 바꿨다.
 // 움직임을 줄인 사람에게는 옅은 점이 가만히 보인다. 탭이 가려졌거나 첫 화면이 화면 밖이면 쉰다.
 (function () {
   var hero = document.querySelector('.hero');
@@ -416,8 +417,9 @@
   function pick(n) { return Math.floor(Math.random() * n); }
   var WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];   // 가는 쪽 (가로, 세로. 아래가 +)
   var last = -1;
-  // 막은 구역의 세 배 크기다. 자리가 100% 이면 막의 끝 삼분의 일이, 0% 이면 첫 삼분의 일이 구역에 걸린다 (둘 다 비치는 곳이다)
-  function side(v, start) { return v === 0 ? '50%' : (v > 0) === start ? '100%' : '0%'; }
+  // 막은 구역의 세 배 크기다. 자리가 50% 이면 띠의 한가운데가 구역의 한가운데에 온다. 72% 이면 구역의 앞쪽 끝 가까이에, 28% 이면 뒤쪽 끝 가까이에 온다.
+  // 전에는 100% 에서 0% 로 옮겼다 (띠가 구역 밖에서 들어와 밖으로 나갔다)
+  function side(v, start) { return v === 0 ? '50%' : (v > 0) === start ? '72%' : '28%'; }
   function pass() {
     var box = hero.getBoundingClientRect();
     if (document.hidden || box.bottom < 0 || box.top > window.innerHeight) { window.setTimeout(pass, 1200); return; }
@@ -428,11 +430,19 @@
     // 띠는 가는 쪽에 수직이다 (CSS 의 각도: 90deg 가 오른쪽, 180deg 가 아래)
     dots.style.setProperty('--wave-angle', Math.round(Math.atan2(v[0], -v[1]) * 180 / Math.PI) + 'deg');
     var from = side(v[0], true) + ' ' + side(v[1], true), to = side(v[0], false) + ' ' + side(v[1], false);
+    // 밝기와 자리를 따로 움직인다: 밝기는 천천히 올랐다 내리고, 자리는 처음부터 끝까지 같은 빠르기로 흐른다
+    var ms = 14000 + pick(8001);
+    dots.animate([
+      { maskPosition: from, webkitMaskPosition: from },
+      { maskPosition: to, webkitMaskPosition: to }
+    ], { duration: ms, easing: 'linear' });
     var run = dots.animate([
-      { opacity: 0.75, maskPosition: from, webkitMaskPosition: from },
-      { opacity: 0.75, maskPosition: to, webkitMaskPosition: to }
-    ], { duration: 3200 + pick(2600), easing: 'cubic-bezier(0.4, 0, 0.6, 1)' });
-    run.onfinish = run.oncancel = function () { window.setTimeout(pass, 500 + pick(2200)); };
+      { opacity: 0, easing: 'ease-in-out' },
+      { opacity: 0.8, offset: 0.45, easing: 'linear' },
+      { opacity: 0.8, offset: 0.55, easing: 'ease-in-out' },
+      { opacity: 0 }
+    ], { duration: ms });
+    run.onfinish = run.oncancel = function () { window.setTimeout(pass, 1200 + pick(2401)); };
   }
   window.setTimeout(pass, 1200);
 })();
