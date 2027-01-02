@@ -399,8 +399,8 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 .hero-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  /* 글과 판의 위 끝을 같은 높이에 둔다 */
-  align-items: start;
+  /* 글은 판 높이의 가운데에 둔다. 전에는 위 끝을 맞췄다(start): 제목이 짧아진 뒤로 글이 위로 치우쳐 보였다 */
+  align-items: center;
   gap: 64px;
   padding-block: var(--page-top) clamp(40px, 6vw, 72px);
 }
