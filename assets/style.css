@@ -2366,13 +2366,17 @@ a.footer-social-item:hover { color: var(--ink); }
     left: 0;
     right: 0;
     top: 100%;
-    padding: 8px var(--pad) 16px;
+    padding: 2px var(--pad) 10px;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
   .site-nav.is-open { display: block; }
-  .site-nav ul { flex-direction: column; align-items: stretch; gap: 0; }
-  .site-nav a { padding: 14px 8px; border-bottom: 1px solid var(--line); border-radius: 0; }
+  /* 펼친 메뉴는 낮게 만든다: 글자는 작게(14px), 줄은 40px. 언어 칸과 밝게·어둡게 단추는 한 줄에 나란히 둔다 */
+  .site-nav ul { flex-flow: row wrap; align-items: stretch; gap: 0 8px; }
+  .site-nav li { flex: 1 1 100%; }
+  .site-nav li.nav-lang,
+  .site-nav li.nav-lang + li { flex: 1 1 0; min-width: 0; margin-top: 10px; }
+  .site-nav a { padding: 9px 8px; font-size: 0.875rem; border-bottom: 1px solid var(--line); border-radius: 0; }
   /* 세로 메뉴에는 줄마다 구분선이 있어서 밑줄 효과를 쓰지 않는다 */
   .site-nav a:not(.nav-cta):not(.lang-switch) { background-image: none; }
   .site-nav a.nav-cta {
@@ -2421,8 +2425,9 @@ a.footer-social-item:hover { color: var(--ink); }
   .timeline li { padding-left: 20px; }
   .timeline-item { grid-template-columns: 1fr; gap: 2px; }
 
-  .theme-toggle { width: 100%; min-height: 52px; margin: 12px 0 0; }
-  .lang-pick { width: 100%; max-width: none; min-height: 52px; margin: 12px 0 0; }
+  .theme-toggle { width: 100%; min-height: 40px; margin: 0; font-size: 0.875rem; }
+  .theme-toggle svg { width: 18px; height: 18px; }
+  .lang-pick { width: 100%; max-width: none; min-height: 40px; margin: 0; }
 
   /* 바닥글: 링크 묶음은 두 줄(2 × 2), 맨 아래 줄은 세로로 쌓는다 */
   .site-footer { padding-top: 18px; }
@@ -2510,3 +2515,23 @@ a.footer-social-item:hover { color: var(--ink); }
 }
 .board-translate.is-floating:hover { background: var(--mist); }
 .board-translate.is-floating[aria-pressed="true"] { background: var(--mist); }
+
+/*
+ * 기본 규칙 (docs/web-page-rules.md)
+ * 1) 휴대폰: 입력 칸의 글자가 16px 보다 작으면 iOS 가 칸에 들어갈 때 화면을 키운다. 그래서 16px 로 맞춘다.
+ *    큰 화면의 마우스 쓰는 기기에서는 칸마다 정한 크기를 그대로 쓴다.
+ * 2) 누르는 곳은 높이와 너비가 24px 이상이다. 글 한 줄짜리 링크는 위아래 안쪽 여백으로 넓힌다:
+ *    줄 안의 요소(inline)는 위아래 여백이 줄 높이를 바꾸지 않아서 배치가 그대로다.
+ */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea { font-size: max(16px, 1rem) !important; }
+}
+.biz-card-name,
+.board-back a,
+.app-facts dd a { padding-block: 3px; }
+.form-note a { padding-block: 4px; }
+.biz-card-go a { padding-block: 2px; margin-block: -2px; }
+.footer-col a { min-width: 24px; }
+.field-check input { width: 24px; height: 24px; }

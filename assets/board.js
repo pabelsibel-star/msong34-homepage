@@ -1141,10 +1141,14 @@
               window.location.href = './';
               return;
             }
-            // 목록에서 펼친 글: 화면을 옮기지 않고 그 줄만 목록에서 뺀다
+            // 목록에서 펼친 글: 화면을 옮기지 않고 그 줄만 목록에서 뺀다.
+            // 초점은 다음 글의 줄로 옮긴다 (없으면 앞 글). 지운 단추와 함께 초점이 사라지지 않게 한다
+            var near = at.li.nextElementSibling || at.li.previousElementSibling;
+            var nearLink = near ? near.querySelector('.board-item-link') : null;
             closePanel(at);
             at.li.remove();
             at.removed();
+            if (nearLink && nearLink.isConnected) nearLink.focus({ preventScroll: true });
             return;
           }
           setError(pw.input, text.wrongPassword);
@@ -1265,9 +1269,14 @@
           call.then(function (deleted) {
             if (deleted === null) return;
             if (deleted) {
+              // 초점은 다음 댓글의 지우기 단추로 옮긴다 (없으면 앞 댓글, 댓글이 더 없으면 "댓글" 제목)
+              var near = item.nextElementSibling || item.previousElementSibling;
+              var nearDel = near ? near.querySelector('.board-comment-del') : null;
               miniClosed(close);
               item.remove();
               setCount(count - 1);
+              if (!nearDel) { title.setAttribute('tabindex', '-1'); nearDel = title; }
+              nearDel.focus({ preventScroll: true });
               return;
             }
             setError(pw.input, text.wrongPassword);

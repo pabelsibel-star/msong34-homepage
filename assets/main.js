@@ -8,14 +8,17 @@
     ? { open: '메뉴 열기', close: '메뉴 닫기' }
     : { open: 'Open menu', close: 'Close menu' };
 
+  var openY = 0;   // 메뉴를 연 때의 스크롤 위치
+  function isOpen() { return toggle.getAttribute('aria-expanded') === 'true'; }
   function setOpen(open) {
+    if (open) openY = window.pageYOffset;
     toggle.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('is-open', open);
     label.textContent = open ? text.close : text.open;
   }
 
   toggle.addEventListener('click', function () {
-    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    setOpen(!isOpen());
   });
 
   // 메뉴를 고르면 닫는다
@@ -23,8 +26,23 @@
     if (e.target.closest('a')) setOpen(false);
   });
 
+  // 메뉴 밖(본문, 바닥글)을 누르면 닫는다. 누른 것은 그대로 동작한다 (링크면 그 링크로 간다).
+  // 머리글 안(메뉴 단추, 언어 칸, 밝게·어둡게 단추)을 누를 때는 닫지 않는다.
+  // iOS 는 누를 수 없는 곳의 click 을 문서까지 올리지 않는다. 그래서 pointerdown 도 함께 듣는다
+  function outside(e) {
+    if (!isOpen() || !e.target.closest || e.target.closest('.site-header')) return;
+    setOpen(false);
+  }
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('click', outside);
+
+  // 화면을 내리거나 올려도 닫는다. 조금 흔들린 것(8px 안)은 치지 않는다
+  window.addEventListener('scroll', function () {
+    if (isOpen() && Math.abs(window.pageYOffset - openY) > 8) setOpen(false);
+  }, { passive: true });
+
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    if (e.key === 'Escape' && isOpen()) {
       setOpen(false);
       toggle.focus();
     }
@@ -359,6 +377,9 @@ document.getElementById('year').textContent = new Date().getFullYear();
   button.addEventListener('click', function () {
     var next = current() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
+    // 브라우저가 그리는 것(빈 바탕, 스크롤 막대)도 고른 쪽을 따르게 한다
+    var scheme = document.querySelector('meta[name="color-scheme"]');
+    if (scheme) scheme.setAttribute('content', next);
     try { window.localStorage.setItem('theme', next); } catch (err) {}
     paint();
   });
@@ -1044,6 +1065,38 @@ document.getElementById('year').textContent = new Date().getFullYear();
   window.addEventListener('hashchange', openTarget);
 })();
 
+// ── 회사와 제품의 이름은 번역하지 않는다 ─────────────────────────
+// 자동 번역과 브라우저의 번역이 이름을 다른 글자로 바꾸지 않게, 글 속의 이름을
+// <span class="notranslate" translate="no"> 로 감싼다. 페이지에 이름을 새로 써도 따로 표시하지 않아도 된다.
+// 번역이 시작되기 전에 해야 하므로 아래의 "다른 언어로 보기"보다 앞에 둔다.
+// 방문자가 쓴 게시판 글은 나중에 그려지고, 건드리지 않는다
+(function () {
+  if (!document.createTreeWalker || !document.body.closest) return;
+  var names = 'MSong34(?: Inc\\.)?|Levityfi|Chumsaidee|NativePPT|ThaiSweety';
+  var has = new RegExp(names);
+  var skip = 'script, style, textarea, select, svg, .notranslate, [translate="no"]';
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var found = [];
+  var node;
+  while ((node = walker.nextNode())) {
+    if (has.test(node.nodeValue) && node.parentElement && !node.parentElement.closest(skip)) found.push(node);
+  }
+  found.forEach(function (one) {
+    var parts = one.nodeValue.split(new RegExp('(' + names + ')'));
+    var piece = document.createDocumentFragment();
+    parts.forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 0) { piece.appendChild(document.createTextNode(part)); return; }
+      var name = document.createElement('span');
+      name.className = 'notranslate';
+      name.setAttribute('translate', 'no');
+      name.textContent = part;
+      piece.appendChild(name);
+    });
+    one.parentNode.replaceChild(piece, one);
+  });
+})();
+
 // ── 다른 언어로 보기 (자동 번역) ───────────────────────────────
 // 한국어와 영어만 직접 썼다. 다른 언어는 Google 번역(웹사이트 번역 도구)이 이 페이지의 글을 그 자리에서 바꿔 보여 준다.
 // 게시판에 방문자가 쓴 글도 함께 번역한다. 그래서 원래 언어를 정하지 않고 Google 이 알아보게 한다(auto):
@@ -1072,6 +1125,86 @@ document.getElementById('year').textContent = new Date().getFullYear();
   var asked = false;   // Google 의 스크립트를 이미 불렀는지
   var bar = null;
   var quiet = false;   // 한국어·영어 페이지에서 게시판의 글만 번역하는 때. 불러오지 못해도 알리지 않는다
+
+  // ── 보던 자리 ──
+  // 언어를 바꾸거나 번역을 끄면 페이지를 다시 읽거나 다른 언어의 같은 페이지로 간다. 그 뒤에 보던 자리로 돌아오도록,
+  // 떠나기 전의 모습을 적어 둔다: 스크롤 위치, 그리고 게시판이면 목록에 보이던 글의 수와 펼쳐 놓은 글의 번호.
+  // 이 탭에만 남고(sessionStorage), 한 번 쓰면 지운다.
+  //   to: 다른 페이지로 갈 때 그 페이지의 주소. 없으면 이 페이지를 다시 읽는 것이다
+  var BACK = 'msong34.boardBack';
+  var board = document.getElementById('board');
+  function remember(to) {
+    var path = location.pathname;
+    if (to) {
+      var link = document.createElement('a');
+      link.href = to;
+      path = link.pathname;
+    }
+    var rows = board ? board.querySelectorAll('.board-item-link') : [];
+    var open = Array.prototype.filter.call(rows, function (one) {
+      return one.getAttribute('aria-expanded') === 'true';
+    }).map(function (one) { return one.getAttribute('href'); });
+    try {
+      sessionStorage.setItem(BACK, JSON.stringify({
+        path: path + location.search,
+        y: Math.round(window.pageYOffset),
+        rows: rows.length,
+        open: open
+      }));
+    } catch (e) { /* 저장을 막아 둔 브라우저: 맨 위에서 다시 시작한다 */ }
+  }
+  // 돌아온 뒤: 게시판이면 목록이 그려지기를 기다려 보이던 만큼 글을 더 부르고, 펼쳐 놓았던 글을 펼친다. 그리고 보던 자리로 내린다.
+  // 글은 조금씩 늦게 그려지므로 잠깐씩 다시 본다. 6초가 지나거나 방문자가 화면을 움직이면 그만둔다
+  (function () {
+    var saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(BACK) || 'null');
+      sessionStorage.removeItem(BACK);
+    } catch (e) { saved = null; }
+    if (!saved || saved.path !== location.pathname + location.search) return;
+    var end = Date.now() + 6000;
+    var opened = false;
+    var still = 0;
+    var timer = setInterval(step, 150);
+    function stop() {
+      clearInterval(timer);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('mousedown', stop);
+      window.removeEventListener('keydown', stop);
+    }
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('touchstart', stop, { passive: true });
+    window.addEventListener('mousedown', stop);
+    window.addEventListener('keydown', stop);
+    function step() {
+      if (Date.now() > end) { stop(); return; }
+      if (board && saved.rows) {
+        var rows = board.querySelectorAll('.board-item-link');
+        if (!rows.length) return;
+        var more = board.querySelector('.board-more .btn');
+        if (rows.length < saved.rows && more && !more.hidden) {
+          if (!more.disabled) more.click();
+          return;
+        }
+        if (!opened) {
+          opened = true;
+          Array.prototype.forEach.call(rows, function (one) {
+            if ((saved.open || []).indexOf(one.getAttribute('href')) > -1 && one.getAttribute('aria-expanded') !== 'true') one.click();
+          });
+          return;
+        }
+      }
+      var page = document.documentElement;
+      var was = page.style.scrollBehavior;
+      page.style.scrollBehavior = 'auto';   // 부드럽게 내려가지 않고 바로 그 자리로 간다
+      window.scrollTo(0, saved.y);
+      page.style.scrollBehavior = was;
+      // 글과 그림이 다 그려져 페이지가 충분히 길어지면 그 자리에 닿는다. 몇 번 이어서 닿으면 끝낸다
+      still = Math.abs(window.pageYOffset - saved.y) < 2 ? still + 1 : 0;
+      if (still >= 4) stop();
+    }
+  })();
 
   function saved() {
     try { return window.localStorage.getItem('translateTo') || ''; } catch (err) { return ''; }
@@ -1149,6 +1282,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   function toEnglish() {
     var other = document.querySelector('.lang-switch');
     if (pageLang !== 'ko' || !other) return false;
+    remember(other.href);
     location.replace(other.href + location.search + location.hash);
     return true;
   }
@@ -1157,6 +1291,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   function turnOff() {
     save('off');
     setCookie('');
+    remember();
     location.reload();
   }
 
@@ -1183,7 +1318,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
       save('off');
       setCookie('');
       try { window.localStorage.setItem('lang', to); } catch (err) {}
-      // 글 번호(?id=3)와 보던 위치(#about)는 그대로 가져간다
+      // 글 번호(?id=3)와 보던 위치(#about)는 그대로 가져간다. 스크롤 위치와 펼친 글도 가져간다 (remember)
+      remember(other.href);
       location.href = other.href + location.search + location.hash;
       return;
     }
@@ -1192,7 +1328,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     // 번역은 영어 페이지를 바탕으로 한다. 한국어 페이지에서 골랐으면 같은 내용의 영어 페이지로 가서 번역한다
     if (toEnglish()) return;
     // 이미 다른 언어로 번역한 화면이면 페이지를 다시 읽어서 새 언어로 번역한다
-    if (asked) { location.reload(); return; }
+    if (asked) { remember(); location.reload(); return; }
     showState(to);
     if (bar) bar.remove();
     load();
@@ -1212,9 +1348,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // 게시판 제목 아래의 "자동 번역" 단추를 누른 때에만, 지금 보는 언어(머리글의 언어 칸에 보이는 언어)로 번역한다.
   //   한국어·영어 페이지: 그때 Google 의 스크립트를 부른다. 머리글과 바닥글, 게시판의 제목은 번역에서 뺀다 (이미 그 언어다).
   //   다른 언어로 번역하는 화면: 이미 부른 Google 번역이 글까지 번역한다.
-  // 다시 누르면 페이지를 다시 읽어서 원문으로 돌아간다. 켠 것은 기억하지 않는다. 다시 읽은 뒤에는 보던 자리로 돌아온다.
+  // 다시 누르면 페이지를 다시 읽어서 원문으로 돌아간다. 켠 것은 기억하지 않는다. 다시 읽은 뒤에는 보던 자리로 돌아온다 (위의 "보던 자리").
   (function () {
-    var board = document.getElementById('board');
     var head = document.querySelector('.board-head');
     if (!board || !head || !window.MutationObserver) return;
     var labels = pageLang === 'ko' ? ['자동 번역', '원문 보기'] : ['Translate posts', 'Show original'];
@@ -1294,71 +1429,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
       clearTimeout(timer);
       timer = setTimeout(again, 400);
     }).observe(board, { childList: true, subtree: true });
-
-    // "원문 보기"는 페이지를 다시 읽는다. 다시 읽은 뒤에 보던 자리로 돌아오도록, 누른 때의 모습을 적어 둔다:
-    // 스크롤 위치, 목록에 보이던 글의 수, 펼쳐 놓은 글의 번호. 이 탭에만 남고(sessionStorage), 한 번 쓰면 지운다.
-    var BACK = 'msong34.boardBack';
-    function remember() {
-      var open = Array.prototype.map.call(board.querySelectorAll('.board-item-link[aria-expanded="true"]'), function (one) {
-        return one.getAttribute('href');
-      });
-      try {
-        sessionStorage.setItem(BACK, JSON.stringify({
-          path: location.pathname + location.search,
-          y: Math.round(window.pageYOffset),
-          rows: board.querySelectorAll('.board-item-link').length,
-          open: open
-        }));
-      } catch (e) { /* 저장을 막아 둔 브라우저: 맨 위에서 다시 시작한다 */ }
-    }
-    // 다시 읽은 뒤: 목록이 그려지면 보이던 만큼 글을 더 부르고, 펼쳐 놓았던 글을 펼치고, 보던 자리로 내린다.
-    // 글은 조금씩 늦게 그려지므로 잠깐씩 다시 본다. 6초가 지나거나 방문자가 화면을 움직이면 그만둔다
-    (function () {
-      var saved = null;
-      try {
-        saved = JSON.parse(sessionStorage.getItem(BACK) || 'null');
-        sessionStorage.removeItem(BACK);
-      } catch (e) { saved = null; }
-      if (!saved || saved.path !== location.pathname + location.search) return;
-      var end = Date.now() + 6000;
-      var opened = false;
-      var still = 0;
-      var timer = setInterval(step, 150);
-      function stop() {
-        clearInterval(timer);
-        window.removeEventListener('wheel', stop);
-        window.removeEventListener('touchstart', stop);
-        window.removeEventListener('keydown', stop);
-      }
-      window.addEventListener('wheel', stop, { passive: true });
-      window.addEventListener('touchstart', stop, { passive: true });
-      window.addEventListener('keydown', stop);
-      function step() {
-        if (Date.now() > end) { stop(); return; }
-        var rows = board.querySelectorAll('.board-item-link');
-        if (saved.rows && !rows.length) return;
-        var more = board.querySelector('.board-more .btn');
-        if (rows.length < saved.rows && more && !more.hidden) {
-          if (!more.disabled) more.click();
-          return;
-        }
-        if (!opened) {
-          opened = true;
-          Array.prototype.forEach.call(rows, function (one) {
-            if ((saved.open || []).indexOf(one.getAttribute('href')) > -1 && one.getAttribute('aria-expanded') !== 'true') one.click();
-          });
-          return;
-        }
-        var page = document.documentElement;
-        var was = page.style.scrollBehavior;
-        page.style.scrollBehavior = 'auto';   // 부드럽게 내려가지 않고 바로 그 자리로 간다
-        window.scrollTo(0, saved.y);
-        page.style.scrollBehavior = was;
-        // 펼친 글과 댓글이 다 그려져 페이지가 충분히 길어지면 그 자리에 닿는다. 몇 번 이어서 닿으면 끝낸다
-        still = Math.abs(window.pageYOffset - saved.y) < 2 ? still + 1 : 0;
-        if (still >= 4) stop();
-      }
-    })();
 
     go.addEventListener('click', function () {
       if (on) { remember(); location.reload(); return; }
