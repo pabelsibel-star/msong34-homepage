@@ -976,6 +976,8 @@
     '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
   function setFace(face, name) {
     var first = Array.from ? Array.from(String(name || '').trim())[0] : String(name || '').trim().charAt(0);
+    // 첫 글자 하나는 자동 번역이 낱말로 바꿔 버린다 (main.js 의 "다른 언어로 보기"). 번역하지 않게 한다
+    face.classList.add('notranslate');
     if (first) face.textContent = first.toUpperCase();
     else face.innerHTML = PERSON;   // 정해 둔 그림이다. 사용자가 쓴 글은 여기 넣지 않는다
   }

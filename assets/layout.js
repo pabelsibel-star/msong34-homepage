@@ -73,12 +73,25 @@
   // ── 다른 언어로 보기 (자동 번역) ───────────────────────────────
   // 한국어와 영어만 직접 썼다. 다른 언어는 Google 번역이 이 페이지의 글을 그 자리에서 바꿔 보여 준다 (main.js 의 "다른 언어로 보기").
   // translateTo: 방문자의 브라우저 언어를 Google 번역의 언어 이름으로 적은 것. 한국어나 영어면 비워 둔다.
-  // 바닥글의 단추가 이 값을 갖고 있고(data-target), 화면 아래의 안내 띠(main.js)가 가져다 쓴다
+  // 바닥글의 단추가 이 값을 갖고 있고(data-target), main.js 가 가져다 쓴다: 값이 있으면 묻지 않고 그 언어로 번역한다
   var seenLang = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
   var googleName = { he: 'iw', jv: 'jw', nb: 'no', fil: 'tl' };
   var translateTo = /^(ko|en)(-|$)/.test(seenLang) ? '' :
     (/^zh(-|$)/.test(seenLang) ? (/-(tw|hk|mo|hant)/.test(seenLang) ? 'zh-TW' : 'zh-CN') :
       (googleName[seenLang.split('-')[0]] || seenLang.split('-')[0]));
+
+  // 언어 고르기 칸에 넣는 언어. 이름은 그 언어로 쓴다. 한국어와 영어는 번역하지 않고 직접 쓴 페이지로 보낸다 (main.js)
+  var translateList = [
+    ['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-CN', '中文 (简体)'], ['zh-TW', '中文 (繁體)'],
+    ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'], ['tl', 'Filipino'],
+    ['mn', 'Монгол'], ['hi', 'हिन्दी'], ['bn', 'বাংলা'], ['ne', 'नेपाली'], ['my', 'မြန်မာ'], ['km', 'ខ្មែរ'], ['lo', 'ລາວ'],
+    ['uz', 'Oʻzbek'], ['kk', 'Қазақ'], ['ru', 'Русский'], ['uk', 'Українська'],
+    ['es', 'Español'], ['pt', 'Português'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'],
+    ['nl', 'Nederlands'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['ar', 'العربية'], ['fa', 'فارسی']
+  ];
+  var translateOptions = translateList.map(function (one) {
+    return '<option value="' + one[0] + '" lang="' + one[0] + '">' + one[1] + '</option>';
+  }).join('');
 
   // ── 바닥글에 쓰는 글자 ───────────────────────────────
   // 메뉴 이름(회사소개, APP …)은 위의 headerText 를 함께 쓴다.
@@ -98,6 +111,8 @@
       langLabel: '언어 바꾸기: ',
       translate: '다른 언어로 보기',
       original: '원문 보기',
+      choose: '언어 고르기',
+      pickLabel: '번역할 언어',
       name: '(주)엠송삼사 <span>MSong34 Inc.</span>',
       facts: `
         <div><dt>대표자</dt><dd>신민규</dd></div>
@@ -122,6 +137,8 @@
       langLabel: 'Change language: ',
       translate: 'Other languages',
       original: 'Show original',
+      choose: 'Choose a language',
+      pickLabel: 'Translation language',
       name: 'MSong34 Inc.',
       facts: `
         <div><dt>CEO</dt><dd>Mingyu Shin</dd></div>
@@ -192,10 +209,11 @@
       ]),
       column(h.business, [
         // 앱의 소개 페이지로 간다. 앱의 사이트 주소는 그 페이지에 있다
-        inside('levityfi', 'Levityfi'),
-        inside('chumsaidee', 'Chumsaidee'),
-        inside('nativeppt', 'NativePPT' + soonTag),
-        inside('thaisweety', 'ThaiSweety' + soonTag)
+        // 앱의 이름은 자동 번역이 바꾸지 않게 한다 (notranslate)
+        inside('levityfi', '<span class="notranslate">Levityfi</span>'),
+        inside('chumsaidee', '<span class="notranslate">Chumsaidee</span>'),
+        inside('nativeppt', '<span class="notranslate">NativePPT</span>' + soonTag),
+        inside('thaisweety', '<span class="notranslate">ThaiSweety</span>' + soonTag)
       ]),
       column(t.boards, (showNotice ? ['<a href="' + home + 'notice/">' + h.notice + '</a>'] : []).concat([
         '<a href="' + home + 'community/">' + h.community + '</a>',
@@ -236,12 +254,14 @@
       ${aboutHtml}
       <div class="footer-bar">
         <div class="footer-langs">
-          <a class="footer-lang lang-switch" href="${otherUrl}" lang="${h.otherLang}" hreflang="${h.otherLang}">
+          <a class="footer-lang lang-switch notranslate" href="${otherUrl}" lang="${h.otherLang}" hreflang="${h.otherLang}">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g></svg>
             <span class="sr-only" lang="${lang}">${t.langLabel}</span>${h.otherName}
           </a>
           <button class="footer-lang footer-translate" type="button" data-target="${translateTo}" data-on="${t.original}">${t.translate}</button>
-          <span class="footer-translate-box notranslate" id="translate-box" hidden></span>
+          <select class="footer-translate-pick notranslate" aria-label="${t.pickLabel}" hidden><option value="">${t.choose}</option>${translateOptions}</select>
+          <span class="footer-translate-note" hidden></span>
+          <span class="footer-translate-box notranslate" id="translate-box" aria-hidden="true"></span>
         </div>
         <ul class="footer-social">${homeItem}${socialItems}</ul>
         <p class="footer-copy">© <span id="year">2026</span> MSong34 Inc. All rights reserved.</p>
@@ -317,7 +337,7 @@
     <div class="wrap header-row">
       <a class="brand" href="${isHome ? '#top' : home}" aria-label="${t.brandLabel}">
         ${markSvg('brand-mark')}
-        <span class="brand-name">${t.brandName}</span>
+        <span class="brand-name notranslate">${t.brandName}</span>
       </a>
 
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
@@ -332,7 +352,7 @@
           ${showNotice ? item('notice') : ''}
           ${item('community')}
           ${item('inquiry')}
-          <li><a class="lang-switch" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>
+          <li><a class="lang-switch notranslate" href="${otherUrl}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.otherName}</a></li>
           <li>
             <button class="theme-toggle" type="button" data-to-dark="${t.toDark}" data-to-light="${t.toLight}">
               <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>

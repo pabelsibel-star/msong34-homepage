@@ -687,7 +687,7 @@ a:where(:hover, :focus-visible) { text-decoration: underline; }
 .btn-line:hover { background: var(--btn-soft-hover); border-color: var(--btn-soft-hover); }
 
 /* ── 번역 안내 띠 (main.js 가 만든다) ─────────────────────────────── */
-/* 브라우저 언어가 한국어도 영어도 아닐 때 화면 아래 가운데에 뜬다 */
+/* 브라우저 언어가 한국어도 영어도 아니어서 자동으로 번역했을 때 화면 아래 가운데에 뜬다 */
 .translate-bar {
   position: fixed;
   left: 50%;
@@ -2101,13 +2101,9 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   border-left: 1px solid var(--line);
   cursor: pointer;
 }
-/* Google 번역의 언어 고르기 칸이 들어오는 자리 (main.js 가 채운다). 칸과 "Powered by Google" 글은 Google 이 만든다 */
-.footer-translate-box { flex-basis: 100%; font-size: 0.8125rem; color: var(--ink-soft); }
-.footer-translate-box .goog-te-gadget { font-family: inherit; font-size: 0.75rem; color: var(--ink-soft); }
-.footer-translate-box .goog-te-gadget a { color: inherit; }
-.footer-translate-box select {
-  max-width: 100%;
-  margin: 0 8px 4px 0;
+/* 언어 고르기 칸: "다른 언어로 보기"를 누르면 그 단추의 오른쪽에 나온다 (main.js) */
+.footer-translate-pick {
+  max-width: 12rem;
   padding: 5px 8px;
   font: inherit;
   font-size: 0.875rem;
@@ -2115,6 +2111,17 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+.footer-translate-pick[hidden] { display: none; }
+/* 번역을 불러오지 못했을 때의 글 */
+.footer-translate-note { flex-basis: 100%; font-size: 0.8125rem; color: var(--ink-soft); }
+/* Google 번역이 만드는 고르기 칸이 들어오는 자리. 쓰지 않으므로 보이지 않게 둔다 */
+.footer-translate-box {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 /* Google 번역이 화면 맨 위에 넣는 띠와 글 위에 뜨는 풍선은 숨긴다. 끄는 단추는 바닥글의 "원문 보기"다.
    띠를 넣으면서 Google 이 body 를 아래로 미는데, 그것도 되돌린다 */
@@ -2289,4 +2296,35 @@ a.footer-social-item:hover { color: var(--ink); }
   .footer-col a { display: inline-block; padding-block: 4px; }
   .footer-bar { grid-template-columns: 1fr; justify-items: start; gap: 14px; }
   .footer-copy { justify-self: start; text-align: left; }
+}
+
+/* ── 글 링크와 같은 모양을 쓰는 곳 ───────────────────────────────
+   바닥글의 링크와 언어 링크, 게시판의 글자 단추(링크 복사, 글 고치기, 글 지우기, 지우기, 관리자)도
+   글 링크와 같은 모양이다: 밑줄 없이 기울인 파란 글씨. 마우스를 올리거나 키보드로 고르면 밑줄.
+   이 규칙은 그 자리들의 색 규칙보다 뒤에 와야 하므로 파일의 맨 끝에 둔다 */
+.footer-col a,
+.footer-lang,
+.footer-translate,
+.board-text-btn,
+.board-admin-link,
+.board-comment-del {
+  font-style: italic;
+  color: var(--accent-deep);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.footer-col a:hover,
+.footer-col a:focus-visible,
+.footer-lang:hover,
+.footer-lang:focus-visible,
+.footer-translate:hover,
+.footer-translate:focus-visible,
+.board-text-btn:hover,
+.board-text-btn:focus-visible,
+.board-admin-link:hover,
+.board-admin-link:focus-visible,
+.board-comment-del:hover,
+.board-comment-del:focus-visible {
+  color: var(--accent-deep);
+  text-decoration: underline;
 }

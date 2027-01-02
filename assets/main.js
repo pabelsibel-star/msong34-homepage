@@ -1046,20 +1046,27 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 // ── 다른 언어로 보기 (자동 번역) ───────────────────────────────
 // 한국어와 영어만 직접 썼다. 다른 언어는 Google 번역(웹사이트 번역 도구)이 이 페이지의 글을 그 자리에서 바꿔 보여 준다.
-// 방문자가 켠 때에만 Google 의 스크립트를 읽는다. 켜면 고른 언어를 기억해서(localStorage 의 translateTo) 다른 페이지도 자동으로 번역한다.
-// 켜는 곳은 둘이다: 바닥글의 "다른 언어로 보기" 단추(layout.js), 브라우저 언어가 한국어·영어가 아닐 때 화면 아래에 뜨는 안내 띠.
-// 끄는 곳: 번역하는 동안 바닥글의 단추가 "원문 보기"로 바뀐다.
+// 게시판에 방문자가 쓴 글도 함께 번역한다. 그래서 원래 언어를 정하지 않고 Google 이 알아보게 한다(auto):
+// 영어 페이지에 한국어로 쓴 글이 있어도 그 글까지 번역된다.
+// 켜지는 때는 둘이다.
+//   1) 방문자가 바닥글의 "다른 언어로 보기"를 누르고, 그 오른쪽에 나오는 칸에서 언어를 고른 때. 고른 언어를 기억한다 (localStorage 의 translateTo).
+//   2) 브라우저 언어가 한국어도 영어도 아닌 때. 묻지 않고 그 언어로 번역하고, 화면 아래의 띠로 알린다.
+// 끄는 곳: 번역하는 동안 바닥글의 단추가 "원문 보기"로 바뀐다. 끈 것도 기억해서(translateTo 가 off) 다시 자동으로 번역하지 않는다.
 // Google 번역은 googtrans 쿠키(/원래 언어/바꿀 언어)를 보고, 스크립트를 읽자마자 번역한다. 그래서 켤 때 이 쿠키를 적는다.
+// Google 이 만드는 고르기 칸은 쓰지 않는다 (모양을 맞출 수 없다). 보이지 않는 곳(#translate-box)에 둔다.
 (function () {
   var button = document.querySelector('.footer-translate');
+  var pick = document.querySelector('.footer-translate-pick');
+  var note = document.querySelector('.footer-translate-note');
   var box = document.getElementById('translate-box');
-  if (!button || !box) return;
+  if (!button || !pick || !note || !box) return;
   var pageLang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
   var failText = pageLang === 'ko' ?
     '번역을 불러오지 못했습니다. 브라우저의 번역 기능을 써 주세요.' :
     'The translation did not load. Use the translate feature of your browser.';
   var offLabel = button.textContent;
   var onLabel = button.getAttribute('data-on');
+  var target = button.getAttribute('data-target');   // 브라우저 언어. 한국어나 영어면 빈 값
   var asked = false;   // Google 의 스크립트를 이미 불렀는지
   var bar = null;
 
@@ -1067,61 +1074,50 @@ document.getElementById('year').textContent = new Date().getFullYear();
     try { return window.localStorage.getItem('translateTo') || ''; } catch (err) { return ''; }
   }
   function save(to) {
-    try {
-      if (to) window.localStorage.setItem('translateTo', to);
-      else window.localStorage.removeItem('translateTo');
-    } catch (err) {}
+    try { window.localStorage.setItem('translateTo', to); } catch (err) {}
+  }
+  // 지금 번역할 언어. 방문자가 고른 것이 먼저이고, 끈 적이 없으면 브라우저 언어다
+  function current() {
+    var to = saved();
+    return to === 'off' ? '' : (to || target);
   }
   // to 가 비면 쿠키를 지운다. Google 이 상위 도메인(.msong34.com)에도 적으므로 두 곳을 함께 다룬다
   function setCookie(to) {
-    var body = 'googtrans=' + (to ? '/' + pageLang + '/' + to : '') + '; path=/' +
+    var body = 'googtrans=' + (to ? '/auto/' + to : '') + '; path=/' +
       (to ? '' : '; expires=Thu, 01 Jan 1970 00:00:00 GMT');
     document.cookie = body;
     document.cookie = body + '; domain=.' + location.hostname;
   }
-  function showState() {
-    button.textContent = saved() ? onLabel : offLabel;
+  // 단추의 글과 고르기 칸을 지금 상태에 맞춘다
+  function showState(to) {
+    button.textContent = to ? onLabel : offLabel;
+    if (!to) { pick.value = ''; return; }
+    if (!pick.querySelector('option[value="' + to + '"]')) {
+      // 목록에 없는 언어(브라우저 언어)면 그 언어의 이름으로 한 줄을 더한다
+      var name = to;
+      try { name = new Intl.DisplayNames([to], { type: 'language' }).of(to) || to; } catch (err) {}
+      var option = document.createElement('option');
+      option.value = to;
+      option.lang = to;
+      option.textContent = name;
+      pick.appendChild(option);
+    }
+    pick.value = to;
+    pick.hidden = false;
   }
   function fail() {
-    box.hidden = false;
-    box.textContent = failText;
+    note.hidden = false;
+    note.textContent = failText;
   }
 
-  // 언어를 골랐을 때. Google 의 고르기 칸이 번역은 스스로 한다. 여기서는 고른 값을 기억한다
-  function picked(to) {
-    var other = document.querySelector('.lang-switch');
-    if (to && other && to === other.getAttribute('hreflang')) {
-      // 한국어나 영어를 골랐으면 번역하지 않고 직접 쓴 그 언어의 페이지로 간다
-      save('');
-      setCookie('');
-      try { window.localStorage.setItem('lang', to); } catch (err) {}
-      location.href = other.href;
-      return;
-    }
-    save(to && to !== pageLang ? to : '');
-    showState();
-    if (bar) bar.remove();
-  }
-
-  // Google 의 스크립트를 부른다. 고르기 칸(select.goog-te-combo)은 조금 뒤에 생기므로 기다렸다가 잡는다
+  // Google 의 스크립트를 부른다. 쿠키에 적힌 언어로 곧바로 번역한다
   function load() {
     if (asked) return;
     asked = true;
-    box.hidden = false;
     window.googleTranslateElementInit = function () {
       try {
-        new window.google.translate.TranslateElement({ pageLanguage: pageLang, autoDisplay: false }, 'translate-box');
-      } catch (err) { fail(); return; }
-      var tries = 0;
-      var timer = window.setInterval(function () {
-        var select = box.querySelector('select');
-        if (select) {
-          window.clearInterval(timer);
-          select.addEventListener('change', function () { picked(select.value); });
-        } else if (++tries > 40) {
-          window.clearInterval(timer);
-        }
-      }, 250);
+        new window.google.translate.TranslateElement({ pageLanguage: 'auto', autoDisplay: false }, 'translate-box');
+      } catch (err) { fail(); }
     };
     var script = document.createElement('script');
     script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
@@ -1129,83 +1125,90 @@ document.getElementById('year').textContent = new Date().getFullYear();
     document.head.appendChild(script);
   }
 
-  // 이 언어로 번역을 켠다
-  function turnOn(to) {
-    save(to);
-    setCookie(to);
-    showState();
-    var select = box.querySelector('select');
-    if (select) {
-      // 이미 고르기 칸이 있으면 거기서 고른 것처럼 한다
-      select.value = to;
-      select.dispatchEvent(new Event('change'));
-    } else {
-      load();
-    }
+  // 번역을 끄고 원문으로 돌아간다
+  function turnOff() {
+    save('off');
+    setCookie('');
+    location.reload();
   }
 
   button.addEventListener('click', function () {
-    if (saved()) {
-      // 원문 보기: 기억한 언어와 쿠키를 지우고 페이지를 다시 읽는다
-      save('');
-      setCookie('');
-      location.reload();
-    } else {
-      load();
-    }
+    if (current()) { turnOff(); return; }
+    // 고르기 칸을 단추 오른쪽에 보였다 감췄다 한다
+    pick.hidden = !pick.hidden;
+    if (!pick.hidden) pick.focus();
   });
 
-  var now = saved();
-  if (now) {
-    // 전에 켜 두었다: 이 페이지도 자동으로 번역한다
-    setCookie(now);
-    showState();
+  pick.addEventListener('change', function () {
+    var to = pick.value;
+    if (!to) return;
+    var other = document.querySelector('.lang-switch');
+    if (to === pageLang) {
+      // 이 페이지의 언어를 골랐다: 번역하지 않는다
+      if (current()) turnOff();
+      else { save('off'); pick.value = ''; pick.hidden = true; }
+      return;
+    }
+    if (other && to === other.getAttribute('hreflang')) {
+      // 한국어나 영어를 골랐으면 번역하지 않고 직접 쓴 그 언어의 페이지로 간다
+      save('off');
+      setCookie('');
+      try { window.localStorage.setItem('lang', to); } catch (err) {}
+      location.href = other.href;
+      return;
+    }
+    save(to);
+    setCookie(to);
+    // 이미 다른 언어로 번역한 화면이면 페이지를 다시 읽어서 새 언어로 번역한다
+    if (asked) { location.reload(); return; }
+    showState(to);
+    if (bar) bar.remove();
     load();
+  });
+
+  var now = current();
+  if (!now) {
+    // 번역하지 않는데 쿠키만 남았으면 지운다
+    if (document.cookie.indexOf('googtrans=') > -1) setCookie('');
     return;
   }
-  // 켜 둔 것이 없는데 쿠키만 남았으면 지운다
-  if (document.cookie.indexOf('googtrans=') > -1) setCookie('');
-
-  // ── 안내 띠 ──
-  // 브라우저 언어가 한국어도 영어도 아니면, 그 언어로 볼지 묻는 작은 띠를 화면 아래에 띄운다.
-  // 닫으면 다시 묻지 않는다 (localStorage 의 translateBar). 띠의 글은 영어다: 어느 언어의 방문자일지 모르기 때문이다
-  var target = button.getAttribute('data-target');
-  if (!target) return;
-  try { if (window.localStorage.getItem('translateBar') === 'off') return; } catch (err) {}
-
-  // 그 언어의 이름을 그 언어로 쓴다 (예: 日本語). 못 구하면 언어 이름표를 쓴다
-  var name = target;
-  try { name = new Intl.DisplayNames([target], { type: 'language' }).of(target) || target; } catch (err) {}
-
-  bar = document.createElement('div');
-  bar.className = 'translate-bar notranslate';
-  bar.lang = 'en';
-  bar.setAttribute('role', 'region');
-  bar.setAttribute('aria-label', 'Translation');
-  var text = document.createElement('p');
-  var strong = document.createElement('strong');
-  strong.lang = target;
-  strong.textContent = name;
-  text.append('View this site in ', strong, '?');
-  var go = document.createElement('button');
-  go.type = 'button';
-  go.className = 'translate-bar-go';
-  go.textContent = 'Translate';
-  var close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'translate-bar-close';
-  close.setAttribute('aria-label', 'Close');
-  close.textContent = '\u00d7';
-  bar.append(text, go, close);
-  document.body.appendChild(bar);
-
-  function dismiss() {
-    bar.remove();
-    try { window.localStorage.setItem('translateBar', 'off'); } catch (err) {}
-  }
-  close.addEventListener('click', dismiss);
-  go.addEventListener('click', function () {
-    dismiss();
-    turnOn(target);
+  setCookie(now);
+  showState(now);
+  // 앱의 이름은 번역하지 않는다 (Levityfi 가 다른 글자로 바뀌면 찾을 수 없다)
+  Array.prototype.forEach.call(document.querySelectorAll('.biz-card-name, #app-title'), function (one) {
+    one.classList.add('notranslate');
   });
+
+  // ── 알림 띠 ──
+  // 방문자가 고르지 않았는데 브라우저 언어로 번역한 때에만 화면 아래에 띄운다. 이 글도 함께 번역된다.
+  // 닫으면 다시 띄우지 않는다 (localStorage 의 translateBar)
+  var barOff = false;
+  try { barOff = window.localStorage.getItem('translateBar') === 'off'; } catch (err) {}
+  if (!saved() && !barOff) {
+    bar = document.createElement('div');
+    bar.className = 'translate-bar';
+    bar.lang = 'en';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Translation');
+    var text = document.createElement('p');
+    text.textContent = 'This page was translated automatically by Google Translate.';
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'translate-bar-go';
+    back.textContent = 'Show original';
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'translate-bar-close notranslate';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '\u00d7';
+    bar.append(text, back, close);
+    document.body.appendChild(bar);
+    close.addEventListener('click', function () {
+      bar.remove();
+      try { window.localStorage.setItem('translateBar', 'off'); } catch (err) {}
+    });
+    back.addEventListener('click', turnOff);
+  }
+
+  load();
 })();
