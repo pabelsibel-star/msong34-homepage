@@ -404,7 +404,7 @@
 //   카드는 아래 기둥 묶음이 한다 (판에 drop-land 를 낸다. detail 은 { c, r }). 인사말 그림은 여기의 bump() 가 한다.
 //   처음에 열다섯 칸이 떨어질 때는 마지막 칸이 앉은 뒤에 한 번만 들썩인다. 다시 떨어지는 칸은 앉을 때마다 들썩인다.
 //   전에는 닿은 자리에서 고리 둘이 퍼졌다 (동심원). 그것은 뺐다.
-// 다 나온 뒤에도 가끔(카드 7~12초, 인사말 그림 5~9초마다) 열다섯 칸 가운데 한두 개가 혜성처럼 화면 어딘가에서 다시 떨어진다.
+// 다 나온 뒤에도 가끔(카드 8~13초, 인사말 그림 6~10초마다) 열다섯 칸 가운데 한두 개가 혜성처럼 화면 어딘가에서 다시 떨어진다.
 // 이때는 칸의 복사본이 떨어져 제자리의 칸 위에 앉고 사라진다: 제자리의 칸은 그대로 있어서 다른 움직임(자리 바꾸기, 기둥, 창문 그림)과 부딪치지 않는다.
 // 움직임을 줄인 사람에게는 하지 않는다 (style.css 에서도 움직임이 없다).
 // 시간(기다림, 간격, 길이)은 style.css 의 cell-drop 을 쓰는 규칙과 같아야 한다: 바꾸면 둘 다 바꾼다.
@@ -583,7 +583,7 @@
     });
     map.addEventListener('mouseleave', function () { window.clearTimeout(enterTimer); });
     var heroAgain = function () {
-      window.setTimeout(heroAgain, 7000 + pick(5000)); // 7~12초마다. 전에는 4~8초마다였다: 조금 더 드물게 해 달라고 했다
+      window.setTimeout(heroAgain, 8000 + pick(5000)); // 8~13초마다. 전에는 7~12초, 그 전에는 4~8초마다였다: 간격을 1초 더 늘려 달라고 했다
       if (document.hidden || !inView(map)) return;
       // 열에 일곱은 하나, 셋은 둘
       var count = Math.random() < 0.3 ? 2 : 1;
@@ -627,7 +627,7 @@
       var visual = map.parentNode;
       visual.classList.add('is-dropping');
       window.setTimeout(function () { visual.classList.remove('is-dropping'); }, 3100);
-      window.setTimeout(heroAgain, 7000 + pick(3000));
+      window.setTimeout(heroAgain, 8000 + pick(3000)); // 처음은 8~11초 뒤 (전에는 7~10초)
     }
   }
 
@@ -700,7 +700,7 @@
     });
   });
   (function picAgain() {
-    window.setTimeout(picAgain, 5000 + pick(4000));
+    window.setTimeout(picAgain, 6000 + pick(4000)); // 6~10초마다 (전에는 5~9초)
     if (document.hidden) return;
     var ready = pics.filter(function (pic) { return pic.dropReady < Date.now() && inView(pic); });
     if (!ready.length) return;
