@@ -2313,6 +2313,10 @@ iframe.skiptranslate,
 #goog-gt-tt,
 .goog-te-balloon-frame { display: none !important; }
 .goog-text-highlight { background: none !important; box-shadow: none !important; }
+/* 게시판의 덮개 (main.js 의 hold): 게시판을 다시 번역하는 동안 그 위에 덮는 베낀 그림이다.
+   베낀 글이 나타나는 움직임을 다시 하지 않게 한다 (하면 덮는 순간 글이 한 번 더 흘러내린다) */
+.board-cover,
+.board-cover * { animation: none !important; transition: none !important; }
 .footer-lang svg { width: 20px; height: 20px; flex: none; }
 .footer-social {
   display: flex;

@@ -1480,31 +1480,105 @@ document.getElementById('year').textContent = new Date().getFullYear();
       if (!on) return;
       Array.prototype.forEach.call(board.querySelectorAll('.board-words.notranslate'), open);
     }
+    // ── 덮개 ──
+    // 아래의 again() 은 Google 번역에게 언어를 바꿨다가 되돌리게 한다. 그 사이에 이미 번역한 글이 원문으로 돌아갔다가 다시
+    // 번역된다: 글이 깜빡이고, 줄 수가 달라져서 페이지의 길이가 오르내린다 (스크롤바가 왔다 갔다 한다).
+    // 그래서 그동안 게시판의 지금 모습을 그대로 베낀 덮개를 게시판 위에 덮고, 게시판의 높이를 묶어 둔다.
+    // 번역이 다시 끝나면 덮개를 걷는다: 화면은 한 번만 바뀐다 (새로 그린 글이 번역된 모습으로).
+    var cover = null, coverWatch = null, coverEnd = null, coverQuiet = null;
+    // 게시판 뒤의 바탕색: 덮개가 비치지 않게 칠한다
+    function paper() {
+      for (var one = board; one && one.nodeType === 1; one = one.parentNode) {
+        var color = window.getComputedStyle(one).backgroundColor;
+        if (color && color !== 'transparent' && !/,\s*0\)$/.test(color)) return color;
+      }
+      return '#fff';
+    }
+    function release() {
+      clearTimeout(coverQuiet);
+      clearTimeout(coverEnd);
+      if (coverWatch) coverWatch.disconnect();
+      if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
+      cover = coverWatch = null;
+      board.style.height = '';
+      board.style.overflow = '';
+      board.style.overflowAnchor = '';
+    }
+    function hold() {
+      clearTimeout(coverQuiet);
+      clearTimeout(coverEnd);
+      coverEnd = setTimeout(release, 3000);   // 번역이 오지 않아도 3초 뒤에는 걷는다
+      if (cover) return;                      // 이미 덮었다: 더 기다리기만 한다
+      // 소수점까지 잰다: 반올림한 높이로 묶으면 페이지가 1px 길어졌다 줄어든다
+      var box = board.getBoundingClientRect();
+      var high = box.height;
+      if (!high) return;
+      cover = board.cloneNode(true);
+      cover.removeAttribute('id');
+      cover.removeAttribute('data-board');
+      cover.className = (board.className ? board.className + ' ' : '') + 'board-cover notranslate';
+      cover.setAttribute('translate', 'no');
+      cover.setAttribute('aria-hidden', 'true');
+      cover.setAttribute('inert', '');
+      Array.prototype.forEach.call(cover.querySelectorAll('[id]'), function (one) { one.removeAttribute('id'); });
+      // 쓰던 글도 그대로 보이게 한다 (베낀 칸에는 쓰던 값이 따라오지 않는다)
+      var from = board.querySelectorAll('input, textarea, select');
+      var to = cover.querySelectorAll('input, textarea, select');
+      for (var i = 0; i < from.length && i < to.length; i++) {
+        try { to[i].value = from[i].value; to[i].checked = from[i].checked; } catch (err) {}
+      }
+      cover.style.cssText = 'position:absolute;left:0;top:0;margin:0;max-width:none;box-sizing:border-box;overflow:hidden;' +
+        'pointer-events:none;z-index:1;width:' + box.width + 'px;height:' + high + 'px;background:' + paper();
+      board.style.height = high + 'px';
+      board.style.overflow = 'hidden';
+      board.style.overflowAnchor = 'none';   // 덮개 밑에서 글이 움직여도 화면이 따라 움직이지 않는다
+      board.parentNode.insertBefore(cover, board.nextSibling);
+      // 게시판과 똑같은 자리에 놓는다
+      var a = board.getBoundingClientRect();
+      var b = cover.getBoundingClientRect();
+      cover.style.left = (a.left - b.left) + 'px';
+      cover.style.top = (a.top - b.top) + 'px';
+      // Google 이 번역한 글(font 요소)을 다시 넣고 잠잠해지면 번역이 끝난 것이다
+      coverWatch = new MutationObserver(function (records) {
+        var done = records.some(function (one) {
+          return Array.prototype.some.call(one.addedNodes, function (node) {
+            return node.nodeType === 1 && node.tagName === 'FONT';
+          });
+        });
+        if (!done) return;
+        clearTimeout(coverQuiet);
+        coverQuiet = setTimeout(release, 300);
+      });
+      coverWatch.observe(board, { childList: true, subtree: true });
+    }
+
     // Google 번역은 처음 번역하고 얼마 지나면 새로 그린 글을 보지 않는다 (나중에 펼친 글, 다음 쪽).
     // 그래서 게시판에 새 줄이 그려지면 다시 번역하게 한다: Google 의 고르기 칸에서 다른 언어를 골랐다가 곧바로 되돌린다.
-    // 이미 번역한 글은 깜빡이지 않는다. Google 이 번역하며 넣는 font 요소는 새 줄로 치지 않는다 (치면 끝없이 되풀이한다)
+    // 그동안 이미 번역한 글이 깜빡이므로 덮개로 가린다 (위의 hold). Google 이 번역하며 넣는 font 요소는 새 줄로 치지 않는다 (치면 끝없이 되풀이한다)
     var timer = null;
     function again() {
       var to = current() || (on ? pageLang : '');
       var combo = document.querySelector('select.goog-te-combo');
       if (!to || !combo || !combo.querySelector('option[value="' + to + '"]')) return;
+      hold();
       combo.value = to === 'en' ? 'ko' : 'en';
       combo.dispatchEvent(new Event('change'));
       combo.value = to;
       combo.dispatchEvent(new Event('change'));
     }
-    new MutationObserver(function (records) {
-      sweep();
-      if (!asked) return;
+    var watch = new MutationObserver(function (records) {
       var drawn = records.some(function (one) {
         return Array.prototype.some.call(one.addedNodes, function (node) {
           return node.nodeType === 1 && node.tagName !== 'FONT';
         });
       });
-      if (!drawn) return;
+      sweep();
+      watch.takeRecords();   // sweep 이 글을 뺐다 넣은 것은 새로 그린 것이 아니다: 세지 않는다
+      if (!asked || !drawn) return;
       clearTimeout(timer);
       timer = setTimeout(again, 400);
-    }).observe(board, { childList: true, subtree: true });
+    });
+    watch.observe(board, { childList: true, subtree: true });
 
     go.addEventListener('click', function () {
       if (on) { remember(); location.reload(); return; }
@@ -1519,8 +1593,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
         });
         setCookie(pageLang);
       }
+      // 처음 부르는 Google 번역은 지금 있는 글을 모두 번역한다: 다시 번역하게 할 것이 없다.
+      // (전에는 여기서 넣은 글을 새로 그린 글로 잘못 세어서 곧바로 한 번 더 번역했다: 글이 한 번 깜빡였다.)
+      // 이미 부른 뒤(다른 언어로 번역하는 화면)에는 Google 이 이 글을 보지 않으므로 다시 번역하게 한다
+      var had = asked;
       sweep();
+      watch.takeRecords();
       load();
+      if (had) {
+        clearTimeout(timer);
+        timer = setTimeout(again, 50);
+      }
     });
   })();
 
