@@ -34,7 +34,8 @@
   var headerText = {
     ko: {
       brandLabel: '(주)엠송삼사 홈',
-      brandName: '엠송삼사<span class="brand-en">MSong34 Inc.</span>',
+      // 머리글의 회사 이름은 한국어 화면에서도 영어 이름으로 쓴다. 전에는 '엠송삼사<span class="brand-en">MSong34 Inc.</span>' 였다
+      brandName: 'MSong34 Inc.',
       menuOpen: '메뉴 열기',
       menuLabel: '주 메뉴',
       about: '회사소개',
@@ -202,13 +203,15 @@
       return '<a href="' + home + name + '/"' + (page === name ? ' aria-current="page"' : '') + '>' + label + '</a>';
     }
 
+    // 로드맵은 숨겨 둔다 (첫 화면의 #history 구획도 hidden 이다). 다시 보이려면 true 로 바꾼다
+    var showRoadmap = false;
     var columns = [
       column(t.company, [
-        '<a href="' + home + '#about">' + h.about + '</a>',
-        '<a href="' + home + '#history">' + t.history + '</a>',
+        '<a href="' + home + '#about">' + h.about + '</a>'
+      ].concat(showRoadmap ? ['<a href="' + home + '#history">' + t.history + '</a>'] : [], [
         inside('privacy', t.privacy),
         inside('terms', t.terms)
-      ]),
+      ])),
       column(h.business, [
         // 앱의 소개 페이지로 간다. 앱의 사이트 주소는 그 페이지에 있다
         // 앱의 이름은 자동 번역이 바꾸지 않게 한다 (notranslate)

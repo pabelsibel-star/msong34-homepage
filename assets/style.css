@@ -2476,3 +2476,8 @@ a.footer-social-item:hover { color: var(--ink); }
   font-size: 0.875rem;
 }
 .board-translate[aria-pressed="true"] { background: var(--mist); }
+
+/* 숨겨 둔 것: 로드맵 구획, 앱 페이지의 로드맵 안내 줄, 자주 묻는 질문의 로드맵 항목 */
+#history[hidden],
+.app-note[hidden],
+.faq-item[hidden] { display: none; }
