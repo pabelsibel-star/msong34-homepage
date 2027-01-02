@@ -98,7 +98,18 @@ body {
 
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-a { color: inherit; }
+a { color: inherit; text-decoration: none; text-underline-offset: 4px; }
+/* 밑줄은 평소에 없다. 마우스를 올리거나 키보드로 고르면 나타난다. 메뉴, 단추, 카드처럼 밑줄을 따로 정한 곳은 그 규칙을 따른다 */
+a:where(:hover, :focus-visible) { text-decoration: underline; }
+
+/* ── 글 링크 ───────────────────────────────
+   글 속의 링크는 어디서나 같은 모양이다: 밑줄 없이 기울인 파란 글씨.
+   글 링크가 들어가는 자리를 새로 만들면 아래 목록에 그 자리를 더한다 */
+:is(.about-more, .biz-card-go, .board-lead, .board-back, .board-notice-text, .form-note, .faq-lead, .faq-answer, .doc, .app-back, .app-facts, .app-note) a,
+.app-top ~ .block .block-body > p a {
+  font-style: italic;
+  color: var(--accent-deep);
+}
 
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -802,7 +813,6 @@ html:not([lang="ko"]) .only-ko { display: none; }
   height: 5px;
   background: var(--accent);
 }
-.doc a { color: var(--accent-deep); }
 
 /* ── 앱 소개 페이지 (levityfi/, chumsaidee/, nativeppt/, thaisweety/) ─────────────────────────────── */
 /*
@@ -812,7 +822,6 @@ html:not([lang="ko"]) .only-ko { display: none; }
 .app-top { padding-bottom: var(--page-top); }
 .app-top ~ .block { padding-block: var(--page-top); }
 .app-back { font-size: 0.875rem; color: var(--ink-soft); }
-.app-back a:hover { color: var(--ink); }
 .app-hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -851,22 +860,6 @@ html:not([lang="ko"]) .only-ko { display: none; }
 .app-facts > div:last-child { border-bottom: 1px solid var(--line); }
 .app-facts dt { font-size: 0.9375rem; color: var(--ink-soft); }
 .app-facts dd { margin: 0; overflow-wrap: anywhere; }
-/* 앱 페이지의 글 링크: 밑줄 없이 기울인 글씨. 색은 그대로. 마우스를 올리거나 키보드로 고르면 밑줄이 나타난다 */
-.app-back a,
-.app-facts a,
-.app-note a,
-.app-top ~ .block .block-body > p a { font-style: italic; text-decoration: none; text-underline-offset: 4px; }
-.app-facts a,
-.app-note a,
-.app-top ~ .block .block-body > p a { color: var(--accent-deep); }
-.app-back a:hover,
-.app-back a:focus-visible,
-.app-facts a:hover,
-.app-facts a:focus-visible,
-.app-note a:hover,
-.app-note a:focus-visible,
-.app-top ~ .block .block-body > p a:hover,
-.app-top ~ .block .block-body > p a:focus-visible { text-decoration: underline; }
 .app-note { margin-top: 14px; font-size: 0.9375rem; color: var(--ink-soft); }
 
 /* 다른 앱: 세 칸. 칸마다 앱 이름과 종류. 칸 전체가 링크다 */
@@ -1223,12 +1216,8 @@ main > .block:first-child { padding-top: var(--page-top); }
   font-weight: 600;
   border-top: 1px solid var(--line);
 }
-.biz-card-go a { color: var(--accent-deep); text-underline-offset: 4px; }
 /* 카드의 이름과 "자세히 보기"는 그 앱의 소개 페이지로 간다. 줄의 왼쪽에 "자세히 보기", 오른쪽에 앱의 사이트 주소가 온다 */
-.biz-card-name { text-decoration: none; }
-.biz-card-name:hover { text-decoration: underline; text-underline-offset: 4px; }
 .biz-card-go { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
-.biz-card-go .biz-card-more { color: var(--ink); }
 .biz-card-go .biz-card-more::after { content: none; }
 .biz-card-go.is-soon { color: var(--ink-soft); }
 /*
@@ -1462,7 +1451,6 @@ main > .block:first-child { padding-top: var(--page-top); }
   line-height: 1.6;
   color: var(--ink-soft);
 }
-.board-lead a { text-underline-offset: 4px; }
 #board { margin-top: 32px; }
 
 /* 목록 위: 글 수와 글쓰기 단추 */
@@ -1545,9 +1533,7 @@ main > .block:first-child { padding-top: var(--page-top); }
 .board-list .board-notice-text a {
   display: inline;
   padding: 0;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--accent-deep);
   background: none;
 }
 .board-item-title { display: block; font-weight: 600; }
@@ -1590,9 +1576,8 @@ main > .block:first-child { padding-top: var(--page-top); }
 
 /* 글 보기 */
 /* 목록으로: 화살표와 글자. 밑줄은 마우스를 올릴 때만 */
-.board-back a { font-size: 0.9375rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+.board-back a { font-size: 0.9375rem; font-weight: 500; }
 .board-back a::before { content: "←"; margin-right: 8px; }
-.board-back a:hover { text-decoration: underline; text-underline-offset: 4px; }
 /* 글 한 개: 테두리 있는 카드. 머리(둥근 표시, 글쓴이, 날짜) → 제목 → 글 */
 .board-post {
   margin-top: 16px;
